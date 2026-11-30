@@ -57,3 +57,7 @@
     .admin-custom-select__trigger { padding-right: 46px !important; background-position: right 15px center !important; }
     .admin-form-page .admin-upload-column .admin-form-actions { gap: 10px !important; margin-top: 14px !important; }
 }
+
+/* Ikon silang bawaan input pencarian selalu hitam. */
+input[type="search"]::-webkit-search-cancel-button{ -webkit-appearance:searchfield-cancel-button; filter:grayscale(1) brightness(0); opacity:1; cursor:pointer; }
+input[type="search"]::-ms-clear{color:#000;}
