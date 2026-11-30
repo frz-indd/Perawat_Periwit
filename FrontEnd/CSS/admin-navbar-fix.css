@@ -1,0 +1,91 @@
+/* Hanya menyamakan tampilan tautan profil. Struktur/posisi setiap navbar tetap
+   mengikuti CSS halaman masing-masing agar fasilitas dan pengguna tidak bergeser. */
+.admin-resource-page .admin-unified-topbar .admin-topbar__profile-link,
+.admin-resource-page .admin-page-heading > .admin-topbar__profile-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 6px 8px;
+    color: #176f60;
+    font-family: 'Frank Ruhl Libre', Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+}
+.admin-resource-page .admin-topbar__profile-link > i {
+    font-size: 30px;
+    line-height: 1;
+}
+.admin-resource-page .admin-topbar__profile-link:hover {
+    opacity: .78;
+}
+.admin-resource-page .admin-topbar__profile-link:focus-visible {
+    outline: 2px solid #176f60;
+    outline-offset: 3px;
+    border-radius: 5px;
+}
+/* Profil Admin aktif mengikuti persis warna menu aktif sidebar lainnya.
+   Ukuran icon dan tinggi/posisi item tetap dipertahankan. */
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item.is-active {
+    min-height: 38px;
+    height: 38px;
+    padding: 5px 15px;
+    border-radius: 7px;
+    background: #ccece6;
+    color: var(--admin-green, #176f60);
+}
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item.is-active .admin-sidebar-profile-svg {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+}
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item.is-active .admin-sidebar-profile-svg path {
+    fill: var(--admin-green, #176f60);
+}
+
+/* Konsistensi ikon Profil Admin pada sidebar seluruh halaman resource. */
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item > i.bi-person-circle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    min-width: 30px;
+    flex: 0 0 30px;
+    height: 30px;
+    font-size: 30px;
+    line-height: 1;
+    text-align: center;
+}
+
+
+/* Ikon Profil Admin: gunakan artwork yang sama dengan ikon pada halaman Profil Admin. */
+.admin-sidebar__bottom .admin-nav__item > .admin-shared-profile-svg {
+    display: block;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    flex: 0 0 30px;
+    object-fit: contain;
+}
+.admin-topbar__profile-link > .admin-shared-profile-svg {
+    display: block;
+    width: 30px;
+    height: 30px;
+    min-width: 30px;
+    flex: 0 0 30px;
+    object-fit: contain;
+}
+
+/* Ikon Profil Admin pada sidebar halaman selain Profil Admin:
+   seluruh garis/outline menggunakan putih agar konsisten dengan menu sidebar. */
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item:not(.is-active) > .admin-shared-profile-svg circle,
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item:not(.is-active) > .admin-shared-profile-svg path {
+    stroke: #fff !important;
+}
+.admin-resource-page .admin-sidebar__bottom > a.admin-nav__item:not(.is-active) > .admin-shared-profile-svg path {
+    fill: none !important;
+}

@@ -2,16 +2,15 @@ body.admin-resource-profile{font-family:'Poppins',Arial,sans-serif;color:#176f60
 .admin-resource-profile .admin-main{min-height:100vh;padding-top:82px}
 .admin-resource-profile .admin-content{max-width:none;padding:0 5.1% 50px}
 .admin-resource-profile .profil-topbar{height:82px;position:fixed;z-index:10;top:0;right:0;left:var(--admin-sidebar-width);display:flex;align-items:center;justify-content:flex-end;padding:0 4.2%;background:#fff;box-shadow:0 3px 5px #0003;transition:left 180ms ease}
-.admin-resource-profile .admin-user-indicator{display:flex;align-items:center;gap:10px;color:#176f60;font-family:'Frank Ruhl Libre',serif;font-size:23px}
-.admin-resource-profile .admin-user-indicator i{font-size:38px}
+.admin-resource-profile .admin-topbar__profile-link{display:inline-flex;align-items:center;gap:8px;color:#176f60}
 .admin-profile-heading{margin:48px 0 19px 0;color:#176f60;font-family:'Frank Ruhl Libre',serif}
 .admin-profile-heading h1{margin:0;font-size:38px;font-weight:700;line-height:1.12}
 .admin-profile-heading p{margin:0;font-size:19px;line-height:1.35}
-.admin-profile-card{overflow:hidden;margin:0 0 20px;border:1px solid #176f60;border-radius:26px;background:#fff}
+.admin-profile-card{overflow:hidden;margin:0 0 20px;border:1px solid #176f60;border-radius:26px;background:#d4efeb}
 .admin-profile-card__title{height:50px;display:flex;align-items:center;padding:0 55px;background:#176f60;color:#fff;font-family:'Frank Ruhl Libre',serif;font-size:25px;font-weight:700}
 .admin-profile-info{min-height:260px;display:grid;grid-template-columns:38% 62%;align-items:center;padding:20px 5.8% 20px 4.2%;gap:12px}
 .admin-profile-avatar{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#176f60}
-.admin-profile-avatar>i{font-size:138px;line-height:1}
+.admin-profile-avatar>i,.admin-profile-avatar>svg{width:138px;height:138px;display:block;line-height:1}
 .admin-profile-avatar strong{margin-top:4px;font-size:20px;line-height:1.5}
 .admin-profile-details{width:100%;max-width:480px;justify-self:end}
 .admin-profile-row{min-height:42px;display:grid;grid-template-columns:28px minmax(145px,1fr) minmax(160px,1fr);align-items:center;border-bottom:1px solid #aaa;color:#176f60;font-size:16px;gap:7px}
@@ -48,10 +47,11 @@ body.admin-resource-profile{font-family:'Poppins',Arial,sans-serif;color:#176f60
 .admin-profile-modal__dialog{position:relative;width:min(100%,704px);max-height:calc(100vh - 32px);overflow-y:auto;padding:22px 48px 62px;border-radius:22px;background:#bfe4e8;box-shadow:0 15px 45px #0003;color:#176f60}
 .admin-profile-modal__dialog h2{margin:0 0 2px;color:#176f60;font-family:'Frank Ruhl Libre',serif;font-size:25px;font-weight:700}
 .admin-profile-photo{display:flex;flex-direction:column;align-items:center;margin:0 auto 30px;color:#176f60}
-.admin-profile-photo__preview{width:102px;height:102px;display:grid;place-items:center;overflow:hidden;border:6px solid #176f60;border-radius:50%;font-size:92px;line-height:1}
+.admin-profile-photo__preview{width:138px;height:138px;display:grid;place-items:center;overflow:hidden;border:0;border-radius:50%;font-size:92px;line-height:1}
+.admin-profile-photo__preview > svg{width:138px!important;height:138px!important;max-width:none;max-height:none;display:block;flex:none}
 .admin-profile-photo__preview img{width:100%;height:100%;object-fit:cover}
 .admin-profile-photo__trigger{margin-top:9px;font-size:23px;font-weight:500;cursor:pointer}
-.admin-profile-photo__trigger i{font-size:27px;vertical-align:-2px}
+.admin-profile-photo__trigger i{font-size:27px;vertical-align:-2px}.admin-profile-photo__edit-icon{width:27px;height:29px;vertical-align:-5px;display:inline-block}
 .admin-profile-photo>small{font-size:18px;font-weight:500}
 .admin-profile-modal__fields{padding:0 20px}
 .admin-profile-modal__field{margin-bottom:20px}
@@ -79,48 +79,23 @@ body.admin-resource-profile{font-family:'Poppins',Arial,sans-serif;color:#176f60
 .admin-profile-result__dialog p{margin:0 0 27px;color:#087765;font-family:'Poppins',sans-serif;font-size:20px;line-height:1.5}
 .admin-profile-result__dialog button{width:100%;min-height:64px;margin-top:auto;border:0;border-radius:11px;background:#176f60;color:#fff;font:500 23px 'Poppins',sans-serif}
 .admin-profile-result__dialog button:hover{background:#125e52}
-@media(max-width:767px){.admin-profile-modal__dialog{padding:20px 18px 28px;border-radius:18px}.admin-profile-modal__dialog h2{font-size:22px}.admin-profile-photo{margin-bottom:22px}.admin-profile-photo__preview{width:88px;height:88px;font-size:78px}.admin-profile-photo__trigger{font-size:19px}.admin-profile-photo>small{font-size:14px}.admin-profile-modal__fields{padding:0 2px}.admin-profile-modal__dialog label{font-size:20px}.admin-profile-modal__field input{height:50px;font-size:15px}.admin-profile-modal__email{margin:18px 4px 0}.admin-profile-modal__actions{margin:18px 0 0;gap:9px}.admin-profile-modal__actions button{min-width:0;min-height:45px;padding:0 12px;font-size:14px}.admin-profile-modal__actions .admin-password-submit{min-width:0;flex:1}.admin-profile-result__dialog{min-height:420px;padding:34px 24px 28px}.admin-profile-result__icon{width:112px;height:112px;font-size:72px}.admin-profile-result__dialog h2{font-size:25px}.admin-profile-result__dialog p{font-size:16px}.admin-profile-result__dialog button{min-height:56px;font-size:19px}}
+@media(max-width:767px){.admin-profile-modal__dialog{padding:20px 18px 28px;border-radius:18px}.admin-profile-modal__dialog h2{font-size:22px}.admin-profile-photo{margin-bottom:22px}.admin-profile-photo__preview{width:118px;height:118px;font-size:78px}.admin-profile-photo__preview > svg{width:118px!important;height:118px!important}.admin-profile-photo__trigger{font-size:19px}.admin-profile-photo>small{font-size:14px}.admin-profile-modal__fields{padding:0 2px}.admin-profile-modal__dialog label{font-size:20px}.admin-profile-modal__field input{height:50px;font-size:15px}.admin-profile-modal__email{margin:18px 4px 0}.admin-profile-modal__actions{margin:18px 0 0;gap:9px}.admin-profile-modal__actions button{min-width:0;min-height:45px;padding:0 12px;font-size:14px}.admin-profile-modal__actions .admin-password-submit{min-width:0;flex:1}.admin-profile-result__dialog{min-height:420px;padding:34px 24px 28px}.admin-profile-result__icon{width:112px;height:112px;font-size:72px}.admin-profile-result__dialog h2{font-size:25px}.admin-profile-result__dialog p{font-size:16px}.admin-profile-result__dialog button{min-height:56px;font-size:19px}}
 body.sidebar-collapsed.admin-resource-profile .profil-topbar{left:78px}
 @media(max-width:1000px){.admin-profile-info{grid-template-columns:32% 68%;padding-right:4%}.admin-profile-row{grid-template-columns:25px minmax(110px,1fr) minmax(130px,1fr);font-size:14px}.admin-password-grid{gap:4%}.admin-password-card form{padding-left:4%;padding-right:4%}}
-@media(max-width:767px){.admin-resource-profile .admin-main{padding-top:60px}.admin-resource-profile .admin-content{padding:0 16px 30px}.admin-resource-profile .profil-topbar{position:relative;left:auto;right:auto;height:60px;margin:0 -16px;padding:0 18px;box-shadow:0 2px 5px #0002}.admin-resource-profile .admin-user-indicator{font-size:18px}.admin-resource-profile .admin-user-indicator i{font-size:30px}.admin-profile-heading{margin:25px 0 16px}.admin-profile-heading h1{font-size:30px}.admin-profile-heading p{font-size:14px}.admin-profile-card{border-radius:18px}.admin-profile-card__title{height:45px;padding:0 22px;font-size:21px}.admin-profile-info{grid-template-columns:1fr;padding:18px 20px 22px;gap:18px}.admin-profile-avatar>i{font-size:100px}.admin-profile-avatar strong{font-size:17px}.admin-profile-details{max-width:none}.admin-profile-row{grid-template-columns:25px minmax(105px,1fr) minmax(100px,1fr);font-size:12px;gap:4px}.admin-profile-row i{font-size:17px}.admin-profile-edit{margin-top:17px;font-size:16px}.admin-password-card form{padding:22px 20px}.admin-password-grid{grid-template-columns:1fr;gap:0}.admin-field label{font-size:16px}.admin-password-input{height:52px}.admin-password-input input{font-size:15px}.admin-password-criteria{margin:0 0 20px;font-size:14px}.admin-password-criteria strong{font-size:16px}.admin-password-right .admin-field{margin-bottom:16px}.admin-password-submit{min-height:52px;font-size:16px}.admin-profile-modal__dialog{padding:22px}}
+@media(max-width:767px){.admin-resource-profile .admin-main{padding-top:60px}.admin-resource-profile .admin-content{padding:0 16px 30px}.admin-resource-profile .profil-topbar{position:relative;left:auto;right:auto;height:60px;margin:0 -16px;padding:0 18px;box-shadow:0 2px 5px #0002}.admin-resource-profile .admin-topbar__profile-link{font-size:18px}.admin-resource-profile .admin-topbar__profile-link > i{font-size:30px}.admin-profile-heading{margin:25px 0 16px}.admin-profile-heading h1{font-size:30px}.admin-profile-heading p{font-size:14px}.admin-profile-card{border-radius:18px}.admin-profile-card__title{height:45px;padding:0 22px;font-size:21px}.admin-profile-info{grid-template-columns:1fr;padding:18px 20px 22px;gap:18px}.admin-profile-avatar>i{font-size:100px}.admin-profile-avatar>svg{width:100px;height:100px}.admin-profile-avatar>svg{width:100px;height:100px}.admin-profile-avatar strong{font-size:17px}.admin-profile-details{max-width:none}.admin-profile-row{grid-template-columns:25px minmax(105px,1fr) minmax(100px,1fr);font-size:12px;gap:4px}.admin-profile-row i{font-size:17px}.admin-profile-edit{margin-top:17px;font-size:16px}.admin-password-card form{padding:22px 20px}.admin-password-grid{grid-template-columns:1fr;gap:0}.admin-field label{font-size:16px}.admin-password-input{height:52px}.admin-password-input input{font-size:15px}.admin-password-criteria{margin:0 0 20px;font-size:14px}.admin-password-criteria strong{font-size:16px}.admin-password-right .admin-field{margin-bottom:16px}.admin-password-submit{min-height:52px;font-size:16px}.admin-profile-modal__dialog{padding:22px}}
 
-
-/* Penyesuaian visual Figma - 23 Nov 2026 */
-
-/* Navbar profil mengikuti alur halaman dan ikut tergulir */
-.admin-resource-profile .admin-main{padding-top:0!important}
-.admin-resource-profile .profil-topbar{position:relative;top:auto;right:auto;left:auto;margin:0 -5.7% 0;height:82px;box-shadow:0 3px 5px #0003;transition:none}
-.admin-resource-profile.sidebar-collapsed .profil-topbar{left:auto}
-.admin-profile-avatar-svg{display:block;width:138px;height:138px;flex:none}
-.admin-profile-row{grid-template-columns:52px minmax(145px,1fr) minmax(160px,1fr)}
-.profile-field-icon{display:flex;align-items:center;justify-content:center;width:50px;height:42px}
-.profile-field-icon svg{display:block;max-width:50px;max-height:50px}
-.profile-field-icon--username svg{width:47px;height:37px}
-.profile-field-icon--email svg{width:44px;height:32px}
-.admin-profile-edit svg{width:27px;height:29px;margin-right:8px;vertical-align:-7px}
-.admin-password-submit svg{width:24px;height:24px;margin-right:7px;vertical-align:-6px}
-@media(max-width:900px){.admin-resource-profile .profil-topbar{margin-left:-16px;margin-right:-16px}}
-
-
-/* Revisi proporsi ikon profil dan ikon informasi */
-.admin-profile-avatar-svg{width:70px;height:68px}
-.admin-profile-avatar strong{margin-top:8px}
-.admin-profile-row{grid-template-columns:42px minmax(145px,1fr) minmax(160px,1fr);min-height:46px;gap:8px}
-.profile-field-icon{width:40px;height:38px}
-.profile-field-icon--name svg{width:36px;height:36px}
-.profile-field-icon--username svg{width:36px;height:auto}
-.profile-field-icon--email svg{width:36px;height:auto}
-.admin-topbar-profile-svg{display:block;width:38px;height:38px;flex:none}
-.admin-resource-profile .admin-user-indicator{gap:10px}
-@media(max-width:1000px){.admin-profile-row{grid-template-columns:40px minmax(110px,1fr) minmax(130px,1fr)}}
-@media(max-width:767px){.admin-profile-avatar-svg{width:64px;height:62px}.admin-profile-row{grid-template-columns:38px minmax(105px,1fr) minmax(100px,1fr);min-height:42px}.profile-field-icon{width:36px;height:34px}.profile-field-icon--name svg,.profile-field-icon--username svg,.profile-field-icon--email svg{width:32px;height:auto}.admin-topbar-profile-svg{width:30px;height:30px}}
-
-
-/* Shared profile symbol supplied for all admin profile locations. */
-.admin-topbar-profile-svg{display:block;width:40px;height:40px;flex:none}
-.admin-sidebar-profile-svg{display:block;width:28px;height:28px;flex:none}
-.admin-profile-avatar-svg{display:block;width:138px;height:138px;flex:none}
-.admin-resource-profile .admin-user-indicator .admin-topbar-profile-svg{width:40px;height:40px}
-.admin-profile-photo__preview .admin-topbar-profile-svg{width:90px;height:90px}
-
-.admin-sidebar__bottom .admin-topbar-profile-svg{width:28px;height:28px}
+/* Ukuran ikon informasi profil dibuat proporsional dan seragam. */
+.admin-profile-row .profile-field-icon {
+    width: 28px;
+    height: 28px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.admin-profile-row .profile-field-icon svg {
+    width: 26px !important;
+    height: 26px !important;
+    max-width: 26px;
+    max-height: 26px;
+    display: block;
+}

@@ -34,7 +34,7 @@ body.admin-resource-reviews .admin-content{width:100%;max-width:none!important}
 .review-table tbody tr td:nth-child(5){min-width:225px}
 .review-table tbody tr td:nth-child(6){min-width:130px;white-space:nowrap}
 .review-stars{display:inline-flex;gap:3px;color:#ffb400;font-size:20px;white-space:nowrap}
-.review-delete-button{width:22px;height:22px;padding:0;border:0;border-radius:5px;background:#399b88;color:#f52235;font-size:15px;line-height:22px}
+.review-delete-button{width:30px;height:30px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:5px;background:transparent;color:inherit;line-height:0}.review-delete-button svg{display:block;width:30px;height:30px;flex:0 0 30px}
 .review-footer{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:56px 28px 0;color:#111;font-family:'Poppins',sans-serif;font-size:19px}
 .review-pagination{display:flex;align-items:center;gap:10px}
 .review-page-button{min-width:29px;height:29px;padding:0 6px;border:1px solid #c8c8c8;border-radius:5px;background:#fff;color:#111;font-family:'Poppins',sans-serif;font-size:16px;line-height:27px}
@@ -70,90 +70,83 @@ body.admin-resource-reviews .admin-content{width:100%;max-width:none!important}
 .review-result-card p{margin-bottom:25px;font-size:19px;line-height:1.55}
 .review-result-card .review-modal__primary{min-height:64px;margin:0}
 @media(max-width:1000px){body.admin-resource-reviews .admin-main{padding:0 22px 30px!important}.review-topbar{margin:0 -22px 32px;padding:0 30px}.review-toolbar{grid-template-columns:minmax(0,1fr) minmax(170px,.7fr) 110px}.review-table thead th{font-size:16px}.review-table tbody td{font-size:16px}.review-footer{font-size:15px}}
-@media(max-width:650px){body.admin-resource-reviews .admin-main{padding:0 14px 28px!important}.review-topbar{height:65px;margin:0 -14px 25px;padding:0 18px}.review-topbar .admin-user-indicator{font-size:18px}.review-topbar .admin-user-indicator i{font-size:30px}.review-heading{margin-left:4px}.review-heading h1{font-size:31px}.review-heading p{font-size:16px}.review-toolbar{grid-template-columns:1fr 105px;gap:9px}.review-search{grid-column:1/-1;height:44px}.review-search input{font-size:15px}.review-search i{font-size:25px}.review-toolbar select{height:44px;min-width:0;padding:0 8px;font-size:13px}.review-search-button{height:44px;font-size:15px}.review-notice{font-size:12px}.review-panel{border-radius:17px}.review-table thead th{height:62px;font-size:14px}.review-empty{min-height:330px}.review-empty h2{font-size:25px}.review-empty p{font-size:16px}.review-footer{align-items:flex-start;flex-direction:column;margin:25px 5px 0;font-size:14px}.review-modal__card{padding:36px 25px 25px}.review-modal__card h2{font-size:20px}.review-modal__card p{font-size:16px}.review-modal__primary,.review-modal__secondary{min-height:54px;font-size:17px}.review-result-icon{width:110px;height:110px;font-size:72px}.review-result-card h2{font-size:25px}}
+@media(max-width:650px){body.admin-resource-reviews .admin-main{padding:0 14px 28px!important}.review-topbar{height:65px;margin:0 -14px 25px;padding:0 18px}.review-topbar .admin-user-indicator{font-size:18px}.review-topbar .admin-user-indicator i{font-size:30px}.review-heading{margin-left:4px}.review-heading h1{font-size:31px}.review-heading p{font-size:16px}.review-toolbar{grid-template-columns:1fr 105px;gap:9px}.review-search{grid-column:1/-1;height:44px}.review-search input{font-size:15px}.review-search i{font-size:25px}.review-toolbar select{height:44px;min-width:0;padding:0 8px;font-size:13px}.review-search-button{height:44px;font-size:15px}.review-notice{font-size:12px}.review-panel{border-radius:17px}.review-table thead th{height:62px;font-size:14px}.review-empty{min-height:330px}.review-empty h2{font-size:25px}.review-empty p{font-size:16px}.review-footer{align-items:flex-start;flex-direction:column;margin:25px 5px 0;font-size:14px}.review-footer-controls{grid-template-columns:minmax(150px,190px) 1fr;gap:10px}.review-footer-controls #reviewRange{grid-column:1/-1;justify-self:end}.review-modal__card{padding:36px 25px 25px}.review-modal__card h2{font-size:20px}.review-modal__card p{font-size:16px}.review-modal__primary,.review-modal__secondary{min-height:54px;font-size:17px}.review-result-icon{width:110px;height:110px;font-size:72px}.review-result-card h2{font-size:25px}}
 @media (min-width:651px){.review-notice:empty{min-height:36px;padding:0}}
 
+/* Penyempurnaan dropdown rating dan pilih rentang baris pada Ulasan Admin */
+.review-rating-dropdown{position:relative;min-width:0;height:47px}
+.review-rating-trigger{width:100%;height:47px;padding:0 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid #147765;border-radius:11px;background:#fff;color:#999;box-shadow:0 3px 6px rgba(0,0,0,.2);font-family:'Poppins',sans-serif;font-size:18px;text-align:left}
+.review-rating-trigger i{font-size:20px;color:#999}
+.review-rating-dropdown select{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important;clip-path:inset(50%)}
+.review-rating-menu{position:absolute;z-index:1200;top:calc(100% + 5px);left:0;right:0;padding:5px 6px;border:1px solid #166c5c;border-radius:11px;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.12)}
+.review-rating-menu[hidden]{display:none}
+.review-rating-menu button{width:100%;min-height:38px;margin:0 0 3px;padding:6px 18px;border:1px solid #d2d2d2;border-radius:12px;background:#fff;color:#222;font-family:'Poppins',sans-serif;font-size:15px;text-align:left}
+.review-rating-menu button:last-child{margin-bottom:0}
+.review-rating-menu button:hover,.review-rating-menu button:focus-visible{outline:none;border-color:#c2eee6;background:#c2eee6;color:#166c5c}
+.review-footer{margin-top:12px}
+.review-footer-controls{width:100%;display:grid;grid-template-columns:auto minmax(120px,1fr) minmax(190px,236px);align-items:center;gap:22px}.review-footer-controls #reviewRange{grid-column:1;justify-self:start;white-space:nowrap}.review-footer-controls #reviewPagination{grid-column:2;justify-self:center}.review-footer-controls #reviewRangeOpen{grid-column:3;justify-self:end}
+.review-range-open{min-width:236px;height:36px;padding:0 13px;display:flex;align-items:center;justify-content:space-between;gap:14px;border:1px solid #16806e;border-radius:10px;background:#fff;color:#666;box-shadow:0 2px 5px rgba(0,0,0,.12);font-family:'Poppins',sans-serif;font-size:15px}
+.review-range-open i{font-size:18px;color:#666}
+.review-range-modal{position:fixed;inset:auto 40px 98px auto;z-index:3200;display:none;align-items:center;justify-content:center}
+.review-range-modal.is-open{display:flex}
+.review-range-backdrop{display:none}
+.review-range-dialog{position:relative;width:min(275px,calc(100vw - 32px));box-sizing:border-box;padding:14px 22px 15px;border:1px solid #176f60;border-radius:10px;background:#fff;box-shadow:0 5px 18px rgba(0,0,0,.16);font-family:'Poppins',sans-serif}
+.review-range-dialog h2{margin:0 0 2px;color:#111;font:500 16px 'Poppins',sans-serif}
+.review-range-dialog>p{margin:0;color:#606866;font:400 11px/1.5 'Poppins',sans-serif}
+.review-range-fields{display:grid;grid-template-columns:1fr 22px 1fr;align-items:end;gap:8px;margin:9px 0 15px}
+.review-range-fields label{display:flex;flex-direction:column;gap:3px;color:#176f60;font:600 10px 'Poppins',sans-serif}
+.review-range-fields input{width:100%;height:30px;box-sizing:border-box;padding:3px 9px;border:1px solid #176f60;border-radius:10px;outline:none;color:#111;font:400 13px 'Poppins',sans-serif}
+.review-range-fields>span{align-self:center;text-align:center;color:#58615e;font-size:20px;margin-top:13px}
+.review-range-dialog>small{display:block;min-height:0;color:#e11;font-size:10px}
+.review-range-actions{display:flex;justify-content:flex-end;gap:7px;margin-top:8px;padding-top:11px;border-top:1px solid #aaa}
+.review-range-actions button{height:30px;min-width:100px;border:1px solid #176f60;border-radius:6px;background:#fff;color:#176f60;font:500 14px 'Poppins',sans-serif}
+.review-range-actions button:last-child{background:#176f60;color:#fff}
+@media(max-width:650px){.review-range-modal{right:16px;bottom:92px}.review-footer-controls{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,190px);gap:8px;align-items:center}.review-footer-controls #reviewRange{grid-column:1;justify-self:start;white-space:normal}.review-footer-controls #reviewPagination{grid-column:2;justify-self:center}.review-footer-controls #reviewRangeOpen{grid-column:3;justify-self:end;min-width:0;width:100%}.review-range-open{min-width:0}.review-rating-trigger{height:44px;font-size:13px}.review-rating-menu button{font-size:13px}}
+/* Proporsi tabel mengikuti referensi 10 baris per halaman */
+.review-table thead th{height:70px}
+.review-table tbody td{height:65px;padding:8px 9px;font-size:16px}
+.review-table thead th{font-size:16px}
+.review-stars{font-size:19px}
 
-/* Penyesuaian visual Figma - 23 Nov 2026 */
+/* Panah rentang baris mengikuti status modal: turun saat tertutup, naik saat terbuka. */
+.review-range-open i{transition:transform .18s ease}
+.review-range-open[aria-expanded="true"] i{transform:rotate(180deg)}
 
-.review-empty-icon svg{display:block;width:67px;height:67px}
-.review-empty-icon.is-search svg{width:67px;height:67px}
-
-
-/* Dropdown rating: status aktif hijau sesuai referensi SVG. */
-.review-toolbar select:focus,
-.review-toolbar select:active {
-    color: #fff;
-    background-color: #166c5c;
-    border-color: #166c5c;
-    outline: 0;
-    box-shadow: 0 0 0 2px rgba(57, 139, 124, .18);
+/* Footer Ulasan: informasi di kiri, pagination di tengah, rentang baris di kanan. */
+.review-footer-controls #reviewRange{grid-column:1;justify-self:start;white-space:nowrap}
+.review-footer-controls #reviewPagination{grid-column:2;justify-self:center}
+.review-footer-controls #reviewRangeOpen{grid-column:3;justify-self:end}
+@media(max-width:650px){
+ .review-footer{align-items:center;flex-direction:row;gap:8px;margin:25px 5px 0}
+ .review-footer-controls{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,145px);gap:7px;align-items:center}
+ .review-footer-controls #reviewRange{grid-column:1;white-space:normal;font-size:11px}
+ .review-footer-controls #reviewPagination{grid-column:2;justify-self:center}
+ .review-footer-controls #reviewRangeOpen{grid-column:3;justify-self:end;width:100%;min-width:0}
+ .review-range-open{min-width:0;padding:0 8px;font-size:12px}
+ .review-page-button{min-width:25px;height:27px;padding:0 4px;font-size:13px}
 }
-.review-toolbar select option {
-    color: #171b19;
-    background: #fff;
+
+/* FIX footer Ulasan: satu baris sejajar, informasi kiri, pagination tengah, rentang kanan. */
+.review-footer-controls{display:grid!important;width:100%!important;grid-template-columns:minmax(0,1fr) auto minmax(190px,236px)!important;align-items:center!important;gap:12px!important;}
+.review-footer-controls #reviewRange{grid-column:1!important;grid-row:1!important;justify-self:start!important;min-width:0;}
+.review-footer-controls #reviewPagination{grid-column:2!important;grid-row:1!important;justify-self:center!important;}
+.review-footer-controls #reviewRangeOpen{grid-column:3!important;grid-row:1!important;justify-self:end!important;width:100%;min-width:0;}
+@media(max-width:650px){.review-footer-controls{grid-template-columns:minmax(0,1fr) auto minmax(0,145px)!important;gap:6px!important}.review-footer-controls #reviewRange{font-size:11px;white-space:normal}.review-footer-controls #reviewRangeOpen{font-size:12px;padding:0 7px}.review-page-button{min-width:25px;height:27px;padding:0 4px}}
+
+/* Revisi posisi akhir: pagination tepat di tengah footer Ulasan. */
+.review-footer-controls{
+  grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;
 }
-.review-toolbar select option:checked {
-    color: #fff;
-    background: #166c5c;
+.review-footer-controls #reviewRange{grid-column:1!important;justify-self:start!important;}
+.review-footer-controls #reviewPagination{grid-column:2!important;justify-self:center!important;}
+.review-footer-controls #reviewRangeOpen{grid-column:3!important;justify-self:end!important;}
+/* Dekatkan modal sedikit ke kontrol Pilih rentang baris. */
+.review-range-modal{bottom:82px!important;}
+@media(max-width:650px){
+  .review-footer-controls{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)!important;}
+  .review-range-modal{bottom:84px!important;}
 }
 
-
-/* Hanya panel ketika dropdown dibuka yang memakai desain referensi.
-   Kontrol tertutup mengikuti ukuran, posisi, dan tampilan select asli. */
-.admin-custom-select{position:relative;display:block;min-width:0;width:100%;}
-.admin-custom-select>select{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;opacity:0!important;pointer-events:none!important;z-index:-1!important;}
-.admin-custom-select__trigger{box-sizing:border-box;cursor:pointer;}
-.admin-custom-select__panel{position:absolute;z-index:1200;top:calc(100% + 3px);left:0;width:100%;max-height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;padding:5px;background:#398f80;border:1px solid #267b6d;border-radius:7px;box-shadow:0 3px 7px rgba(0,0,0,.16);}
-.admin-custom-select__panel[hidden]{display:none!important;}
-.admin-custom-select__option{display:block;width:100%;min-height:38px;padding:7px 9px;border:1px solid #176f60;border-radius:5px;background:#fff;color:#111;font-family:inherit;font-size:inherit;font-weight:400;line-height:1.25;text-align:center;white-space:normal;cursor:pointer;}
-.admin-custom-select__option:hover,.admin-custom-select__option[aria-selected="true"]{background:#f4faf8;color:#111;border-color:#176f60;}
-.admin-custom-select__option:focus-visible{outline:2px solid #176f60;outline-offset:2px;}
-@media(max-width:650px){.admin-custom-select__option{min-height:36px;font-size:14px}}
-
-/* Panah dropdown tetap terlihat pada pilihan rating */
-.review-toolbar select {
-    appearance: none;
-    -webkit-appearance: none;
-    padding-right: 42px;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none'%3E%3Cpath d='m3 6 5 5 5-5' stroke='%23999' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 14px center;
-}
-
-
-/* Semua dropdown admin memakai panah bawah yang konsisten, termasuk rating ulasan. */
-.admin-custom-select { position: relative; min-width: 0; width: 100%; }
-.admin-custom-select__trigger {
-    position: relative !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: flex-start !important;
-    width: 100% !important;
-    box-sizing: border-box !important;
-    padding-right: 44px !important;
-    text-align: left !important;
-    background-image: none !important;
-}
-.admin-custom-select__trigger::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    right: 17px;
-    width: 10px;
-    height: 10px;
-    margin-top: -6px;
-    border-right: 2px solid #999;
-    border-bottom: 2px solid #999;
-    transform: rotate(45deg);
-    transition: transform .15s ease;
-    pointer-events: none;
-}
-.admin-custom-select.is-open .admin-custom-select__trigger::after {
-    margin-top: 0;
-    transform: translateY(-50%) rotate(225deg);
-}
-@media(max-width:650px) {
-    .admin-custom-select__trigger { padding-right: 38px !important; }
-    .admin-custom-select__trigger::after { right: 13px; }
-}
+/* Pertahankan ukuran asli kontrol rentang baris; jangan melebar mengikuti kolom footer. */
+.review-footer-controls #reviewRangeOpen{width:236px!important;min-width:236px!important;max-width:236px!important;}
+@media(max-width:650px){.review-footer-controls #reviewRangeOpen{width:145px!important;min-width:145px!important;max-width:145px!important;}}

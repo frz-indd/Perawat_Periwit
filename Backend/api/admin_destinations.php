@@ -32,7 +32,7 @@ if ($method==='POST' && ($_POST['_method']??'')==='PUT') $method='PUT';
 try {
  if ($method==='GET') {
     $search=trim((string)($_GET['search']??'')); $region=trim((string)($_GET['kabupaten']??'')); $category=trim((string)($_GET['category']??'')); $id=trim((string)($_GET['id']??''));
-    $page=max(1,(int)($_GET['page']??1)); $limit=min(100,max(1,(int)($_GET['per_page']??5))); $offset=($page-1)*$limit;
+    $page=max(1,(int)($_GET['page']??1)); $limit=min(1000,max(1,(int)($_GET['per_page']??10))); $offset=($page-1)*$limit;
     $where=['w.aktif=1']; $params=[]; $types='';
     if($search!==''){ $where[]='w.nama_wisata LIKE ?'; $params[]="%$search%"; $types.='s'; }
     if($region!==''){ $where[]='w.domisili=?'; $params[]=$region; $types.='s'; }
