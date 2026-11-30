@@ -77,6 +77,97 @@ function dashboardCount(mysqli $db, ?string $table, string $label): int
     return (int) ($result->fetch_assoc()['total'] ?? 0);
 }
 
+/** Match the admin reviews list, which only includes rows joined to a user and destination. */
+function dashboardReviewCount(mysqli $db, ?string $reviewTable, ?string $userTable, ?string $destinationTable): int
+{
+    if ($reviewTable === null || $userTable === null || $destinationTable === null) {
+        return dashboardCount($db, $reviewTable, 'ulasan');
+    }
+
+    $reviewColumns = dashboardColumns($db, $reviewTable);
+    $userColumns = dashboardColumns($db, $userTable);
+    $destinationColumns = dashboardColumns($db, $destinationTable);
+    $reviewUserId = dashboardColumn($reviewColumns, ['Id_user', 'id_user', 'user_id']);
+    $reviewDestinationId = dashboardColumn($reviewColumns, ['Id_wisata', 'id_wisata', 'wisata_id', 'destination_id']);
+    $userId = dashboardColumn($userColumns, ['Id_user', 'id_user', 'id']);
+    $destinationId = dashboardColumn($destinationColumns, ['id_wisata', 'Id_wisata', 'id']);
+    if ($reviewUserId === null || $reviewDestinationId === null || $userId === null || $destinationId === null) {
+        return dashboardCount($db, $reviewTable, 'ulasan');
+    }
+
+    $sql = 'SELECT COUNT(*) AS total FROM ' . dashboardQuote($reviewTable) . ' r'
+        . ' INNER JOIN ' . dashboardQuote($userTable) . ' u ON r.' . dashboardQuote($reviewUserId) . ' = u.' . dashboardQuote($userId)
+        . ' INNER JOIN ' . dashboardQuote($destinationTable) . ' w ON r.' . dashboardQuote($reviewDestinationId) . ' = w.' . dashboardQuote($destinationId);
+    $result = $db->query($sql);
+    return (int) ($result->fetch_assoc()['total'] ?? 0);
+}
+
+/**
+ * Compare today's live totals with the latest recorded total from last month.
+ * This measures net change, including removals, unlike comparing monthly inserts.
+ * A null delta means no historical baseline has been recorded yet.
+ */
+function dashboardSnapshotDeltas(mysqli $db, array $totals): array
+{
+    $empty = array_fill_keys(array_keys($totals), null);
+    try {
+        $db->query(
+            "CREATE TABLE IF NOT EXISTS `admin_dashboard_metric_snapshots` ("
+            . "`snapshot_date` DATE NOT NULL PRIMARY KEY,"
+            . "`total_wisata` BIGINT UNSIGNED NOT NULL,"
+            . "`total_kategori` BIGINT UNSIGNED NOT NULL,"
+            . "`total_ulasan` BIGINT UNSIGNED NOT NULL,"
+            . "`total_pengguna` BIGINT UNSIGNED NOT NULL,"
+            . "`updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
+            . ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
+        );
+
+        $today = new DateTimeImmutable('today');
+        $todayKey = $today->format('Y-m-d');
+        $save = $db->prepare(
+            'INSERT INTO `admin_dashboard_metric_snapshots` '
+            . '(`snapshot_date`, `total_wisata`, `total_kategori`, `total_ulasan`, `total_pengguna`) '
+            . 'VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE '
+            . '`total_wisata` = VALUES(`total_wisata`), '
+            . '`total_kategori` = VALUES(`total_kategori`), '
+            . '`total_ulasan` = VALUES(`total_ulasan`), '
+            . '`total_pengguna` = VALUES(`total_pengguna`)'
+        );
+        $wisataTotal = (int) $totals['total_wisata'];
+        $categoryTotal = (int) $totals['total_kategori'];
+        $reviewTotal = (int) $totals['total_ulasan'];
+        $userTotal = (int) $totals['total_pengguna'];
+        $save->bind_param('siiii', $todayKey, $wisataTotal, $categoryTotal, $reviewTotal, $userTotal);
+        $save->execute();
+        $save->close();
+
+        $monthStart = new DateTimeImmutable('first day of this month');
+        $previousStart = $monthStart->modify('-1 month');
+        $previousEnd = $monthStart->modify('-1 day');
+        $find = $db->prepare(
+            'SELECT `snapshot_date`, `total_wisata`, `total_kategori`, `total_ulasan`, `total_pengguna` '
+            . 'FROM `admin_dashboard_metric_snapshots` WHERE `snapshot_date` BETWEEN ? AND ? '
+            . 'ORDER BY `snapshot_date` DESC LIMIT 1'
+        );
+        $startKey = $previousStart->format('Y-m-d');
+        $endKey = $previousEnd->format('Y-m-d');
+        $find->bind_param('ss', $startKey, $endKey);
+        $find->execute();
+        $baseline = $find->get_result()->fetch_assoc();
+        $find->close();
+        if (!is_array($baseline)) return $empty;
+
+        $deltas = [];
+        foreach ($totals as $key => $value) {
+            $deltas[$key] = (int) $value - (int) $baseline[$key];
+        }
+        return $deltas;
+    } catch (Throwable $exception) {
+        error_log('Admin dashboard metric snapshot error: ' . $exception->getMessage());
+        return $empty;
+    }
+}
+
 try {
     require_once __DIR__ . '/../database/koneksi.php';
     if (!$conn instanceof mysqli) {
@@ -137,7 +228,8 @@ try {
                 $fUrl = dashboardColumn($fCols, ['link_foto', 'url_foto', 'foto', 'path', 'image_url', 'gambar']);
                 $fId = dashboardColumn($fCols, ['Id_foto', 'id_foto', 'id']);
                 if ($fDestination !== null && $fUrl !== null) {
-                    $photoOrder = $fId !== null ? ' ORDER BY ' . dashboardQuote($fId) . ' ASC' : '';
+                    // Gunakan foto paling baru, sama seperti data wisata admin.
+                    $photoOrder = $fId !== null ? ' ORDER BY ' . dashboardQuote($fId) . ' DESC' : '';
                     $select[5] = '(SELECT fp.' . dashboardQuote($fUrl) . ' FROM ' . dashboardQuote($photoTable) . ' fp WHERE fp.' . dashboardQuote($fDestination) . ' = w.' . dashboardQuote($wId) . $photoOrder . ' LIMIT 1) AS foto';
                 }
             }
@@ -146,7 +238,7 @@ try {
             $order = $wCreated !== null
                 ? 'w.' . dashboardQuote($wCreated) . ' DESC, w.' . dashboardQuote($wId) . ' DESC'
                 : 'w.' . dashboardQuote($wId) . ' DESC';
-            $sql = 'SELECT ' . implode(', ', $select) . ' FROM ' . dashboardQuote($wisataTable) . ' w' . $joins . $whereClause . ' ORDER BY ' . $order . ' LIMIT 4';
+            $sql = 'SELECT ' . implode(', ', $select) . ' FROM ' . dashboardQuote($wisataTable) . ' w' . $joins . $whereClause . ' ORDER BY ' . $order . ' LIMIT 5';
             $result = $conn->query($sql);
             while ($row = $result->fetch_assoc()) {
                 $date = $row['tanggal_ditambahkan'] ?? null;
@@ -169,14 +261,23 @@ try {
         }
     }
 
+    $totals = [
+        'total_wisata' => dashboardCount($conn, $wisataTable, 'wisata'),
+        'total_kategori' => dashboardCount($conn, $kategoriTable, 'kategori'),
+        'total_ulasan' => dashboardReviewCount($conn, $ulasanTable, $userTable, $wisataTable),
+        'total_pengguna' => dashboardCount($conn, $userTable, 'user/pengguna')
+    ];
+    $trends = dashboardSnapshotDeltas($conn, $totals);
+
     echo json_encode([
         'status' => 'success',
         'message' => 'Ringkasan dashboard berhasil diambil.',
         'data' => [
-            'total_wisata' => dashboardCount($conn, $wisataTable, 'wisata'),
-            'total_kategori' => dashboardCount($conn, $kategoriTable, 'kategori'),
-            'total_ulasan' => dashboardCount($conn, $ulasanTable, 'ulasan'),
-            'total_pengguna' => dashboardCount($conn, $userTable, 'user/pengguna'),
+            'total_wisata' => $totals['total_wisata'],
+            'total_kategori' => $totals['total_kategori'],
+            'total_ulasan' => $totals['total_ulasan'],
+            'total_pengguna' => $totals['total_pengguna'],
+            'tren' => $trends,
             'wisata_terbaru' => $recent
         ]
     ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
