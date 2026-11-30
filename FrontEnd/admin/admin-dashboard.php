@@ -556,7 +556,7 @@ function e(string $value): string
                     holder.className = 'dashboard-recent__no-photo';
                     holder.innerHTML = '<i class="bi bi-image"></i>';
                     img.replaceWith(holder);
-                }, { once: true });
+                });
             });
         }
 
