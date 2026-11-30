@@ -100,6 +100,7 @@ body.site-navbar-page .ep-menu a[aria-current="page"] {
 }
 
 body.site-navbar-page .ep-menu > a:hover,
+body.site-navbar-page .ep-menu > a:active,
 body.site-navbar-page .ep-menu > a:focus-visible,
 body.site-navbar-page .ep-menu > .category-dropdown:hover > summary,
 body.site-navbar-page .ep-menu > .category-dropdown[open] > summary,
@@ -651,4 +652,31 @@ body.site-navbar-page .ep-menu .category-menu a[aria-current="page"] {
     background-color: #176f63 !important;
     border-color: #176f63 !important;
     opacity: 1 !important;
+}
+
+/* Main navbar text is black at rest and green only while hovered or active. */
+body.site-navbar-page .ep-menu > a {
+    color: #111 !important;
+    -webkit-text-fill-color: #111 !important;
+}
+body.site-navbar-page .ep-menu > a:hover,
+body.site-navbar-page .ep-menu > a:active,
+body.site-navbar-page .ep-menu > a:focus-visible,
+body.site-navbar-page .ep-menu > a[aria-current="page"],
+body.site-navbar-page .ep-menu > a.active {
+    color: #166c5c !important;
+    -webkit-text-fill-color: #166c5c !important;
+}
+body.site-navbar-page .ep-menu > details.category-dropdown > summary {
+    color: #111 !important;
+    -webkit-text-fill-color: #111 !important;
+}
+body.site-navbar-page .ep-menu > details.category-dropdown:hover > summary,
+body.site-navbar-page .ep-menu > details.category-dropdown:active > summary,
+body.site-navbar-page .ep-menu > details.category-dropdown:focus-within > summary,
+body.site-navbar-page .ep-menu > details.category-dropdown[open] > summary,
+body.site-navbar-page .ep-menu > details.category-dropdown[aria-current="page"] > summary,
+body.site-navbar-page .ep-menu > details.category-dropdown > summary[aria-current="page"] {
+    color: #166c5c !important;
+    -webkit-text-fill-color: #166c5c !important;
 }

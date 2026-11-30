@@ -131,6 +131,12 @@ body.halaman-profil .ep-ikon svg {
     height: 100%;
 }
 
+body.halaman-profil .ep-ikon--cari {
+    width: calc(36 * var(--u));
+    height: calc(36 * var(--u));
+    color: var(--hijau, #166c5c);
+}
+
 body.halaman-profil .ep-ikon--profil {
     color: var(--hijau, #166c5c);
 }
@@ -188,6 +194,66 @@ body.halaman-profil .ep-menu__kategori[aria-expanded="true"]::after {
 body.halaman-profil .ep-menu__kategori:hover,
 body.halaman-profil .ep-menu__kategori.aktif {
     color: var(--hijau, #166c5c);
+}
+
+/* The profile category dropdown uses the same placement and menu styling as About. */
+body.halaman-profil .ep-menu .category-dropdown > .category-menu {
+    position: absolute !important;
+    top: calc((var(--nav) + 32px) / 2) !important;
+    left: 50% !important;
+    z-index: 1100;
+    display: none;
+    flex-direction: column;
+    width: 325px;
+    min-width: 325px;
+    max-width: min(325px, calc(100vw - 24px));
+    gap: 0;
+    padding: 0;
+    transform: translateX(-50%);
+    border: 0;
+    border-radius: 0;
+    background: #fff;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, .2);
+}
+
+body.halaman-profil.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+    top: calc((var(--nav) + 32px) / 2) !important;
+}
+
+body.halaman-profil .ep-menu .category-dropdown[open] > .category-menu {
+    display: flex;
+}
+
+body.halaman-profil .ep-menu .category-menu a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    margin: 0;
+    padding: 5px 12px;
+    border: 0;
+    border-bottom: 1px solid #d7d7d7;
+    border-radius: 0;
+    color: #111;
+    background: #fff;
+    font-family: "Poppins", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.35;
+    text-align: center;
+    white-space: normal;
+}
+
+body.halaman-profil .ep-menu .category-menu a:last-child {
+    border-bottom: 0;
+}
+
+body.halaman-profil .ep-menu .category-menu a:hover,
+body.halaman-profil .ep-menu .category-menu a:focus-visible {
+    color: #fff;
+    background: #176f63;
 }
 
 body.halaman-profil .dd-kategori {
@@ -988,6 +1054,7 @@ body.halaman-profil .avatar .avatar__foto {
 
 @media (max-width: 900px) {
     body.halaman-profil {
+        --site-navbar-height: 72px;
         --u: calc(100vw / 600);
         --p: calc(100vw / 600);
         --nav: 0px;
@@ -1001,6 +1068,19 @@ body.halaman-profil .avatar .avatar__foto {
         top: 0;
         height: auto;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+    }
+
+    body.halaman-profil .ep-menu .category-dropdown > .category-menu {
+        position: fixed !important;
+        top: var(--site-navbar-height) !important;
+        left: 50% !important;
+        width: min(325px, calc(100vw - 24px));
+        min-width: 0;
+        max-width: calc(100vw - 24px);
+    }
+
+    body.halaman-profil.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+        top: var(--site-navbar-height, 72px) !important;
     }
 
     body.halaman-profil .ep-navbar__inner {
@@ -1284,6 +1364,10 @@ body.halaman-profil .avatar .avatar__foto {
         padding: 10px 14px;
         font-size: 14px;
     }
+}
+
+@media (max-width: 640px) {
+    body.halaman-profil { --site-navbar-height: 66px; }
 }
 
 @media (max-width: 640px) {

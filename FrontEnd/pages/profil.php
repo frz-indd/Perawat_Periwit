@@ -256,11 +256,11 @@ if ($fotoProfil !== '') {
     <title>Profil | Explore Majaku</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
-    <link rel="stylesheet" href="../CSS/theme.css?v=nav-final-7">
-    <link rel="stylesheet" href="../CSS/\1category-item-solid-1">
-    <link rel="stylesheet" href="../CSS/profil.css?v=35">
+    <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
+    <link rel="stylesheet" href="../CSS/profil.css?v=36">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-touch-green-4">
 </head>
 <body class="halaman-profil site-navbar-page">
     <svg class="sprite" aria-hidden="true">
@@ -323,15 +323,19 @@ if ($fotoProfil !== '') {
                 <a class="ep-menu__tentang" href="tentang.php">Tentang</a>
             </nav>
             <div class="ep-aksi">
-                <a class="ep-ikon ep-ikon--profil<?= $srcFoto !== '' ? ' ada-foto' : '' ?>" id="navbar-profil" href="profil.php" aria-label="Profil">
+                <a class="ep-ikon ep-ikon--cari" href="../../search" aria-label="Cari wisata">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="17" cy="17" r="11.5"/>
+                        <path d="M25.5 25.5L36 36"/>
+                    </svg>
+                </a>
+                <a class="ep-ikon ep-ikon--profil<?= fotoNavbarClass() ?>" id="navbar-profil" href="profil.php" aria-label="Profil">
                     <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="20" cy="20" r="18.2"/>
                         <circle cx="20" cy="16.2" r="5.8"/>
                         <path d="M9 33.5C9.7 29.2 12.2 26 15.2 25.2C17 26.6 23 26.6 24.8 25.2C27.8 26 30.3 29.2 31 33.5"/>
                     </svg>
-                    <?php if ($srcFoto !== ''): ?>
-                        <img class="ep-ikon__foto" src="<?= e($srcFoto) ?>" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('ada-foto');this.remove()">
-                    <?php endif; ?>
+                    <?= fotoNavbarMarkup() ?>
                 </a>
             </div>
         </div>
@@ -610,74 +614,6 @@ if ($fotoProfil !== '') {
                 }
 
                 logoutForm.requestSubmit();
-            });
-        })();
-
-        (function () {
-            var toggle = document.getElementById('kategori-toggle');
-            var menu = document.getElementById('kategori-menu');
-            var header = document.querySelector('.ep-navbar');
-            if (!toggle || !menu) return;
-
-            document.body.appendChild(menu);
-
-            function terbuka() {
-                return menu.classList.contains('show');
-            }
-
-            function posisi() {
-                var r = toggle.getBoundingClientRect();
-                var dasar = header ? header.getBoundingClientRect().bottom : r.bottom;
-                var lebar = menu.offsetWidth;
-                var kiri;
-                if (window.innerWidth <= 900) {
-                    kiri = (window.innerWidth - lebar) / 2;
-                } else {
-                    kiri = r.left + r.width * 0.15;
-                }
-                kiri = Math.max(8, Math.min(kiri, window.innerWidth - lebar - 8));
-                menu.style.top = Math.round(dasar + 6) + 'px';
-                menu.style.left = Math.round(kiri) + 'px';
-            }
-
-            function buka() {
-                menu.classList.add('show');
-                menu.style.setProperty('display', 'block', 'important');
-                menu.style.setProperty('visibility', 'visible', 'important');
-                menu.style.setProperty('opacity', '1', 'important');
-                posisi();
-                toggle.classList.add('aktif');
-                toggle.setAttribute('aria-expanded', 'true');
-            }
-
-            function tutup() {
-                menu.classList.remove('show');
-                menu.style.removeProperty('display');
-                menu.style.removeProperty('visibility');
-                menu.style.removeProperty('opacity');
-                toggle.classList.remove('aktif');
-                toggle.setAttribute('aria-expanded', 'false');
-            }
-
-            toggle.addEventListener('click', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                if (terbuka()) { tutup(); } else { buka(); }
-            });
-
-            document.addEventListener('click', function (e) {
-                if (terbuka() && !menu.contains(e.target) && !toggle.contains(e.target)) tutup();
-            });
-
-            document.addEventListener('keydown', function (e) {
-                if (e.key === 'Escape' && terbuka()) {
-                    tutup();
-                    toggle.focus();
-                }
-            });
-
-            window.addEventListener('resize', function () {
-                if (terbuka()) posisi();
             });
         })();
 
