@@ -1,4 +1,5 @@
 :root {
+    /* Scale the reference composition proportionally so desktop can fit the viewport height. */
     --u: min(calc(100vw / 1440), calc(100vh / 1024));
     --hijau: #166c5c;
     --hijau-gelap: #115446;
@@ -37,6 +38,33 @@ body.halaman-tentang {
     font-family: var(--font-serif);
     overflow: visible !important;
     height: auto !important;
+}
+
+/* The hero spans the viewport; only the information cards use a centered reading width. */
+body.halaman-tentang.site-navbar-page > main {
+    width: 100% !important;
+    max-width: none !important;
+    margin-right: 0 !important;
+    margin-left: 0 !important;
+}
+
+@media (min-width: 901px) {
+    html.html-tentang {
+        height: 100%;
+        overflow: hidden !important;
+    }
+    body.halaman-tentang {
+        height: 100vh !important;
+        min-height: 0;
+        overflow: hidden !important;
+    }
+    body.halaman-tentang.site-navbar-page .about-content {
+        width: min(calc(1185 * var(--u)), calc(100vw - 32px)) !important;
+        max-width: calc(1185 * var(--u)) !important;
+        margin-top: calc(48 * var(--u)) !important;
+        margin-right: auto !important;
+        margin-left: auto !important;
+    }
 }
 
 .about-page {
@@ -164,6 +192,11 @@ body.halaman-tentang .ep-menu__kategori {
     text-transform: none;
     cursor: pointer;
     pointer-events: auto;
+}
+
+body.halaman-tentang.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+    position: absolute !important;
+    top: calc((var(--nav) + 32px) / 2) !important;
 }
 
 body.halaman-tentang .ep-menu__kategori::after {
@@ -366,7 +399,8 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     margin: 0;
     color: #111111;
     font-weight: 400;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
 
 .about-intro {
@@ -382,7 +416,8 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 
 .about-intro p {
     position: relative;
-    left: calc(-10 * var(--u));
+    left: 0;
+    padding: 0 calc(28 * var(--u));
     font-size: calc(22.4 * var(--u));
     line-height: calc(32 * var(--u));
 }
@@ -419,8 +454,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 }
 
 .about-visi p {
-    position: relative;
-    left: calc(-1.5 * var(--u));
+    padding: 0 calc(18 * var(--u));
 }
 
 .about-misi {
@@ -435,8 +469,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 }
 
 .about-misi p {
-    position: relative;
-    left: calc(8 * var(--u));
+    padding: 0 calc(18 * var(--u));
 }
 
 .about-benefits {
@@ -587,6 +620,11 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
     }
 
+    body.halaman-tentang.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+        position: fixed !important;
+        top: var(--site-navbar-height, 72px) !important;
+    }
+
     body.halaman-tentang .ep-navbar__inner {
         box-sizing: border-box;
         display: flex;
@@ -703,6 +741,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     .about-card p,
     .about-intro p,
     .about-purpose .about-card p {
+        padding: 0;
         font-size: 15px;
         line-height: 1.5;
         white-space: normal;
@@ -786,5 +825,31 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 
     .benefit-text {
         white-space: normal;
+    }
+}
+
+/* Desktop composition: full-bleed hero and a centered, design-proportioned content frame. */
+@media (min-width: 901px) {
+    body.halaman-tentang.site-navbar-page > main {
+        width: 100% !important;
+        max-width: none !important;
+    }
+    body.halaman-tentang.site-navbar-page .about-hero {
+        width: 100%;
+        margin: 0;
+    }
+    body.halaman-tentang.site-navbar-page .about-content {
+        width: min(calc(1185 * var(--u)), calc(100vw - 32px)) !important;
+        max-width: calc(1185 * var(--u)) !important;
+        margin-right: auto !important;
+        margin-left: auto !important;
+    }
+    body.halaman-tentang.site-navbar-page .about-intro,
+    body.halaman-tentang.site-navbar-page .about-benefits > h2 {
+        width: 100%;
+    }
+    body.halaman-tentang.site-navbar-page .about-purpose,
+    body.halaman-tentang.site-navbar-page .benefit-grid {
+        width: 100%;
     }
 }

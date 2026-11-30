@@ -14,7 +14,7 @@ require_once __DIR__ . '/navbar-profile-session.php';
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
-    <link rel="stylesheet" href="../CSS/tentang.css?v=shared-layout-13">
+    <link rel="stylesheet" href="../CSS/tentang.css?v=responsive-layout-20">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-text-green-3">
 </head>
 <body class="about-page halaman-tentang site-navbar-page">
@@ -39,6 +39,12 @@ require_once __DIR__ . '/navbar-profile-session.php';
                 <a class="ep-menu__tentang" href="tentang.php" aria-current="page">Tentang</a>
             </nav>
             <div class="ep-aksi">
+                <a class="ep-ikon ep-ikon--cari" href="../../search" aria-label="Cari wisata">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="17" cy="17" r="11.5"/>
+                        <path d="M25.5 25.5L36 36"/>
+                    </svg>
+                </a>
                 <a class="ep-ikon ep-ikon--profil<?= fotoNavbarClass() ?>" href="profil.php" aria-label="Profil">
                     <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="20" cy="20" r="18.2"/>
