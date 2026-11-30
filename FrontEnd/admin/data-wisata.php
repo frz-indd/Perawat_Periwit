@@ -37,7 +37,7 @@ function e(string $value): string
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet">
     <link href="../CSS/admin-data-wisata.css?v=20261124-wisata-fields" rel="stylesheet">
-    <link href="../CSS/admin-dashboard.css?v=20261123-exact-profile-svg" rel="stylesheet">
+    <link href="../CSS/admin-dashboard.css?v=<?= time() ?>" rel="stylesheet">
     <link href="../CSS/admin-controls.css?v=20261124-data-wisata-arrows-only" rel="stylesheet">
 </head>
 <body class="admin-wisata-page">
@@ -171,7 +171,7 @@ function e(string $value): string
         <div class="logout-modal__backdrop" id="logoutModalBackdrop"></div>
         <div class="logout-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle" aria-describedby="logoutModalText">
             <div class="logout-modal__icon" aria-hidden="true">
-                <svg viewBox="0 0 34 34"><path fill="currentColor" fill-rule="evenodd" d="M12 0h10a1 1 0 0 1 1 1v5H11V1a1 1 0 0 1 1-1zM13.2 2.6h7.6v3.4h-7.6z"/><rect x="0" y="4.8" width="33.8" height="2.5" rx="1.25" fill="currentColor"/><path d="M3.8 6h26.2v25.6a1.7 1.7 0 0 1-1.7 1.7H5.5a1.7 1.7 0 0 1-1.7-1.7z" fill="currentColor"/><rect x="11.5" y="11.8" width="3" height="14.8" rx="1.5" fill="#c9d6ce"/><rect x="19" y="11.8" width="3" height="14.8" rx="1.5" fill="#c9d6ce"/></svg>
+                <svg viewBox="1.5 1.5 21 21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 7V3H3v18h10v-4"/><path d="M10 12h11"/><path d="M17 8l4 4-4 4"/></svg>
             </div>
             <h2 class="logout-modal__title" id="logoutModalTitle">Apakah Anda yakin ingin keluar dari admin panel Explore MajaKu?</h2>
             <p class="logout-modal__text" id="logoutModalText">Sesi anda akan berakhir</p>
