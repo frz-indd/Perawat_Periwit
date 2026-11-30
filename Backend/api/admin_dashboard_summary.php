@@ -103,45 +103,22 @@ function dashboardReviewCount(mysqli $db, ?string $reviewTable, ?string $userTab
 }
 
 /**
- * Compare today's live totals with the latest recorded total from last month.
- * This measures net change, including removals, unlike comparing monthly inserts.
- * A null delta means no historical baseline has been recorded yet.
+ * Compare live totals with the latest snapshot already recorded last month.
+ * This endpoint is read-only: snapshots must be written by a separate process.
+ * A null delta means there is no historical baseline available.
  */
 function dashboardSnapshotDeltas(mysqli $db, array $totals): array
 {
     $empty = array_fill_keys(array_keys($totals), null);
     try {
-        $db->query(
-            "CREATE TABLE IF NOT EXISTS `admin_dashboard_metric_snapshots` ("
-            . "`snapshot_date` DATE NOT NULL PRIMARY KEY,"
-            . "`total_wisata` BIGINT UNSIGNED NOT NULL,"
-            . "`total_kategori` BIGINT UNSIGNED NOT NULL,"
-            . "`total_ulasan` BIGINT UNSIGNED NOT NULL,"
-            . "`total_pengguna` BIGINT UNSIGNED NOT NULL,"
-            . "`updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP"
-            . ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"
-        );
+        // Jangan membuat tabel atau menyimpan snapshot pada endpoint GET.
+        if (dashboardTable($db, ['admin_dashboard_metric_snapshots']) === null) {
+            return $empty;
+        }
 
-        $today = new DateTimeImmutable('today');
-        $todayKey = $today->format('Y-m-d');
-        $save = $db->prepare(
-            'INSERT INTO `admin_dashboard_metric_snapshots` '
-            . '(`snapshot_date`, `total_wisata`, `total_kategori`, `total_ulasan`, `total_pengguna`) '
-            . 'VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE '
-            . '`total_wisata` = VALUES(`total_wisata`), '
-            . '`total_kategori` = VALUES(`total_kategori`), '
-            . '`total_ulasan` = VALUES(`total_ulasan`), '
-            . '`total_pengguna` = VALUES(`total_pengguna`)'
-        );
-        $wisataTotal = (int) $totals['total_wisata'];
-        $categoryTotal = (int) $totals['total_kategori'];
-        $reviewTotal = (int) $totals['total_ulasan'];
-        $userTotal = (int) $totals['total_pengguna'];
-        $save->bind_param('siiii', $todayKey, $wisataTotal, $categoryTotal, $reviewTotal, $userTotal);
-        $save->execute();
-        $save->close();
-
-        $monthStart = new DateTimeImmutable('first day of this month');
+        // Batas periode mengikuti tanggal lokal aplikasi, bukan timezone server.
+        $jakartaTimeZone = new DateTimeZone('Asia/Jakarta');
+        $monthStart = new DateTimeImmutable('first day of this month', $jakartaTimeZone);
         $previousStart = $monthStart->modify('-1 month');
         $previousEnd = $monthStart->modify('-1 day');
         $find = $db->prepare(
@@ -190,15 +167,6 @@ try {
         $wCategory = dashboardColumn($wCols, ['id_kategori', 'Id_kategori', 'category_id']);
         $wCreated = dashboardColumn($wCols, ['created_at', 'tanggal_ditambahkan', 'tanggal_input', 'createdAt']);
         $wAktif = dashboardColumn($wCols, ['aktif', 'is_active', 'status']);
-
-        // Pastikan kolom created_at tersedia jika belum ada agar urutan data wisata selalu akurat
-        if ($wCreated === null) {
-            try {
-                $conn->query("ALTER TABLE `{$wisataTable}` ADD COLUMN `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP");
-                $wCols = dashboardColumns($conn, $wisataTable);
-                $wCreated = dashboardColumn($wCols, ['created_at', 'tanggal_ditambahkan', 'tanggal_input', 'createdAt']);
-            } catch (Throwable $ignored) {}
-        }
 
         if ($wId !== null && $wName !== null) {
             $select = [

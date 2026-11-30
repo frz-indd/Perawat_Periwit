@@ -17,7 +17,7 @@ $pageConfig = [
     'loginUrl' => $appBasePath . '/FrontEnd/auth/login-admin.php',
     'homeUrl' => $appBasePath . '/index.php',
     'appBasePath' => $appBasePath,
-    'refreshIntervalMs' => 500000,
+    'refreshIntervalMs' => 30000,
 ];
 
 function e(string $value): string
@@ -544,9 +544,11 @@ function e(string $value): string
                 return;
             }
             tbody.innerHTML = rows.map(function (item) {
-                const photoUrl = resolveDestinationPhotoUrl(item.foto);
-                const fallbackUrl = item.foto
-                    ? resolveDestinationPhotoUrl(String(item.foto).replace(/\\/g, '/').split('/').pop())
+                // Dukungan nama field dari API dashboard dan endpoint wisata admin.
+                const photoValue = item.foto || item.foto_wisata || item.image || item.link_foto || item.url_foto || item.gambar || item.gambar_wisata || item.path_foto || '';
+                const photoUrl = resolveDestinationPhotoUrl(photoValue);
+                const fallbackUrl = photoValue
+                    ? resolveDestinationPhotoUrl(String(photoValue).replace(/\\/g, '/').split('/').pop())
                     : '';
                 const photo = photoUrl
                     ? '<img src="' + escapeHtml(photoUrl) + '" data-photo-fallback="' + escapeHtml(fallbackUrl) + '" alt="Foto ' + escapeHtml(item.nama_wisata || '') + '" loading="lazy">'
@@ -579,7 +581,8 @@ function e(string $value): string
         }
 
         /* ---------- Muat data dashboard dari API dashboard summary ---------- */
-        async function loadSummary(token) {
+        async function loadSummary(token, showLoading) {
+            const shouldShowLoading = showLoading !== false;
             if (isLoading) {
                 return;
             }
@@ -588,7 +591,9 @@ function e(string $value): string
                 return;
             }
             isLoading = true;
-            setMetricsLoading(true);
+            if (shouldShowLoading) {
+                setMetricsLoading(true);
+            }
             try {
                 let response;
                 try {
@@ -669,7 +674,9 @@ function e(string $value): string
                 renderMetrics(payload.data);
                 renderRecentDestinations(Array.isArray(payload.data.wisata_terbaru) ? payload.data.wisata_terbaru : []);
             } finally {
-                setMetricsLoading(false);
+                if (shouldShowLoading) {
+                    setMetricsLoading(false);
+                }
                 isLoading = false;
             }
         }
@@ -679,7 +686,7 @@ function e(string $value): string
             stopAutoRefresh();
             refreshTimer = window.setInterval(function () {
                 if (!document.hidden) {
-                    loadSummary(token);
+                    loadSummary(token, false);
                 }
             }, config.refreshIntervalMs);
         }
@@ -860,13 +867,13 @@ function e(string $value): string
         // Saat tab kembali dibuka atau jendela difokuskan, langsung segarkan data.
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden && routeVerified) {
-                loadSummary(token);
+                loadSummary(token, false);
             }
         });
 
         window.addEventListener('focus', function () {
             if (!document.hidden && routeVerified) {
-                loadSummary(token);
+                loadSummary(token, false);
             }
         });
 
@@ -883,7 +890,7 @@ function e(string $value): string
                 return;
             }
             if (routeVerified) {
-                loadSummary(activeToken);
+                loadSummary(activeToken, false);
             } else {
                 protectRoute(activeToken);
             }
