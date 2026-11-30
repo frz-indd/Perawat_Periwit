@@ -490,11 +490,25 @@ function e(string $value): string
             source = source.replace(/\\/g, '/');
             if (/^[a-z]:\//i.test(source)) source = source.replace(/^[a-z]:\/+/, '');
 
-            if (/^https?:\/\//i.test(source) || /^data:image\//i.test(source) || /^blob:/i.test(source)) {
+            if (/^data:image\//i.test(source) || /^blob:/i.test(source)) {
                 return source;
             }
-            if (/^[a-z][a-z0-9+.-]*:/i.test(source)) return '';
-            if (source.startsWith('//')) return window.location.protocol + source;
+            if (/^(https?:)?\/\//i.test(source)) {
+                try {
+                    const photoUrl = new URL(source, window.location.href);
+                    const isLocalHost = /^(localhost|127(?:\.\d{1,3}){3}|\[::1\])$/i.test(photoUrl.hostname);
+                    if (!isLocalHost && photoUrl.origin !== window.location.origin) {
+                        return photoUrl.href;
+                    }
+                    // Database lama bisa menyimpan URL localhost. Ambil path-nya
+                    // agar gambar dimuat dari domain aplikasi yang sedang dibuka.
+                    source = photoUrl.pathname;
+                } catch (invalidUrl) {
+                    return '';
+                }
+            } else if (/^[a-z][a-z0-9+.-]*:/i.test(source)) {
+                return '';
+            }
 
             const frontEndIndex = source.toLowerCase().lastIndexOf('/frontend/');
             if (frontEndIndex >= 0) {
@@ -512,7 +526,7 @@ function e(string $value): string
                 }
             }
 
-            return config.appBasePath + '/' + source.replace(/^\/+/, '');
+            return new URL(config.appBasePath + '/' + source.replace(/^\/+/, ''), window.location.origin).href;
         }
 
         function renderRecentDestinations(items) {
