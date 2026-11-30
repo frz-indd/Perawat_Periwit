@@ -17,7 +17,7 @@ $pageConfig = [
     'loginUrl' => $appBasePath . '/FrontEnd/auth/login-admin.php',
     'homeUrl' => $appBasePath . '/index.php',
     'appBasePath' => $appBasePath,
-    'refreshIntervalMs' => 5000,
+    'refreshIntervalMs' => 500000,
 ];
 
 function e(string $value): string
