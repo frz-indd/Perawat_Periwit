@@ -64,7 +64,7 @@ require_once __DIR__ . '/../../Backend/database/koneksi.php';
 require_once __DIR__ . '/../../Backend/database/wisata_repository.php';
 
 function fetchTourismExtra(mysqli $conn, string $tourismId): array {
-    $diinginkan = ['parkir_motor', 'parkir_mobil', 'hari_operasional', 'hari_buka', 'hari'];
+    $diinginkan = ['parkir_motor', 'parkir_mobil', 'hari_operasional', 'jam_operasional', 'hari_buka', 'hari'];
     try {
         $kolomAda = [];
         $hasil = $conn->query('SHOW COLUMNS FROM wisata');
@@ -92,35 +92,62 @@ function fetchTourismReviewProfiles(?mysqli $conn, string $tourismId): array {
         return [];
     }
 
-    $columns = [];
-    $result = $conn->query('SHOW COLUMNS FROM `user`');
-    while ($column = $result->fetch_assoc()) {
-        $columns[] = $column['Field'];
-    }
-
+    $tabelUser = null;
+    $idColumn = null;
     $photoColumn = null;
-    foreach (['foto_profil', 'foto', 'avatar'] as $candidate) {
-        if (in_array($candidate, $columns, true)) {
-            $photoColumn = $candidate;
+    foreach (['user', 'users', 'pengguna'] as $candidateTable) {
+        try {
+            $result = $conn->query("SHOW COLUMNS FROM `$candidateTable`");
+        } catch (Throwable $e) {
+            continue;
+        }
+        if (!$result) {
+            continue;
+        }
+
+        $columns = [];
+        while ($column = $result->fetch_assoc()) {
+            $columns[strtolower((string) $column['Field'])] = (string) $column['Field'];
+        }
+        if (!isset($columns['id_user'])) {
+            continue;
+        }
+
+        $candidatePhoto = null;
+        foreach (['foto_profil', 'foto', 'avatar'] as $photoName) {
+            if (isset($columns[$photoName])) {
+                $candidatePhoto = $columns[$photoName];
+                break;
+            }
+        }
+
+        $tabelUser = $candidateTable;
+        $idColumn = $columns['id_user'];
+        $photoColumn = $candidatePhoto;
+        if ($photoColumn !== null) {
             break;
         }
     }
-    if ($photoColumn === null) {
+    if ($tabelUser === null || $idColumn === null || $photoColumn === null) {
         return [];
     }
 
     $statement = $conn->prepare(
         "SELECT ul.Id_user, u.`$photoColumn` AS foto
          FROM ulasan AS ul
-         INNER JOIN `user` AS u ON u.Id_user = ul.Id_user
+         INNER JOIN `$tabelUser` AS u ON u.`$idColumn` = ul.Id_user
          WHERE ul.Id_wisata = ?
-         ORDER BY ul.tanggal_ulasan DESC, ul.Id_ulasan DESC
-         LIMIT 3"
+         ORDER BY ul.tanggal_ulasan DESC, ul.Id_ulasan DESC"
     );
     $statement->bind_param('s', $tourismId);
     $statement->execute();
-    $profiles = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
+    $rows = $statement->get_result()->fetch_all(MYSQLI_ASSOC);
     $statement->close();
+
+    $profiles = [];
+    foreach ($rows as $row) {
+        $profiles[(int) $row['Id_user']] = $row;
+    }
 
     return $profiles;
 }
@@ -304,12 +331,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['aksi'] ?? '') === 'ulasan'
     }
 }
 
-$fasilitasTampil = [
-    ['nama' => 'Area parkir', 'ikon' => 'parkir'],
-    ['nama' => 'Toilet Umum', 'ikon' => 'toilet'],
-    ['nama' => 'Mushola',     'ikon' => 'masjid'],
-    ['nama' => 'Spot Foto',   'ikon' => 'kamera'],
-];
+$fasilitasTampil = [];
+foreach (fetchTourismFacilities($conn, $tourismId) as $namaFasilitas) {
+    $namaFasilitas = trim((string) $namaFasilitas);
+    $namaNormal = mb_strtolower($namaFasilitas, 'UTF-8');
+    $ikonFasilitas = match (true) {
+        str_contains($namaNormal, 'park') => 'parkir',
+        str_contains($namaNormal, 'toilet') => 'toilet',
+        str_contains($namaNormal, 'mushola'), str_contains($namaNormal, 'masjid') => 'masjid',
+        str_contains($namaNormal, 'foto'), str_contains($namaNormal, 'kamera') => 'kamera',
+        str_contains($namaNormal, 'wifi') => 'wifi',
+        default => 'lainnya',
+    };
+    $fasilitasTampil[] = ['nama' => $namaFasilitas, 'ikon' => $ikonFasilitas];
+}
 
 $reviewRows = fetchTourismReviews($conn, $tourismId);
 $reviewProfiles = fetchTourismReviewProfiles($conn, $tourismId);
@@ -330,8 +365,9 @@ foreach ([5, 4, 3, 2, 1] as $stars) {
 }
 
 $reviews = [];
-foreach (array_slice($reviewRows, 0, 3) as $index => $review) {
-    $profile = $reviewProfiles[$index] ?? [];
+foreach ($reviewRows as $review) {
+    $reviewUserId = (int) ($review['Id_user'] ?? 0);
+    $profile = $reviewProfiles[$reviewUserId] ?? ['Id_user' => $reviewUserId];
     $photo = fotoUlasanUrl((string) ($profile['foto'] ?? ''));
     if (
         $photo === ''
@@ -420,12 +456,9 @@ foreach (['hari_operasional', 'hari_buka', 'hari'] as $kolomHari) {
         break;
     }
 }
-$jamOperasional = '';
-if ($jamBuka !== '' && $jamTutup !== '') {
-    $jamOperasional = formatJam($jamBuka) . ' - ' . formatJam($jamTutup) . ' WIB';
-    if ($hariBuka !== '') {
-        $jamOperasional = $hariBuka . ', ' . $jamOperasional;
-    }
+$jamOperasional = trim((string) ($extra['jam_operasional'] ?? ''));
+if ($jamOperasional === '' && $jamBuka !== '' && $jamTutup !== '') {
+    $jamOperasional = 'Pukul ' . formatJam($jamBuka) . ' - ' . formatJam($jamTutup) . ' WIB';
 }
 
 $destination = [
@@ -445,6 +478,7 @@ $destination = [
         : '',
     'parking'      => $parkir,
     'hours'        => $jamOperasional,
+    'operational_days' => $hariBuka,
     'distribution' => $distribution,
     'reviews'      => $reviews,
 ];
@@ -478,9 +512,273 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
-    <link rel="stylesheet" href="../CSS/theme.css?v=nav-final-7">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=scroll-fix-20261125">
-    <link rel="stylesheet" href="../CSS/\1category-item-solid-1">
+    <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-reference-layout-58">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=profile-navbar-match-20261201">
+    <style>
+        /* Match the profile page navbar rules on this page after shared theme styles. */
+        body.halaman-detail.site-navbar-page .ep-navbar {
+            position: fixed !important;
+            inset: 0 0 auto !important;
+            z-index: 1000 !important;
+            width: 100% !important;
+            height: var(--site-navbar-height) !important;
+            background: #fff !important;
+            box-shadow: 0 calc(2 * var(--site-navbar-unit)) calc(4 * var(--site-navbar-unit)) rgba(0, 0, 0, .25) !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-navbar__inner {
+            position: relative !important;
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            width: 100% !important;
+            max-width: none !important;
+            height: 100% !important;
+            margin: 0 !important;
+            padding: 0 calc(42 * var(--site-navbar-unit)) 0 calc(43 * var(--site-navbar-unit)) !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-navbar__inner > .ep-logo {
+            position: static !important;
+            flex: none !important;
+            width: auto !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
+            color: #166c5c !important;
+            font-family: var(--font-logo, "Kaushan Script", cursive) !important;
+            font-size: clamp(27px, 2.3vw, 32px) !important;
+            line-height: 1.2 !important;
+            white-space: nowrap !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu {
+            position: absolute !important;
+            inset: 50% auto auto 50% !important;
+            display: grid !important;
+            grid-template-columns: 1fr auto 1fr !important;
+            align-items: center !important;
+            column-gap: calc(135 * var(--site-navbar-unit)) !important;
+            width: max-content !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: translate(-50%, -50%) !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu > a,
+        body.halaman-detail.site-navbar-page .ep-menu > .category-dropdown {
+            position: relative !important;
+            inset: auto !important;
+            width: auto !important;
+            min-width: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
+            color: #111 !important;
+            font-family: var(--font-main, "Poppins", Arial, sans-serif) !important;
+            font-size: clamp(15px, 1.45vw, 21px) !important;
+            font-weight: 500 !important;
+            line-height: 1.4 !important;
+            white-space: nowrap !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu__beranda { grid-column: 1 !important; justify-self: end !important; }
+        body.halaman-detail.site-navbar-page .ep-menu__kategori { grid-column: 2 !important; }
+        body.halaman-detail.site-navbar-page .ep-menu__tentang { grid-column: 3 !important; justify-self: start !important; }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown { display: block !important; color: #111 !important; }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: calc(10 * var(--site-navbar-unit)) !important;
+            min-height: 32px !important;
+            color: inherit !important;
+            font-family: var(--font-main, "Poppins", Arial, sans-serif) !important;
+            font-size: clamp(15px, 1.45vw, 21px) !important;
+            font-weight: 500 !important;
+            line-height: 1.35 !important;
+            cursor: pointer !important;
+            list-style: none !important;
+            transition: color .16s ease !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary::-webkit-details-marker { display: none !important; }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary::marker { content: "" !important; }
+        body.halaman-detail.site-navbar-page .ep-menu .ep-menu__panah {
+            display: inline-block !important;
+            flex: none !important;
+            width: calc(9 * var(--site-navbar-unit)) !important;
+            height: calc(9 * var(--site-navbar-unit)) !important;
+            transform: translateY(calc(-2 * var(--site-navbar-unit))) rotate(45deg) !important;
+            border-right: 1.5px solid currentColor !important;
+            border-bottom: 1.5px solid currentColor !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[open] > summary .ep-menu__panah {
+            transform: translateY(calc(2 * var(--site-navbar-unit))) rotate(225deg) !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown:hover > summary,
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown:focus-within > summary,
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[open] > summary,
+        body.halaman-detail.site-navbar-page .ep-menu > a:hover,
+        body.halaman-detail.site-navbar-page .ep-menu > a:active,
+        body.halaman-detail.site-navbar-page .ep-menu > a:focus-visible {
+            color: #166c5c !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+            position: absolute !important;
+            top: calc((var(--site-navbar-height) + 32px) / 2) !important;
+            left: 50% !important;
+            z-index: 1100 !important;
+            display: none !important;
+            flex-direction: column !important;
+            width: 325px !important;
+            min-width: 325px !important;
+            max-width: min(325px, calc(100vw - 24px)) !important;
+            gap: 0 !important;
+            padding: 0 !important;
+            transform: translateX(-50%) !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #fff !important;
+            box-shadow: 0 3px 8px rgba(0, 0, 0, .2) !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[open] > .category-menu { display: flex !important; }
+        body.halaman-detail.site-navbar-page .ep-menu .category-menu a {
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: 100% !important;
+            min-height: 36px !important;
+            margin: 0 !important;
+            padding: 5px 12px !important;
+            border: 0 !important;
+            border-bottom: 1px solid #d7d7d7 !important;
+            border-radius: 0 !important;
+            color: #111 !important;
+            background: #fff !important;
+            font-family: "Inter", var(--font-main, "Poppins", Arial, sans-serif) !important;
+            font-size: 16px !important;
+            font-weight: 400 !important;
+            line-height: 1.35 !important;
+            text-align: center !important;
+            white-space: normal !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-menu .category-menu a:last-child { border-bottom: 0 !important; }
+        body.halaman-detail.site-navbar-page .ep-menu .category-menu a:hover,
+        body.halaman-detail.site-navbar-page .ep-menu .category-menu a:focus-visible,
+        body.halaman-detail.site-navbar-page .ep-menu .category-menu a:active,
+        body.halaman-detail.site-navbar-page .ep-menu .category-menu a[aria-current="page"] {
+            color: #fff !important;
+            background: #176f63 !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-aksi {
+            position: static !important;
+            display: flex !important;
+            flex: none !important;
+            align-items: center !important;
+            justify-content: flex-end !important;
+            gap: calc(20 * var(--site-navbar-unit)) !important;
+            width: auto !important;
+            height: auto !important;
+            margin: 0 !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon {
+            position: static !important;
+            display: flex !important;
+            flex: none !important;
+            align-items: center !important;
+            justify-content: center !important;
+            width: calc(40 * var(--site-navbar-unit)) !important;
+            height: calc(40 * var(--site-navbar-unit)) !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            transform: none !important;
+            color: #166c5c !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon--cari { width: calc(36 * var(--site-navbar-unit)) !important; height: calc(36 * var(--site-navbar-unit)) !important; }
+        body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon svg { display: block !important; width: 100% !important; height: 100% !important; }
+        body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon--profil .ep-ikon__foto {
+            display: block !important;
+            box-sizing: border-box !important;
+            width: 100% !important;
+            height: 100% !important;
+            border: calc(2.5 * var(--site-navbar-unit)) solid #166c5c !important;
+            border-radius: 50% !important;
+            object-fit: cover !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon--profil.ada-foto svg { display: none !important; }
+        @media (max-width: 900px) {
+            body.halaman-detail.site-navbar-page .ep-navbar {
+                position: sticky !important;
+                top: 0 !important;
+                height: auto !important;
+                box-shadow: 0 2px 6px rgba(0, 0, 0, .12) !important;
+            }
+            body.halaman-detail.site-navbar-page .ep-navbar__inner {
+                flex-wrap: wrap !important;
+                gap: 6px 12px !important;
+                height: auto !important;
+                padding: 10px 16px 8px !important;
+            }
+            body.halaman-detail.site-navbar-page .ep-navbar__inner > .ep-logo {
+                flex: 1 1 auto !important;
+                order: 1 !important;
+                font-size: clamp(22px, 6.5vw, 30px) !important;
+                line-height: 1.2 !important;
+            }
+            body.halaman-detail.site-navbar-page .ep-aksi { order: 2 !important; gap: 12px !important; }
+            body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon,
+            body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon--cari,
+            body.halaman-detail.site-navbar-page .ep-aksi > .ep-ikon--profil {
+                width: 30px !important;
+                height: 30px !important;
+            }
+            body.halaman-detail.site-navbar-page .ep-menu {
+                position: static !important;
+                inset: auto !important;
+                order: 3 !important;
+                display: flex !important;
+                flex: 0 0 100% !important;
+                justify-content: center !important;
+                gap: 28px !important;
+                width: auto !important;
+                margin: 0 !important;
+                padding: 4px 0 2px !important;
+                transform: none !important;
+                font-size: clamp(14px, 4vw, 16px) !important;
+            }
+            body.halaman-detail.site-navbar-page .ep-menu > a,
+            body.halaman-detail.site-navbar-page .ep-menu > .category-dropdown,
+            body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary { font-size: 14px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary { gap: 6px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu .ep-menu__panah { width: 8px !important; height: 8px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+                position: fixed !important;
+                top: var(--site-navbar-height, 72px) !important;
+                width: min(325px, calc(100vw - 24px)) !important;
+                min-width: 0 !important;
+                max-width: calc(100vw - 24px) !important;
+            }
+        }
+        @media (max-width: 640px) {
+            body.halaman-detail.site-navbar-page .ep-navbar__inner { padding-inline: 14px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu {
+                gap: clamp(10px, 3vw, 18px) !important;
+                margin-inline: 8px !important;
+                font-size: 12px !important;
+            }
+            body.halaman-detail.site-navbar-page .ep-menu > a,
+            body.halaman-detail.site-navbar-page .ep-menu > .category-dropdown,
+            body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary { font-size: 12px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu .ep-menu__panah { width: 7px !important; height: 7px !important; }
+        }
+        @media (max-width: 390px) {
+            body.halaman-detail.site-navbar-page .ep-navbar__inner { padding-inline: 10px !important; }
+            body.halaman-detail.site-navbar-page .ep-navbar__inner > .ep-logo { font-size: 19px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu { gap: 8px !important; margin-inline: 5px !important; }
+            body.halaman-detail.site-navbar-page .ep-menu > a,
+            body.halaman-detail.site-navbar-page .ep-menu > .category-dropdown,
+            body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary { font-size: 11px !important; }
+        }
+    </style>
 </head>
 <body class="halaman-detail site-navbar-page">
 
@@ -542,21 +840,19 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             </symbol>
 
             <symbol id="i-toilet" viewBox="0 0 32 28">
-                <circle cx="6.6" cy="3.2" r="2.7"/>
-                <path d="M3.4 7H9.8c1.2 0 2.2 1 2.2 2.2V16.4H10V26.4H7.6V17.4H5.6V26.4H3.2V16.4H1.2V9.2C1.2 8 2.2 7 3.4 7z"/>
-                <rect x="15.2" y="0.5" width="1.2" height="26.5"/>
-                <circle cx="25" cy="3.2" r="2.7"/>
-                <path d="M25 7c-1.8 0-3 1.1-3.4 2.8L19.4 17.6H22.2V26.4H24.2V20.2H25.8V26.4H27.8V17.6H30.6L28.4 9.8C28 8.1 26.8 7 25 7z"/>
+                <circle cx="7" cy="3.5" r="2.7"/>
+                <path d="M4.4 7h5.2c1.5 0 2.5 1.1 2.5 2.5v7.1H9.8v10.2H7.6V17.2H6.4v9.6H4.2V16.6H1.9V9.5C1.9 8.1 2.9 7 4.4 7z"/>
+                <circle cx="25" cy="3.5" r="2.7"/>
+                <path d="M22.2 7h5.6c1.4 0 2.4 1.1 2.4 2.5l1 7.1h-2.8v10.2h-2.2V20h-1.4v6.8h-2.2V16.6h-2.8l1-7.1C20.8 8.1 21 7 22.2 7z"/>
             </symbol>
 
-            <symbol id="i-masjid" viewBox="0 0 28 28">
-                <path d="M1.5 15.2C1.5 9.6 6 7 9 1.8C12 7 16.5 9.6 16.5 15.2z"/>
-                <rect x="1" y="14.4" width="16" height="12.6"/>
-                <rect x="1" y="14.4" width="16" height="1.3" fill="#eef2ee"/>
-                <path d="M7.2 27V22.6a1.8 1.8 0 0 1 3.6 0V27z" fill="#eef2ee"/>
-                <path d="M19.2 27V8.6L21.5 3.4 23.8 8.6V27z"/>
-                <rect x="22.2" y="9.4" width="0.9" height="17" fill="#eef2ee" opacity=".55"/>
-                <rect x="0" y="26.2" width="25" height="1.6"/>
+            <symbol id="i-masjid" viewBox="0 0 32 32">
+                <path d="M1.5 12.5 4 8.2l2.5 4.3V29h-5zM25.5 12.5 28 8.2l2.5 4.3V29h-5z"/>
+                <path d="M9 15.5c0-5.1 3.4-6.8 7-11 3.6 4.2 7 5.9 7 11V29H9z"/>
+                <path d="M15 5.2 16 1l1 4.2zM3.5 8.4 4 5.5l.5 2.9zM27.5 8.4 28 5.5l.5 2.9z"/>
+                <path d="M1 29h30v2H1z"/>
+                <path d="M13.7 29v-5.2a2.3 2.3 0 0 1 4.6 0V29z" fill="#eef2ee"/>
+                <path d="M3.5 16.5h1v3h-1zM27.5 16.5h1v3h-1z" fill="#eef2ee" opacity=".8"/>
             </symbol>
 
             <symbol id="i-tiket" viewBox="0 0 32 24">
@@ -615,7 +911,13 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                 <a class="ep-menu__tentang" href="tentang.php">Tentang</a>
             </nav>
             <div class="ep-aksi">
-                <a class="ep-ikon ep-ikon--profil<?= fotoNavbarClass() ?>" href="profil.php" aria-label="Profil">
+                <a class="ep-ikon ep-ikon--cari" href="../../search" aria-label="Cari wisata">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
+                        <circle cx="17" cy="17" r="11.5"/>
+                        <path d="M25.5 25.5L36 36"/>
+                    </svg>
+                </a>
+                <a class="ep-ikon ep-ikon--profil<?= fotoNavbarClass() ?>" id="navbar-profil" href="profil.php" aria-label="Profil">
                     <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="20" cy="20" r="18.2"/>
                         <circle cx="20" cy="16.2" r="5.8"/>
@@ -640,7 +942,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
     </div>
     </div>
 
-    <main class="detail">
+    <main class="detail<?= $destination['has_photo'] ? '' : ' detail--tanpa-foto' ?>">
 
         <div class="notif notif--favorit" id="notif-favorit" role="status" hidden></div>
 
@@ -682,59 +984,64 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             <p class="blok__sub"><?= e($destination['subtitle']) ?></p>
 
             <div class="info-grid">
-                <article class="kartu kartu--deskripsi<?= $destination['description'] === '' ? ' kartu--kosong' : '' ?>">
+                <article class="kartu kartu--utama kartu--deskripsi<?= $destination['description'] === '' ? ' kartu--kosong' : '' ?>">
                     <h3>Deskripsi</h3>
-                    <p><?= nilaiAtauKet($destination['description'], 'Deskripsi destinasi ini belum tersedia') ?></p>
+                    <p><?= nilaiAtauKet($destination['description'], 'Belum Tersedia') ?></p>
                 </article>
 
-                <article class="kartu kartu--fasilitas">
+                <article class="kartu kartu--utama kartu--fasilitas">
                     <h3>Fasilitas</h3>
-                    <ul>
-                        <?php foreach ($fasilitasTampil as $fasilitas): ?>
-                            <li>
-                                <?php
-                                echo match ($fasilitas['ikon']) {
-                                    'parkir' => '<svg class="ikon-fas ikon-parkir" viewBox="0 0 32 28" aria-hidden="true"><use href="#i-parkir"/></svg>',
-                                    'toilet' => '<svg class="ikon-fas ikon-toilet" viewBox="0 0 32 28" aria-hidden="true"><use href="#i-toilet"/></svg>',
-                                    'masjid' => '<svg class="ikon-fas ikon-masjid" viewBox="0 0 28 28" aria-hidden="true"><use href="#i-masjid"/></svg>',
-                                    default  => '<span class="ikon-fas ikon-kamera" aria-hidden="true"><i class="bi bi-camera-fill"></i></span>',
-                                };
-                                ?>
-                                <span class="fasilitas__nama"><?= e($fasilitas['nama']) ?></span>
-                            </li>
-                        <?php endforeach; ?>
-                    </ul>
+                    <?php if ($fasilitasTampil !== []): ?>
+                        <ul>
+                            <?php foreach ($fasilitasTampil as $fasilitas): ?>
+                                <li>
+                                    <?php
+                                    echo match ($fasilitas['ikon']) {
+                                        'parkir' => '<img class="ikon-fas ikon-fas--asset" src="../assets/icons/facility-parking.svg" alt="" aria-hidden="true">',
+                                        'toilet' => '<img class="ikon-fas ikon-fas--asset" src="../assets/icons/facility-toilet.svg" alt="" aria-hidden="true">',
+                                        'masjid' => '<img class="ikon-fas ikon-fas--asset" src="../assets/icons/facility-mosque.svg" alt="" aria-hidden="true">',
+                                        'kamera' => '<img class="ikon-fas ikon-fas--asset" src="../assets/icons/facility-camera.svg" alt="" aria-hidden="true">',
+                                        'wifi' => '<img class="ikon-fas ikon-fas--asset" src="../assets/icons/facility-wifi.svg" alt="" aria-hidden="true">',
+                                        default => '<i class="bi bi-check-circle-fill ikon-fas" aria-hidden="true"></i>',
+                                    };
+                                    ?>
+                                    <span class="fasilitas__nama"><?= e($fasilitas['nama']) ?></span>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php else: ?>
+                        <p class="data-kosong">Belum tersedia</p>
+                    <?php endif; ?>
                 </article>
 
-                <article class="kartu kartu--harga">
-                    <h3>Harga</h3>
-                    <div class="harga-baris">
-                        <div class="harga-item">
-                            <svg class="ikon-tiket" viewBox="0 0 32 24" aria-hidden="true"><use href="#i-tiket"/></svg>
-                            <div>
-                                <strong>Tiket Masuk</strong>
-                                <span><?= nilaiAtauKet($destination['ticket_price']) ?></span>
-                            </div>
-                        </div>
-                        <div class="harga-item harga-item--parkir">
-                            <div>
-                                <strong>Tiket Parkir</strong>
-                                <?php if ($destination['parking'] !== []): ?>
-                                    <?php foreach ($destination['parking'] as $baris): ?>
-                                        <span><?= e($baris) ?></span>
-                                    <?php endforeach; ?>
-                                <?php else: ?>
-                                    <span class="belum">Belum Tersedia</span>
-                                <?php endif; ?>
-                            </div>
-                        </div>
+                <article class="kartu kartu--ringkas kartu--jadwal">
+                    <h3>Jadwal operasional</h3>
+                    <div class="jadwal-operasional">
+                        <?php if ($destination['operational_days'] === '' && $destination['hours'] === ''): ?>
+                            <span>Belum tersedia</span>
+                        <?php else: ?>
+                            <?php if ($destination['operational_days'] !== ''): ?><span><?= e($destination['operational_days']) ?></span><?php endif; ?>
+                            <?php if ($destination['hours'] !== ''): ?><span><?= e($destination['hours']) ?></span><?php endif; ?>
+                        <?php endif; ?>
                     </div>
+                </article>
 
-                    <h3 class="jam-judul">Jam Operasional</h3>
-                    <div class="jam-baris">
-                        <i class="bi bi-alarm ikon-jam" aria-hidden="true"></i>
-                        <span><?= nilaiAtauKet($destination['hours']) ?></span>
-                    </div>
+                <article class="kartu kartu--ringkas kartu--parkir">
+                    <h3>Harga Tiket Parkir</h3>
+                    <?php if ($destination['parking'] !== []): ?>
+                        <div class="harga-ringkas">
+                            <?php foreach ($destination['parking'] as $baris): ?>
+                                <span><?= e($baris) ?></span>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php else: ?>
+                        <p class="data-kosong">Belum tersedia</p>
+                    <?php endif; ?>
+                </article>
+
+                <article class="kartu kartu--ringkas kartu--tiket">
+                    <h3>Harga Tiket Masuk</h3>
+                    <p class="harga-ringkas"><?= nilaiAtauKet($destination['ticket_price']) ?></p>
                 </article>
             </div>
         </section>
@@ -764,7 +1071,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
 
                 <article class="kartu-alamat<?= $adaLokasi ? '' : ' kartu-alamat--kosong' ?>" id="kartu-alamat">
                     <svg class="kartu-alamat__ikon" viewBox="0 0 39.31 50.5" aria-hidden="true"><use href="#i-pin-hijau"/></svg>
-                    <h3 id="alamat-judul">Alamat tersedia</h3>
+                    <h3 id="alamat-judul"><?= $adaLokasi ? 'Alamat tersedia' : 'Alamat Belum tersedia' ?></h3>
                     <p id="alamat-teks"<?= $adaLokasi ? '' : ' class="belum"' ?>><?= $adaLokasi ? e($alamatTampil) : 'Lokasi Akan Di perbarui Segera' ?></p>
                     <a class="tombol-maps" id="tombol-maps"
                        <?= $bisaMaps ? 'href="' . e($mapsUrl) . '" target="_blank" rel="noopener noreferrer"' : 'aria-disabled="true" tabindex="-1"' ?>>
@@ -779,7 +1086,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             <h2 class="blok__judul" id="judul-ulasan">ULASAN</h2>
             <p class="blok__sub">Simak Pengalaman Pengunjung yang sudah datang ke tempat</p>
 
-            <?php if ($destination['review_count'] > 0): ?>
+            <?php if ($reviewRows !== []): ?>
             <div class="ringkasan-ulasan">
                 <div class="ringkasan-ulasan__skor"><?= e($ratingText) ?></div>
 
@@ -804,21 +1111,21 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                 <?php endif; ?>
             </div>
 
-            <div class="ulasan-grid">
-                <?php foreach ($destination['reviews'] as $ulasan): ?>
-                    <article class="ulasan">
+            <div class="ulasan-grid" id="daftar-ulasan">
+                <?php foreach ($destination['reviews'] as $indexUlasan => $ulasan): ?>
+                    <article class="ulasan"<?= $indexUlasan >= 3 ? ' hidden' : '' ?>>
                         <div class="ulasan__kepala">
-                            <span class="ulasan__avatar-bingkai">
-                                <svg class="ulasan__avatar" viewBox="0 0 40 40" aria-hidden="true"><use href="#ikon-profil"/></svg>
+                            <span class="ulasan__avatar-bingkai<?= $ulasan['avatar'] !== '' ? ' ada-foto' : '' ?>">
+                                <svg class="ulasan__avatar ulasan__avatar--ikon" viewBox="0 0 40 40" aria-hidden="true"><use href="#ikon-profil"/></svg>
                                 <?php if ($ulasan['avatar'] !== ''): ?>
-                                    <img class="ulasan__avatar ulasan__avatar--foto" src="<?= e($ulasan['avatar']) ?>" alt="" referrerpolicy="no-referrer" onerror="this.remove()">
+                                    <img class="ulasan__avatar ulasan__avatar--foto" src="<?= e($ulasan['avatar']) ?>" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove('ada-foto');this.remove()">
                                 <?php endif; ?>
                             </span>
                             <div class="ulasan__meta">
                                 <strong><?= e($ulasan['name']) ?></strong>
                                 <span class="bintang bintang--kecil" role="img"
                                       aria-label="<?= e(formatRating((float) $ulasan['rating'])) ?> dari 5 bintang">
-                                    <?= bintangHtml((float) $ulasan['rating']) ?>
+                                    <?= bintangHtml((float) $ulasan['rating'], true) ?>
                                 </span>
                                 <span class="ulasan__waktu"><?= e($ulasan['age']) ?></span>
                             </div>
@@ -827,6 +1134,13 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                     </article>
                 <?php endforeach; ?>
             </div>
+
+            <?php if (count($destination['reviews']) > 3): ?>
+                <button class="tombol-ulasan tombol-ulasan--lihat" type="button" id="tombol-lihat-ulasan"
+                        aria-expanded="false" aria-controls="daftar-ulasan">
+                    Tampilkan seluruh ulasan
+                </button>
+            <?php endif; ?>
 
             <?php else: ?>
             <div class="ulasan-kosong"><p>Belum ada ulasan</p></div>
@@ -888,7 +1202,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
         </form>
     </dialog>
 
-    <dialog class="popup" id="popup-login" aria-labelledby="popup-login-judul" aria-describedby="popup-login-isi">
+    <dialog class="popup popup--login" id="popup-login" aria-labelledby="popup-login-judul" aria-describedby="popup-login-isi">
         <div class="popup__ikon popup__ikon--gembok" aria-hidden="true">
             <svg viewBox="0 0 42 46"><use href="#i-gembok"/></svg>
         </div>
@@ -900,20 +1214,20 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
         </div>
     </dialog>
 
-    <dialog class="popup" id="popup-sukses" aria-labelledby="popup-sukses-judul" aria-describedby="popup-sukses-isi">
+    <dialog class="popup popup--sukses" id="popup-sukses" aria-labelledby="popup-sukses-judul" aria-describedby="popup-sukses-isi">
         <div class="popup__ikon popup__ikon--hati" aria-hidden="true">
             <svg viewBox="0 0 64 56"><use href="#i-hati"/></svg>
         </div>
         <h2 class="popup__judul popup__judul--hijau" id="popup-sukses-judul">Berhasil di simpan!</h2>
-        <p class="popup__isi" id="popup-sukses-isi">Wisata favorit mu berhasil tersimpan. Kamu bisa melihat wisata favoritmu di halaman profil.</p>
+        <p class="popup__isi" id="popup-sukses-isi">Wisata favorit mu berhasil tersimpan.<br>Kamu bisa melihat wisata favoritmu<br>di halaman profil.</p>
         <div class="popup__aksi popup__aksi--tunggal">
             <button class="popup__tombol popup__tombol--isi" type="button" id="popup-sukses-ok" autofocus>OK</button>
         </div>
     </dialog>
 
-    <dialog class="popup" id="popup-terhapus" aria-labelledby="popup-terhapus-judul" aria-describedby="popup-terhapus-isi">
+    <dialog class="popup popup--hapus-sukses" id="popup-terhapus" aria-labelledby="popup-terhapus-judul" aria-describedby="popup-terhapus-isi">
         <div class="popup__ikon popup__ikon--sampah" aria-hidden="true">
-            <svg viewBox="0 0 48 56"><use href="#i-sampah"/></svg>
+            <svg viewBox="0 0 34 34"><use href="#i-sampah"/></svg>
         </div>
         <h2 class="popup__judul popup__judul--hijau" id="popup-terhapus-judul">Berhasil di Hapus!</h2>
         <p class="popup__isi" id="popup-terhapus-isi">Wisata favorit mu berhasil dihapus dari destinasi favorit</p>
@@ -922,12 +1236,12 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
         </div>
     </dialog>
 
-    <dialog class="popup" id="popup-konfirmasi" aria-labelledby="popup-konfirmasi-judul" aria-describedby="popup-konfirmasi-isi">
+    <dialog class="popup popup--hapus-konfirmasi" id="popup-konfirmasi" aria-labelledby="popup-konfirmasi-judul" aria-describedby="popup-konfirmasi-isi">
         <div class="popup__ikon popup__ikon--sampah" aria-hidden="true">
-            <svg viewBox="0 0 48 56"><use href="#i-sampah"/></svg>
+            <svg viewBox="0 0 34 34"><use href="#i-sampah"/></svg>
         </div>
-        <h2 class="popup__judul popup__judul--hijau popup__judul--tanya" id="popup-konfirmasi-judul">Apakah Anda yakin ingin menghapus destinasi ini dari daftar favorit?</h2>
-        <p class="popup__isi" id="popup-konfirmasi-isi">Wisata favorit mu akan di hapus dari daftar destinasi favorit</p>
+        <h2 class="popup__judul popup__judul--hijau popup__judul--tanya" id="popup-konfirmasi-judul">Apakah Anda yakin ingin<br>menghapus destinasi ini dari<br>daftar favorit?</h2>
+        <p class="popup__isi" id="popup-konfirmasi-isi">Wisata favorit mu akan di hapus dari<br>daftar destinasi favorit</p>
         <div class="popup__aksi">
             <button class="popup__tombol popup__tombol--isi" type="button" id="popup-konfirmasi-hapus">Hapus</button>
             <button class="popup__tombol popup__tombol--garis" type="button" id="popup-konfirmasi-batal" autofocus>Batal</button>
@@ -935,38 +1249,6 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
     </dialog>
 
     <script>
-        (function () {
-            var nav = document.querySelector('.ep-navbar');
-            var hero = document.getElementById('hero-wisata');
-            if (!nav || !hero) return;
-            var tutup = 24;
-
-            function rapat() {
-                var foto = hero.querySelector('img');
-                var el = (!foto || hero.classList.contains('tanpa-foto'))
-                    ? hero.querySelector('.hero-wisata__kosong')
-                    : foto;
-                if (!el) return;
-                hero.style.removeProperty('margin-top');
-                var selisih = el.getBoundingClientRect().top - nav.getBoundingClientRect().bottom + tutup;
-                if (Math.abs(selisih) > 0.5) {
-                    hero.style.setProperty('margin-top', (-tutup - selisih) + 'px', 'important');
-                }
-            }
-
-            rapat();
-            window.addEventListener('resize', rapat);
-            window.addEventListener('load', rapat);
-            if (document.fonts && document.fonts.ready) {
-                document.fonts.ready.then(rapat);
-            }
-            if (window.ResizeObserver) {
-                new ResizeObserver(rapat).observe(nav);
-            }
-            var gambar = hero.querySelector('img');
-            if (gambar) gambar.addEventListener('load', rapat);
-        })();
-
         function buatDialog(id) {
             var el = document.getElementById(id);
             var api = {
@@ -1054,7 +1336,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                 }
 
                 kartu.classList.toggle('kartu-alamat--kosong', !adaLokasi);
-                judul.textContent = 'Alamat tersedia';
+                judul.textContent = adaLokasi ? 'Alamat tersedia' : 'Alamat Belum tersedia';
                 teks.classList.toggle('belum', !adaLokasi);
                 if (!adaLokasi) {
                     teks.textContent = 'Lokasi Akan Di perbarui Segera';
@@ -1176,6 +1458,28 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
         })();
 
         var dialogUlasan = buatDialog('dialog-ulasan');
+
+        (function () {
+            var tombol = document.getElementById('tombol-lihat-ulasan');
+            var daftar = document.getElementById('daftar-ulasan');
+            if (!tombol || !daftar) return;
+
+            var daftarUlasan = Array.prototype.slice.call(daftar.querySelectorAll('.ulasan'));
+            var aturTampilanUlasan = function (terbuka) {
+                daftarUlasan.forEach(function (ulasan, index) {
+                    ulasan.hidden = !terbuka && index >= 3;
+                });
+                tombol.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
+                tombol.classList.toggle('terbuka', terbuka);
+                tombol.textContent = terbuka ? 'Tampilkan lebih sedikit' : 'Tampilkan seluruh ulasan';
+            };
+
+            aturTampilanUlasan(false);
+            tombol.addEventListener('click', function () {
+                var akanDibuka = tombol.getAttribute('aria-expanded') !== 'true';
+                aturTampilanUlasan(akanDibuka);
+            });
+        })();
 
         (function () {
             var tombol = document.getElementById('tombol-ulasan');

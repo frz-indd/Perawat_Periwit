@@ -941,6 +941,85 @@ body.halaman-profil .avatar .avatar__foto {
     background: rgba(0, 0, 0, 0.45);
 }
 
+.popup--hapus-konfirmasi {
+    width: min(380px, calc(100vw - 32px));
+    padding: 26px 32px;
+}
+
+.popup--hapus-konfirmasi .popup__ikon {
+    width: 84px;
+    height: 84px;
+    margin-bottom: 14px;
+}
+
+.popup--hapus-konfirmasi .popup__ikon--sampah svg {
+    width: 56px;
+    height: 56px;
+}
+
+.popup--hapus-konfirmasi .popup__judul {
+    max-width: 316px;
+    margin: 0 auto 6px;
+    font-size: 18px;
+    line-height: 1.45;
+}
+
+.popup--hapus-konfirmasi .popup__isi {
+    margin-bottom: 24px;
+    font-size: 14px;
+    line-height: 1.55;
+}
+
+.popup--hapus-konfirmasi .popup__aksi {
+    gap: 8px;
+}
+
+.popup--hapus-konfirmasi .popup__tombol {
+    min-height: 46px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.popup--hapus-sukses {
+    width: min(310px, calc(100vw - 32px));
+    padding: 32px 38px;
+}
+
+.popup--hapus-sukses .popup__ikon {
+    width: 88px;
+    height: 88px;
+    margin-bottom: 14px;
+}
+
+.popup--hapus-sukses .popup__ikon--sampah svg {
+    width: 58px;
+    height: 58px;
+}
+
+.popup--hapus-sukses .popup__judul {
+    margin-bottom: 6px;
+    font-size: 22px;
+    line-height: 1.4;
+}
+
+.popup--hapus-sukses .popup__isi {
+    max-width: 220px;
+    margin-bottom: 24px;
+    margin-inline: auto;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.popup--hapus-sukses .popup__aksi--tunggal {
+    max-width: none;
+}
+
+.popup--hapus-sukses .popup__tombol {
+    min-height: 48px;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
 .popup__ikon {
     display: grid;
     place-items: center;
@@ -1371,6 +1450,44 @@ body.halaman-profil .avatar .avatar__foto {
 }
 
 @media (max-width: 640px) {
+    .popup--hapus-konfirmasi,
+    .popup--hapus-sukses {
+        padding: 30px 24px 28px;
+    }
+
+    .popup--hapus-sukses {
+        padding: 28px 24px;
+    }
+
+    .popup--hapus-konfirmasi .popup__ikon,
+    .popup--hapus-sukses .popup__ikon {
+        width: 88px;
+        height: 88px;
+        margin-bottom: 14px;
+    }
+
+    .popup--hapus-konfirmasi .popup__ikon--sampah svg,
+    .popup--hapus-sukses .popup__ikon--sampah svg {
+        width: 58px;
+        height: 58px;
+    }
+
+    .popup--hapus-konfirmasi .popup__judul { font-size: 19px; }
+    .popup--hapus-sukses .popup__ikon { width: 80px; height: 80px; }
+    .popup--hapus-sukses .popup__ikon--sampah svg { width: 52px; height: 52px; }
+    .popup--hapus-sukses .popup__judul { font-size: 20px; }
+
+    .popup--hapus-konfirmasi .popup__isi { font-size: 14px; }
+    .popup--hapus-sukses .popup__isi { font-size: 13px; }
+
+    .popup--hapus-konfirmasi .popup__tombol,
+    .popup--hapus-sukses .popup__tombol {
+        min-height: 50px;
+        font-size: 16px;
+    }
+
+    .popup--hapus-sukses .popup__tombol { min-height: 46px; }
+
     .popup {
         padding: 28px 20px 24px;
         border-radius: 16px;

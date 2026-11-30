@@ -259,8 +259,8 @@ if ($fotoProfil !== '') {
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
-    <link rel="stylesheet" href="../CSS/profil.css?v=36">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-touch-green-4">
+    <link rel="stylesheet" href="../CSS/profil.css?v=47">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-touch-green-5">
 </head>
 <body class="halaman-profil site-navbar-page">
     <svg class="sprite" aria-hidden="true">
@@ -472,24 +472,24 @@ if ($fotoProfil !== '') {
         </div>
     </dialog>
 
-    <dialog class="popup" id="popup-konfirmasi" aria-labelledby="popup-konfirmasi-judul" aria-describedby="popup-konfirmasi-isi">
+    <dialog class="popup popup--hapus-konfirmasi" id="popup-konfirmasi" aria-labelledby="popup-konfirmasi-judul" aria-describedby="popup-konfirmasi-isi">
         <div class="popup__ikon popup__ikon--sampah" aria-hidden="true">
             <svg viewBox="0 0 34 34"><use href="#i-sampah"/></svg>
         </div>
-        <h2 class="popup__judul popup__judul--hijau popup__judul--tanya" id="popup-konfirmasi-judul">Apakah Anda yakin ingin menghapus destinasi ini dari daftar favorit?</h2>
-        <p class="popup__isi" id="popup-konfirmasi-isi">Wisata favorit mu akan di hapus dari daftar destinasi favorit</p>
+        <h2 class="popup__judul popup__judul--hijau popup__judul--tanya" id="popup-konfirmasi-judul">Apakah Anda yakin ingin<br>menghapus destinasi ini dari<br>daftar favorit?</h2>
+        <p class="popup__isi" id="popup-konfirmasi-isi">Wisata favorit mu akan di hapus dari<br>daftar destinasi favorit</p>
         <div class="popup__aksi">
             <button class="popup__tombol popup__tombol--isi" type="button" id="popup-konfirmasi-hapus">Hapus</button>
             <button class="popup__tombol popup__tombol--garis" type="button" id="popup-konfirmasi-batal" autofocus>Batal</button>
         </div>
     </dialog>
 
-    <dialog class="popup" id="popup-terhapus" aria-labelledby="popup-terhapus-judul" aria-describedby="popup-terhapus-isi">
+    <dialog class="popup popup--hapus-sukses" id="popup-terhapus" aria-labelledby="popup-terhapus-judul" aria-describedby="popup-terhapus-isi">
         <div class="popup__ikon popup__ikon--sampah" aria-hidden="true">
             <svg viewBox="0 0 34 34"><use href="#i-sampah"/></svg>
         </div>
         <h2 class="popup__judul popup__judul--hijau" id="popup-terhapus-judul">Berhasil di Hapus!</h2>
-        <p class="popup__isi" id="popup-terhapus-isi">Wisata favorit mu berhasil dihapus dari destinasi favorit</p>
+        <p class="popup__isi" id="popup-terhapus-isi">Wisata favorit mu berhasil<br>dihapus dari destinasi favorit</p>
         <div class="popup__aksi popup__aksi--tunggal">
             <button class="popup__tombol popup__tombol--isi" type="button" id="popup-terhapus-ok" autofocus>OK</button>
         </div>
