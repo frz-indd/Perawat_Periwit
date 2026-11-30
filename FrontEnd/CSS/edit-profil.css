@@ -318,6 +318,12 @@ body.halaman-edit-profil .dd-kategori a.dd-kategori__item:focus-visible {
   outline: none;
 }
 
+/* Match the category dropdown placement used on the About page. */
+body.halaman-edit-profil.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+  position: absolute !important;
+  top: calc((var(--nav) + 32px) / 2) !important;
+}
+
 
 .ep-stage {
   position: relative;
@@ -700,6 +706,11 @@ body.halaman-edit-profil .ep-input {
 
   body.halaman-edit-profil .ep-stage {
     padding-top: 12px !important;
+  }
+
+  body.halaman-edit-profil.site-navbar-page .ep-menu .category-dropdown > .category-menu {
+    position: fixed !important;
+    top: var(--site-navbar-height, 72px) !important;
   }
 
   body.halaman-edit-profil .ep-navbar {
