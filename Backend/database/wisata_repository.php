@@ -186,7 +186,7 @@ function fetchTourismReviews(?mysqli $connection, string $tourismId): array
     }
 
     $statement = $connection->prepare(
-        "SELECT u.Nama_user AS nama, ul.rating, ul.komentar, ul.tanggal_ulasan
+        "SELECT ul.Id_user, u.Nama_user AS nama, ul.rating, ul.komentar, ul.tanggal_ulasan
          FROM ulasan AS ul
          INNER JOIN `user` AS u ON u.Id_user = ul.Id_user
          WHERE ul.Id_wisata = ?
