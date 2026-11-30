@@ -1348,3 +1348,36 @@ body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table tbody td.da
     body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__desc { font-size: 17px; }
     body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__btn { min-width: 112px; height: 42px; font-size: 17px; }
 }
+
+/* Dashboard sidebar matches the Pengguna page and keeps its footer actions fixed. */
+.admin-dashboard-home .admin-sidebar__bottom {
+    position: absolute;
+    z-index: 1;
+    right: 27px;
+    bottom: 24px;
+    left: 27px;
+    margin-top: 0;
+    background: var(--admin-green);
+}
+.admin-dashboard-home .admin-sidebar__bottom > .admin-nav__item {
+    box-sizing: border-box;
+    flex: 0 0 38px;
+    min-height: 38px;
+    height: 38px;
+    gap: 13px;
+}
+.admin-dashboard-home.sidebar-collapsed .admin-sidebar { width: 76px; padding: 68px 9px 22px; }
+.admin-dashboard-home.sidebar-collapsed .admin-main { margin-left: 76px; }
+.admin-dashboard-home.sidebar-collapsed .admin-sidebar__bottom { right: 9px; bottom: 22px; left: 9px; }
+.admin-dashboard-home.sidebar-collapsed .admin-sidebar__bottom > .admin-nav__item { flex-basis: 44px; min-height: 44px; height: 44px; }
+.admin-dashboard-home .logout-modal__backdrop { left: var(--admin-sidebar-width); }
+.admin-dashboard-home.sidebar-collapsed .logout-modal__backdrop { left: 76px; }
+@media (max-width: 900px) {
+    .admin-dashboard-home .logout-modal__backdrop { left: 0; }
+}
+@media (max-width: 768px) {
+    .admin-dashboard-home .admin-sidebar { width: min(290px, 84vw); padding: 34px 22px 22px; }
+    .admin-dashboard-home.sidebar-collapsed .admin-sidebar { width: min(290px, 84vw); padding: 34px 22px 22px; }
+    .admin-dashboard-home .admin-sidebar__bottom { right: 22px; bottom: 22px; left: 22px; }
+    .admin-dashboard-home.sidebar-collapsed .admin-sidebar__bottom > .admin-nav__item { flex-basis: 38px; min-height: 38px; height: 38px; }
+}
