@@ -1007,8 +1007,8 @@ body.logout-modal-open {
 
 .logout-modal__icon svg {
     display: block;
-    width: 40px;
-    height: 40px;
+    width: 46px;
+    height: 46px;
 }
 
 .logout-modal__title {
@@ -1088,8 +1088,8 @@ body.logout-modal-open {
     }
 
     .logout-modal__icon svg {
-        width: 34px;
-        height: 34px;
+        width: 40px;
+        height: 40px;
     }
 
     .logout-modal__title {
