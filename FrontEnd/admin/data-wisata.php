@@ -197,6 +197,6 @@ function e(string $value): string
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../Js/admin-data-wisata.js?v=20261130-data-wisata-icons-dropdown-v3"></script>
-<script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+<script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 </body>
 </html>

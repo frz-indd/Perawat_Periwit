@@ -121,6 +121,6 @@ $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
   </div>
 
   <script src="../Js/admin-lupa_password.js?v=<?= time() ?>"></script>
-  <script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+  <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 </body>
 </html>

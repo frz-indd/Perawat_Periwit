@@ -123,6 +123,6 @@ require_once __DIR__ . '/navbar-profile-session.php';
 
 <p class="about-api-notice" data-about-error role="status" hidden></p>
 <script src="../Js/tentang.js?v=1"></script>
-<script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+<script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 </body>
 </html>

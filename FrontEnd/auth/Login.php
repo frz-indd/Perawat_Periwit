@@ -244,7 +244,7 @@ if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
         fetch('../../Backend/api/logout.php', { method: 'POST', body, credentials: 'same-origin', keepalive: true }).catch(function () {});
     });
     </script>
-    <script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+    <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 
 </body>
 </html>

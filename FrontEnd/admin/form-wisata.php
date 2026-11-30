@@ -134,6 +134,6 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
     </div>
     <script>window.adminWisataConfig = <?= json_encode($pageConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
     <script src="../Js/admin-form-wisata.js?v=20261130-form-validation-v4"></script>
-    <script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+    <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 </body>
 </html>

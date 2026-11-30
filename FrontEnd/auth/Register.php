@@ -226,7 +226,7 @@
 
     <script src="../Js/auth.js?v=auth-split-1"></script>
     <script src="../Js/register.js?v=auth-split-1"></script>
-    <script src="../Js/api-endpoint-labels.js"></script>
+    <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 
 </body>
 </html>

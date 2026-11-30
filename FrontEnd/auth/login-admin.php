@@ -590,7 +590,7 @@ function e(string $value): string
     })();
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-    <script src="../Js/api-endpoint-labels.js?v=api-tooltip-2"></script>
+    <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 
     <?php endif; ?>
 

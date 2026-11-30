@@ -485,5 +485,5 @@ document.getElementById('mobileMenuButton').onclick=()=>document.body.classList.
 document.getElementById('sidebarBackdrop').onclick=()=>document.body.classList.remove('mobile-sidebar-open');
 start();</script>
 <script src="../Js/admin-custom-dropdowns.js?v=20261124-real-arrow-fix-v3"></script>
-<script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+<script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 </body></html>

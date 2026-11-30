@@ -773,6 +773,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       if (aksi) aksi.focus();
     })();
   </script>
-<script src="../Js/api-endpoint-labels.js?v=api-tooltip-3"></script>
+<script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 </body>
 </html>

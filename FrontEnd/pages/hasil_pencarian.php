@@ -448,7 +448,7 @@ function formatJumlahUlasan($jumlah)
 
 </main>
 
-<script src="../Js/api-endpoint-labels.js"></script>
+<script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script>
     const filterForm = document.getElementById('filterForm');
     const searchForm = document.querySelector('.search-box');

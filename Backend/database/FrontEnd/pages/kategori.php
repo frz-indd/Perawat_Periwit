@@ -277,7 +277,7 @@ function compactReviewCount(int $count): string
             <?php endif; ?>
         </section>
     </main>
-    <script src="../Js/api-endpoint-labels.js"></script>
+    <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
     <script>
         const categorySearchForm = document.getElementById('search');
         const categorySearchInput = document.getElementById('destination-search');
