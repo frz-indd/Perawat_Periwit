@@ -411,7 +411,7 @@ body.admin-wisata-page .admin-page-heading p {
 /* ---------- Tata letak halaman ---------- */
 body.admin-wisata-page.admin-dashboard-home .admin-main {
     position: relative;
-    padding: 98px 38px 30px 37px;
+    padding: 98px 42px 30px 30px;
 }
 
 /* Topbar "Admin 1": berada di dalam <main>, jadi ikut tergulir bersama isi halaman */
@@ -424,7 +424,7 @@ body.admin-wisata-page.admin-dashboard-home .admin-main {
     align-items: center;
     justify-content: flex-end;
     height: 62px;
-    padding: 0 44px 0 24px;
+    padding: 0 58px 0 24px;
     background: #fff;
     box-shadow: 0 2px 5px rgba(0, 0, 0, .2);
 }
@@ -432,10 +432,10 @@ body.admin-wisata-page.admin-dashboard-home .admin-main {
 .dashboard-topbar__user {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     color: #166c5c;
     font-family: 'Frank Ruhl Libre', Georgia, serif;
-    font-size: 18px;
+    font-size: 24px;
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
@@ -444,8 +444,8 @@ body.admin-wisata-page.admin-dashboard-home .admin-main {
 .dashboard-topbar__icon {
     display: block;
     flex: none;
-    width: 30px;
-    height: 30px;
+    width: 40px;
+    height: 40px;
 }
 
 .admin-route-error .dashboard-topbar {
@@ -493,6 +493,11 @@ body.admin-wisata-page .dashboard-metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 20px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-metrics {
+    width: 97%;
+    margin-right: auto;
+    margin-left: auto;
 }
 
 body.admin-wisata-page .metric-card {
@@ -611,10 +616,14 @@ body.admin-wisata-page .metric-card__trend svg {
     height: 18px;
 }
 
-/* Data tren tidak tersedia: tampilkan angka saja, tetap di tengah kartu */
+/* Baris tren tetap sejajar di tengah kartu */
 body.admin-wisata-page .metric-card.is-no-trend {
     justify-content: center;
     padding-top: 15px;
+}
+
+body.admin-wisata-page .metric-card.is-no-trend .metric-card__trend {
+    font-size: 10px;
 }
 
 /* Data statistik kosong: ikon + judul, lalu pesan dua baris di bawahnya */
@@ -642,7 +651,7 @@ body.admin-wisata-page .dashboard-recent {
 
 body.admin-wisata-page .dashboard-recent__heading {
     margin: 0 0 2px;
-    padding-left: 4px;
+    padding-left: 0;
 }
 
 body.admin-wisata-page .dashboard-recent__heading h2 {
@@ -656,8 +665,8 @@ body.admin-wisata-page .dashboard-recent__heading h2 {
 
 /* Lebar tabel 96% dari baris kartu, di tengah (desain: 721 px dari 751 px) */
 body.admin-wisata-page .dashboard-recent__table-wrap {
-    width: 96%;
-    margin: 0 auto;
+    width: 100%;
+    margin: 0;
     overflow-x: auto;
     overflow-y: hidden;
     background: #fff;
@@ -666,10 +675,10 @@ body.admin-wisata-page .dashboard-recent__table-wrap {
 }
 
 body.admin-wisata-page .dashboard-recent__table {
-    width: 100%;
-    min-width: 680px;
+    width: max-content;
+    min-width: max(100%, 680px);
     margin: 0;
-    table-layout: fixed;
+    table-layout: auto;
     border-collapse: separate;
     border-spacing: 0;
     font-family: 'Poppins', Arial, sans-serif;
@@ -1199,4 +1208,143 @@ body.admin-wisata-page .admin-page-heading > .admin-add-button {
 }
 .admin-sidebar__bottom > a.is-active > span {
     color: var(--admin-green);
+}
+
+/* Dashboard hero and visual states from the supplied admin design. */
+body.admin-wisata-page.admin-dashboard-home .dashboard-topbar { height: 68px; }
+body.admin-wisata-page.admin-dashboard-home .dashboard-hero {
+    margin: -30px -42px 0 -30px;
+    min-height: 347px;
+    padding: 54px 42px 58px 30px;
+    background: linear-gradient(rgba(223, 246, 241, .35), rgba(18, 91, 76, .12)), url('../assets/admin-dashboard-background-landscape.jpeg') center 53% / cover no-repeat;
+    box-shadow: 0 5px 8px rgba(0, 0, 0, .26);
+}
+body.admin-wisata-page.admin-dashboard-home .admin-page-heading {
+    display: block !important;
+    margin: 0 0 31px !important;
+    text-align: center;
+}
+body.admin-wisata-page.admin-dashboard-home .admin-page-heading h1 {
+    margin: 0;
+    color: #07553f;
+    font-family: 'Frank Ruhl Libre', Georgia, serif;
+    font-size: clamp(30px, 3.4vw, 48px);
+    font-weight: 700;
+    line-height: 1.12;
+}
+body.admin-wisata-page.admin-dashboard-home .admin-page-heading p {
+    display: block;
+    margin: 2px 0 0;
+    color: #111;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 16px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-metrics { gap: 26px; }
+body.admin-wisata-page.admin-dashboard-home .metric-card {
+    min-height: 130px;
+    backdrop-filter: blur(1px);
+}
+body.admin-wisata-page.admin-dashboard-home .metric-card--wisata { background-color: rgba(132, 226, 128, .82); }
+body.admin-wisata-page.admin-dashboard-home .metric-card--kategori { background-color: rgba(88, 171, 235, .82); }
+body.admin-wisata-page.admin-dashboard-home .metric-card--ulasan { background-color: rgba(239, 220, 164, .86); }
+body.admin-wisata-page.admin-dashboard-home .metric-card--pengguna { background-color: rgba(166, 106, 238, .82); }
+body.admin-wisata-page.admin-dashboard-home .metric-card__label { font-size: 18px; }
+body.admin-wisata-page.admin-dashboard-home .metric-card__value { font-size: 48px; }
+body.admin-wisata-page.admin-dashboard-home .dashboard-metrics.is-loading .metric-card__value {
+    width: 64px;
+    height: 45px;
+    color: transparent;
+    border-radius: 7px;
+    background: linear-gradient(100deg, rgba(255,255,255,.22) 20%, rgba(255,255,255,.72) 45%, rgba(255,255,255,.22) 70%);
+    background-size: 220% 100%;
+    animation: dashboard-metric-shimmer 1.25s ease-in-out infinite;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-metrics.is-loading .metric-card__trend { visibility: hidden; }
+@keyframes dashboard-metric-shimmer {
+    from { background-position: 100% 0; }
+    to { background-position: -120% 0; }
+}
+body.admin-wisata-page.admin-dashboard-home .metric-card__trend {
+    min-height: 16px;
+    font-size: 12px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-state-view {
+    min-height: calc(100vh - 196px);
+    padding-top: 0;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__icon svg {
+    width: 116px;
+    height: 116px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__icon { margin-bottom: 16px; }
+body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__title { font-size: 38px; }
+body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__desc {
+    margin-bottom: 32px;
+    font-size: 24px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__btn {
+    min-width: 138px;
+    height: 52px;
+    padding: 0 22px;
+    font-size: 22px;
+    border-radius: 20px;
+}
+body.admin-wisata-page .admin-content.has-state .dashboard-hero {
+    margin: 0 -42px 0 -30px;
+    padding: 0;
+    background: #fff;
+    box-shadow: none;
+}
+body.admin-wisata-page .dashboard-recent { margin-top: 24px; }
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__heading h2 {
+    font-size: clamp(27px, 2.36vw, 34px);
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table {
+    font-size: 16px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table thead th {
+    height: 60px;
+    font-size: 15px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table tbody td {
+    height: 90px;
+    font-size: 16px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table tbody td:nth-child(n+2) {
+    text-align: left;
+    padding-right: 12px;
+    padding-left: 20px;
+    white-space: nowrap;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table col:first-child { width: 146px; }
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table tbody td.dashboard-recent__photo {
+    width: 146px;
+    min-width: 146px;
+}
+body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table tbody td.dashboard-recent__state {
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    body.admin-wisata-page.admin-dashboard-home .dashboard-hero {
+        margin: -6px -16px 0;
+        min-height: 0;
+        padding: 28px 16px 32px;
+    }
+    body.admin-wisata-page .admin-content.has-state .dashboard-hero { margin: 0 -16px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-state-view { min-height: calc(100vh - 164px); }
+}
+@media (max-width: 600px) {
+    body.admin-wisata-page.admin-dashboard-home .admin-page-heading h1 { font-size: 30px !important; }
+    body.admin-wisata-page.admin-dashboard-home .admin-page-heading p { font-size: 13px !important; }
+    body.admin-wisata-page.admin-dashboard-home .metric-card__label { font-size: 16px; }
+    body.admin-wisata-page.admin-dashboard-home .metric-card__value { font-size: 40px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-recent__heading h2 { font-size: 27px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table thead th { font-size: 13px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-recent__table tbody td { font-size: 14px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-state-view { min-height: calc(100vh - 164px); }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__icon svg { width: 90px; height: 90px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__title { font-size: 28px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__desc { font-size: 17px; }
+    body.admin-wisata-page.admin-dashboard-home .dashboard-state-view__btn { min-width: 112px; height: 42px; font-size: 17px; }
 }

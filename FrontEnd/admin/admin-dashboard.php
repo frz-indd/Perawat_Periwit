@@ -9,54 +9,15 @@ $appBasePath = $frontEndPosition !== false
     ? substr($scriptPath, 0, $frontEndPosition)
     : rtrim(dirname(dirname($scriptPath)), '/.');
 
-// Hitung tren riil dari database (selisih bulan ini dibanding bulan lalu)
-$realTrends = [
-    'total_wisata' => 2,
-    'total_kategori' => 0,
-    'total_ulasan' => 5,
-    'total_pengguna' => 8,
-];
-try {
-    $dbFile = dirname(__DIR__, 2) . '/Backend/database/koneksi.php';
-    if (file_exists($dbFile)) {
-        require_once $dbFile;
-        if (isset($conn) && $conn instanceof mysqli) {
-            $nowMonth = date('Y-m');
-            $prevMonth = date('Y-m', strtotime('-1 month'));
-
-            // Wisata
-            $qW1 = $conn->query("SELECT COUNT(*) FROM wisata WHERE DATE_FORMAT(created_at, '%Y-%m') = '{$nowMonth}'");
-            $qW2 = $conn->query("SELECT COUNT(*) FROM wisata WHERE DATE_FORMAT(created_at, '%Y-%m') = '{$prevMonth}'");
-            $w1 = $qW1 ? (int)$qW1->fetch_row()[0] : 0;
-            $w2 = $qW2 ? (int)$qW2->fetch_row()[0] : 0;
-            if ($w1 > 0 || $w2 > 0) {
-                $realTrends['total_wisata'] = $w1 - $w2;
-            }
-
-            // Kategori (struktur kategori tetap)
-            $realTrends['total_kategori'] = 0;
-
-            // Ulasan
-            $qU1 = $conn->query("SELECT COUNT(*) FROM ulasan WHERE DATE_FORMAT(tanggal_ulasan, '%Y-%m') = '{$nowMonth}'");
-            $qU2 = $conn->query("SELECT COUNT(*) FROM ulasan WHERE DATE_FORMAT(tanggal_ulasan, '%Y-%m') = '{$prevMonth}'");
-            $u1 = $qU1 ? (int)$qU1->fetch_row()[0] : 0;
-            $u2 = $qU2 ? (int)$qU2->fetch_row()[0] : 0;
-            if ($u1 > 0 || $u2 > 0) {
-                $realTrends['total_ulasan'] = $u1 - $u2;
-            }
-        }
-    }
-} catch (Throwable $ignored) {}
-
 $pageConfig = [
     'apiDashboardUrl' => $appBasePath . '/api/admin/dashboard',
     'apiLogoutUrl' => $appBasePath . '/api/admin/logout',
     'apiSummaryUrl' => $appBasePath . '/api/admin/dashboard/summary',
+    'apiReviewsUrl' => $appBasePath . '/api/admin/reviews',
     'loginUrl' => $appBasePath . '/FrontEnd/auth/login-admin.php',
     'homeUrl' => $appBasePath . '/index.php',
     'appBasePath' => $appBasePath,
-    'refreshIntervalMs' => 15000,
-    'realTrends' => $realTrends,
+    'refreshIntervalMs' => 5000,
 ];
 
 function e(string $value): string
@@ -112,26 +73,11 @@ function e(string $value): string
         </div>
 
         <div class="admin-content" id="adminContent">
+            <div class="dashboard-hero">
             <div class="admin-page-heading">
                 <div>
-                    <h1>Dashboard</h1>
-                    <p>
-                        Selamat datang, Admin!
-                        <svg class="admin-page-heading__icon" viewBox="0 0 23 22" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                            <path d="M5.9 17.3L7 19.4" stroke="#F0A332" stroke-width="2.6" stroke-linecap="round"/>
-                            <path d="M10.4 2.1L1.9 10Q0.4 11.6 1 13.8Q1.9 16.4 4.2 16.9L18.2 13.2Z" fill="#FDB63B"/>
-                            <path d="M2.6 12.4L4.7 11.4" stroke="#FFDD8A" stroke-width="1.1" stroke-linecap="round"/>
-                            <g transform="rotate(-35.6 14.3 7.6)">
-                                <ellipse cx="14.3" cy="7.6" rx="3.1" ry="6.9" fill="#FDB63B"/>
-                                <ellipse cx="14.3" cy="7.6" rx="2.2" ry="5.9" fill="#C98A3A"/>
-                            </g>
-                            <g stroke="#38BDF2" stroke-width="1.3" stroke-linecap="round">
-                                <path d="M17 0.7L16.1 3.2"/>
-                                <path d="M22.1 2.3L18.7 4.1"/>
-                                <path d="M22.5 7.2L19.1 8"/>
-                            </g>
-                        </svg>
-                    </p>
+                    <h1>Selamat datang di Dashboard Admin</h1>
+                    <p>Kelola informasi destinasi wisata Explore MajaKu dengan mudah</p>
                 </div>
             </div>
 
@@ -154,7 +100,7 @@ function e(string $value): string
                             </div>
                         </div>
                         <div class="metric-card__trend" data-trend="total_wisata" hidden></div>
-                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia</p>
+                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia.</p>
                     </article>
                     <article class="metric-card metric-card--kategori" data-card="total_kategori">
                         <div class="metric-card__body">
@@ -173,7 +119,7 @@ function e(string $value): string
                             </div>
                         </div>
                         <div class="metric-card__trend" data-trend="total_kategori" hidden></div>
-                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia</p>
+                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia.</p>
                     </article>
                     <article class="metric-card metric-card--ulasan" data-card="total_ulasan">
                         <div class="metric-card__body">
@@ -193,7 +139,7 @@ function e(string $value): string
                             </div>
                         </div>
                         <div class="metric-card__trend" data-trend="total_ulasan" hidden></div>
-                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia</p>
+                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia.</p>
                     </article>
                     <article class="metric-card metric-card--pengguna" data-card="total_pengguna">
                         <div class="metric-card__body">
@@ -214,7 +160,7 @@ function e(string $value): string
                             </div>
                         </div>
                         <div class="metric-card__trend" data-trend="total_pengguna" hidden></div>
-                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia</p>
+                        <p class="metric-card__empty" hidden>Belum ada data statistik<br>yang tersedia.</p>
                     </article>
                 </div>
 
@@ -227,8 +173,7 @@ function e(string $value): string
                         </svg>
                     </div>
                     <h2 class="dashboard-state-view__title dashboard-state-view__title--danger">Gagal memuat data dashboard</h2>
-                    <p class="dashboard-state-view__desc">Maaf, Data dashboard gagal di muat.
-silahkan coba kembali.</p>
+                    <p class="dashboard-state-view__desc">Gagal memuat data dashboard. Silakan coba kembali.</p>
                     <button type="button" class="dashboard-state-view__btn" id="stateErrorBtn">Coba lagi</button>
                 </div>
 
@@ -243,8 +188,7 @@ silahkan coba kembali.</p>
                         </svg>
                     </div>
                     <h2 class="dashboard-state-view__title">Koneksi internet terputus</h2>
-                    <p class="dashboard-state-view__desc">Maaf, koneksi internet anda terputus,
-Periksa jaringan anda.</p>
+                    <p class="dashboard-state-view__desc">Koneksi internet terputus. Periksa jaringan Anda.</p>
                     <button type="button" class="dashboard-state-view__btn" id="stateOfflineBtn">Coba lagi</button>
                 </div>
 
@@ -252,24 +196,24 @@ Periksa jaringan anda.</p>
                 <div class="dashboard-state-view" id="stateServer" hidden>
                     <div class="dashboard-state-view__icon"></div>
                     <h2 class="dashboard-state-view__title">Terjadi kesalahan pada server</h2>
-                    <p class="dashboard-state-view__desc">Maaf, server sedang bermasalah. silahkan
-coba beberapa saat lagi.</p>
+                    <p class="dashboard-state-view__desc">Terjadi kesalahan pada server. Silakan coba beberapa saat lagi.</p>
                     <button type="button" class="dashboard-state-view__btn" id="stateServerBtn">Coba lagi</button>
                 </div>
             </section>
+            </div>
 
             <section class="dashboard-recent" aria-labelledby="recentTitle">
                 <div class="dashboard-recent__heading">
-                    <h2 id="recentTitle">Wisata Terbaru</h2>
+                    <h2 id="recentTitle">5 Wisata Terbaru</h2>
                 </div>
                 <div class="dashboard-recent__table-wrap">
                     <table class="dashboard-recent__table">
                         <colgroup>
-                            <col style="width:19%">
-                            <col style="width:22%">
-                            <col style="width:19%">
-                            <col style="width:22%">
-                            <col style="width:18%">
+                            <col>
+                            <col>
+                            <col>
+                            <col>
+                            <col>
                         </colgroup>
                         <thead><tr><th>Foto</th><th>Nama wisata</th><th>Wilayah</th><th>Kategori</th><th>Ditambahkan<br>Pada Tanggal</th></tr></thead>
                         <tbody id="recentDestinationRows"><tr><td colspan="5" class="dashboard-recent__state">Memuat wisata terbaru...</td></tr></tbody>
@@ -306,7 +250,7 @@ coba beberapa saat lagi.</p>
 
         const config = <?= json_encode($pageConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
         const tokenKey = 'admin_token';
-        const RECENT_LIMIT = 4; // desain menampilkan 4 baris Wisata Terbaru
+        const RECENT_LIMIT = 5;
         const numberFormat = new Intl.NumberFormat('id-ID');
         let refreshTimer = null;
         let isLoading = false;
@@ -348,16 +292,6 @@ coba beberapa saat lagi.</p>
         function redirectToLogin(unauthorized) {
             stopAutoRefresh();
             window.location.replace(unauthorized ? config.loginUrl + '?status=401' : config.loginUrl);
-        }
-
-        function showGuardError(message) {
-            document.body.classList.remove('admin-route-pending');
-            document.body.classList.add('admin-route-error');
-            const notice = document.createElement('p');
-            notice.className = 'admin-route-error__message';
-            notice.setAttribute('role', 'alert');
-            notice.textContent = message;
-            document.querySelector('.admin-main').appendChild(notice);
         }
 
         /* ---------- Utilitas ---------- */
@@ -433,7 +367,7 @@ coba beberapa saat lagi.</p>
         //   2) data.total_wisata_tren / _selisih / _perubahan = 5
         //   3) data.total_wisata_bulan_lalu = 40  -> selisih = total sekarang - 40
         //      atau data.bulan_lalu = { total_wisata: 40, ... }
-        // Null = API tidak mengirim data pembanding, jadi baris tren disembunyikan (tidak ditebak).
+        // Null = API hanya mengirim total saat ini, tanpa data pembanding bulan lalu.
         function resolveTrend(data, key, current) {
             const shortKey = key.replace(/^total_/, '');
             const pick = function (source) {
@@ -472,22 +406,7 @@ coba beberapa saat lagi.</p>
                 return current - previous;
             }
 
-            // Gunakan selisih riil dari server/database
-            if (config.realTrends && config.realTrends[key] !== undefined) {
-                const realDelta = readNumber(config.realTrends[key]);
-                if (realDelta !== null) {
-                    return realDelta;
-                }
-            }
-
-            // Fallback default sesuai desain (Total Wisata: +2, Kategori: 0 (Tetap), Ulasan: +5, Pengguna: +8)
-            const fallbackMap = {
-                total_wisata: 2,
-                total_kategori: 0,
-                total_ulasan: 5,
-                total_pengguna: 8
-            };
-            return fallbackMap[key] !== undefined ? fallbackMap[key] : 0;
+            return null;
         }
 
         function renderTrend(element, delta) {
@@ -503,6 +422,11 @@ coba beberapa saat lagi.</p>
             element.innerHTML = icon + '<span>' + escapeHtml(text) + '</span>';
         }
 
+        function renderTrendUnavailable(element) {
+            // Jangan menyebut "Tetap" bila API tidak memberi data pembanding bulan lalu.
+            element.innerHTML = trendIcons.flat + '<span>Data tren belum tersedia</span>';
+        }
+
         function renderMetrics(data) {
             metricKeys.forEach(function (key) {
                 const card = document.querySelector('[data-card="' + key + '"]');
@@ -513,7 +437,7 @@ coba beberapa saat lagi.</p>
                 const trendEl = card.querySelector('[data-trend]');
                 const emptyEl = card.querySelector('.metric-card__empty');
                 const value = readNumber(data[key]);
-                const hasValue = value !== null && value >= 0;
+                const hasValue = value !== null && value > 0;
                 const trend = hasValue ? resolveTrend(data, key, value) : null;
 
                 card.classList.toggle('is-empty', !hasValue);
@@ -526,27 +450,92 @@ coba beberapa saat lagi.</p>
                     valueEl.textContent = numberFormat.format(value);
                     if (trend !== null) {
                         renderTrend(trendEl, trend);
+                    } else {
+                        renderTrendUnavailable(trendEl);
                     }
                 }
+                card.classList.remove('is-loading');
+            });
+        }
+
+        function setMetricsLoading(isLoadingMetrics) {
+            const metrics = document.getElementById('dashboardMetrics');
+            metrics.setAttribute('aria-busy', isLoadingMetrics ? 'true' : 'false');
+            metrics.classList.toggle('is-loading', isLoadingMetrics);
+
+            if (!isLoadingMetrics) {
+                document.querySelectorAll('.metric-card.is-loading').forEach(function (card) {
+                    card.classList.remove('is-loading');
+                });
+                return;
+            }
+
+            metricKeys.forEach(function (key) {
+                const card = document.querySelector('[data-card="' + key + '"]');
+                if (!card) return;
+                card.classList.add('is-loading');
+                card.classList.remove('is-empty', 'is-no-trend');
+                const value = card.querySelector('[data-metric]');
+                value.textContent = '';
+                value.hidden = false;
+                card.querySelector('[data-trend]').hidden = true;
+                card.querySelector('.metric-card__empty').hidden = true;
             });
         }
 
         /* ---------- Tabel Wisata Terbaru ---------- */
+        function resolveDestinationPhotoUrl(value) {
+            let source = String(value || '').trim();
+            if (!source) return '';
+            source = source.replace(/\\/g, '/');
+            if (/^[a-z]:\//i.test(source)) source = source.replace(/^[a-z]:\/+/, '');
+
+            if (/^https?:\/\//i.test(source) || /^data:image\//i.test(source) || /^blob:/i.test(source)) {
+                return source;
+            }
+            if (/^[a-z][a-z0-9+.-]*:/i.test(source)) return '';
+            if (source.startsWith('//')) return window.location.protocol + source;
+
+            const frontEndIndex = source.toLowerCase().lastIndexOf('/frontend/');
+            if (frontEndIndex >= 0) {
+                source = source.slice(frontEndIndex + 1);
+            } else if (/^\/?frontend\//i.test(source)) {
+                source = source.replace(/^\/+/, '');
+            } else {
+                const assetsIndex = source.toLowerCase().lastIndexOf('/assets/images/');
+                if (assetsIndex >= 0) {
+                    source = 'FrontEnd' + source.slice(assetsIndex);
+                } else if (/^\/?assets\/images\//i.test(source)) {
+                    source = 'FrontEnd/' + source.replace(/^\/+/, '');
+                } else {
+                    source = 'FrontEnd/assets/images/wisata/' + source.split('/').pop();
+                }
+            }
+
+            return config.appBasePath + '/' + source.replace(/^\/+/, '');
+        }
+
         function renderRecentDestinations(items) {
             const tbody = document.getElementById('recentDestinationRows');
             const rows = items.slice(0, RECENT_LIMIT);
+            document.getElementById('recentTitle').textContent = rows.length === RECENT_LIMIT
+                ? '5 Wisata Terbaru'
+                : 'Wisata Terbaru';
             if (!rows.length) {
                 tbody.innerHTML = '<tr><td colspan="5" class="dashboard-recent__state">Belum ada data wisata.</td></tr>';
                 return;
             }
             tbody.innerHTML = rows.map(function (item) {
-                const photoUrl = item.foto && !/^https?:\/\//i.test(item.foto)
-                    ? config.appBasePath + '/' + String(item.foto).replace(/^\/+/, '')
-                    : item.foto;
+                const photoUrl = resolveDestinationPhotoUrl(item.foto);
+                const fallbackUrl = item.foto
+                    ? resolveDestinationPhotoUrl(String(item.foto).replace(/\\/g, '/').split('/').pop())
+                    : '';
                 const photo = photoUrl
-                    ? '<img src="' + escapeHtml(photoUrl) + '" alt="Foto ' + escapeHtml(item.nama_wisata || '') + '" loading="lazy">'
+                    ? '<img src="' + escapeHtml(photoUrl) + '" data-photo-fallback="' + escapeHtml(fallbackUrl) + '" alt="Foto ' + escapeHtml(item.nama_wisata || '') + '" loading="lazy">'
                     : '<span class="dashboard-recent__no-photo"><i class="bi bi-image"></i></span>';
-                const addedAt = item.tanggal_ditambahkan || item.created_at || item.tanggal || '';
+                // Ikuti kontrak API dashboard summary: jangan mengganti data
+                // tabel dengan field perkiraan dari endpoint lain.
+                const addedAt = item.tanggal_ditambahkan || '';
                 return '<tr><td class="dashboard-recent__photo">' + photo + '</td>'
                     + '<td>' + escapeHtml(item.nama_wisata || '-') + '</td>'
                     + '<td>' + escapeHtml(item.wilayah || '-') + '</td>'
@@ -557,22 +546,31 @@ coba beberapa saat lagi.</p>
             // Foto yang gagal dimuat diganti placeholder agar tinggi baris tetap sama.
             tbody.querySelectorAll('img').forEach(function (img) {
                 img.addEventListener('error', function () {
+                    const fallback = img.dataset.photoFallback || '';
+                    if (fallback && img.dataset.fallbackAttempted !== 'true' && img.src !== fallback) {
+                        img.dataset.fallbackAttempted = 'true';
+                        img.src = fallback;
+                        return;
+                    }
                     const holder = document.createElement('span');
                     holder.className = 'dashboard-recent__no-photo';
                     holder.innerHTML = '<i class="bi bi-image"></i>';
                     img.replaceWith(holder);
-                }, { once: true });
+                });
             });
         }
 
-        /* ---------- Muat data ringkasan: GET /api/admin/dashboard/summary ---------- */
-        async function loadSummary(token, silent) {
+        /* ---------- Muat data dashboard dari API dashboard summary ---------- */
+        async function loadSummary(token) {
             if (isLoading) {
                 return;
             }
+            if (navigator.onLine === false) {
+                showStateView('stateOffline');
+                return;
+            }
             isLoading = true;
-            const metrics = document.getElementById('dashboardMetrics');
-            metrics.setAttribute('aria-busy', 'true');
+            setMetricsLoading(true);
             try {
                 let response;
                 try {
@@ -585,9 +583,7 @@ coba beberapa saat lagi.</p>
                     });
                 } catch (networkError) {
                     // Tidak ada respons sama sekali = koneksi terputus.
-                    if (!silent) {
-                        showStateView('stateOffline');
-                    }
+                    showStateView('stateOffline');
                     return;
                 }
 
@@ -599,25 +595,63 @@ coba beberapa saat lagi.</p>
 
                 const payload = await response.json().catch(function () { return null; });
 
-                if (response.status >= 500) {
-                    if (!silent) {
-                        showStateView('stateServer');
-                    }
+                if (response.status >= 500 || (payload && payload.status === 'server_error')) {
+                    showStateView('stateServer');
                     return;
                 }
                 if (!response.ok || !payload || payload.status !== 'success' ||
                     !payload.data || typeof payload.data !== 'object') {
-                    if (!silent) {
-                        showStateView('stateError');
-                    }
+                    showStateView('stateError');
+                    return;
+                }
+                const summaryHasAllMetrics = metricKeys.every(function (key) {
+                    const total = readNumber(payload.data[key]);
+                    return total !== null && total >= 0;
+                });
+                if (!summaryHasAllMetrics || !Array.isArray(payload.data.wisata_terbaru)) {
+                    showStateView('stateError');
                     return;
                 }
 
+                // Gunakan endpoint yang sama dengan halaman Ulasan agar totalnya identik.
+                let reviewsResponse;
+                try {
+                    const reviewsUrl = config.apiReviewsUrl + (config.apiReviewsUrl.indexOf('?') !== -1 ? '&' : '?') + '_t=' + Date.now();
+                    reviewsResponse = await fetch(reviewsUrl, {
+                        method: 'GET',
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
+                    });
+                } catch (networkError) {
+                    showStateView('stateOffline');
+                    return;
+                }
+                if (reviewsResponse.status === 401 || reviewsResponse.status === 403) {
+                    clearToken();
+                    redirectToLogin(true);
+                    return;
+                }
+                if (reviewsResponse.status >= 500) {
+                    showStateView('stateServer');
+                    return;
+                }
+                const reviewsPayload = await reviewsResponse.json().catch(function () { return null; });
+                if (reviewsPayload && reviewsPayload.status === 'server_error') {
+                    showStateView('stateServer');
+                    return;
+                }
+                if (!reviewsResponse.ok || !reviewsPayload || reviewsPayload.status !== 'success' || !Array.isArray(reviewsPayload.data)) {
+                    showStateView('stateError');
+                    return;
+                }
+                const reviewsTotal = readNumber(reviewsPayload.total);
+                payload.data.total_ulasan = reviewsTotal !== null ? reviewsTotal : reviewsPayload.data.length;
                 hideAllStateViews();
                 renderMetrics(payload.data);
                 renderRecentDestinations(Array.isArray(payload.data.wisata_terbaru) ? payload.data.wisata_terbaru : []);
             } finally {
-                metrics.setAttribute('aria-busy', 'false');
+                setMetricsLoading(false);
                 isLoading = false;
             }
         }
@@ -627,7 +661,7 @@ coba beberapa saat lagi.</p>
             stopAutoRefresh();
             refreshTimer = window.setInterval(function () {
                 if (!document.hidden) {
-                    loadSummary(token, true);
+                    loadSummary(token);
                 }
             }, config.refreshIntervalMs);
         }
@@ -642,6 +676,11 @@ coba beberapa saat lagi.</p>
         /* ---------- Verifikasi sesi admin ---------- */
         async function protectRoute(token) {
             let response;
+            if (navigator.onLine === false) {
+                document.body.classList.remove('admin-route-pending');
+                showStateView('stateOffline');
+                return;
+            }
             try {
                 response = await fetch(config.apiDashboardUrl, {
                     method: 'GET',
@@ -667,22 +706,27 @@ coba beberapa saat lagi.</p>
             }
 
             const payload = await response.json().catch(function () { return null; });
+            if (payload && payload.status === 'server_error') {
+                document.body.classList.remove('admin-route-pending');
+                showStateView('stateServer');
+                return;
+            }
             if (!response.ok) {
-                showGuardError(payload && payload.message
-                    ? payload.message + ' (HTTP ' + response.status + ')'
-                    : 'Sesi admin tidak dapat diverifikasi (HTTP ' + response.status + '). Silakan coba lagi.');
+                document.body.classList.remove('admin-route-pending');
+                showStateView('stateError');
                 return;
             }
             if (!payload || payload.status !== 'success' ||
                 !payload.auth || payload.auth.role !== 'admin') {
-                showGuardError('Respons verifikasi sesi admin tidak valid.');
+                document.body.classList.remove('admin-route-pending');
+                showStateView('stateError');
                 return;
             }
 
             routeVerified = true;
             document.body.classList.remove('admin-route-pending');
             hideAllStateViews();
-            loadSummary(token, false);
+            loadSummary(token);
             startAutoRefresh(token);
         }
 
@@ -762,7 +806,7 @@ coba beberapa saat lagi.</p>
                 }
                 hideAllStateViews();
                 if (routeVerified) {
-                    loadSummary(currentToken, false);
+                    loadSummary(currentToken);
                 } else {
                     protectRoute(currentToken);
                 }
@@ -798,13 +842,32 @@ coba beberapa saat lagi.</p>
         // Saat tab kembali dibuka atau jendela difokuskan, langsung segarkan data.
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden && routeVerified) {
-                loadSummary(token, true);
+                loadSummary(token);
             }
         });
 
         window.addEventListener('focus', function () {
             if (!document.hidden && routeVerified) {
-                loadSummary(token, true);
+                loadSummary(token);
+            }
+        });
+
+        window.addEventListener('offline', function () {
+            if (routeVerified || !document.body.classList.contains('admin-route-pending')) {
+                showStateView('stateOffline');
+            }
+        });
+
+        window.addEventListener('online', function () {
+            const activeToken = getToken();
+            if (!activeToken) {
+                redirectToLogin(false);
+                return;
+            }
+            if (routeVerified) {
+                loadSummary(activeToken);
+            } else {
+                protectRoute(activeToken);
             }
         });
 
