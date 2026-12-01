@@ -161,7 +161,7 @@ function compactReviewCount(int $count): string
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="../CSS/kategori.css?v=category-filter-svg-exact-1">
     <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-category-selected-green-4">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=navbar-profile-category-fix-20261201">
 </head>
 <body class="category-page site-navbar-page">
     <header class="ep-navbar site-navbar">
@@ -282,6 +282,16 @@ function compactReviewCount(int $count): string
         const categorySearchForm = document.getElementById('search');
         const categorySearchInput = document.getElementById('destination-search');
         const categorySearchValidation = document.getElementById('search-validation');
+        // Tombol filter di semua kategori membuka halaman hasil pencarian.
+        const categoryFilterButton = document.querySelector('.filter-button');
+        categoryFilterButton?.addEventListener('click', () => {
+            const target = new URL('hasil_pencarian.php', window.location.href);
+            const keyword = categorySearchInput?.value.trim() ?? '';
+            if (keyword.length > 0) {
+                target.searchParams.set('q', keyword);
+            }
+            window.location.href = target.toString();
+        });
         categorySearchForm?.addEventListener('submit', event => {
             const term = categorySearchInput.value.trim();
             if (term.length > 0 && Array.from(term).length < 2) {

@@ -5,6 +5,34 @@ $isLoggedIn = isset($_SESSION["id_user"]);
 
 require_once __DIR__ . "/Backend/database/koneksi.php";
 require_once __DIR__ . "/Backend/database/wisata_repository.php";
+require_once __DIR__ . "/FrontEnd/pages/navbar-profile-session.php";
+
+// Ambil foto terbaru dari database agar navbar beranda langsung mengikuti profil user.
+if ($isLoggedIn && isset($conn) && $conn instanceof mysqli) {
+    $userIdNavbar = filter_var($_SESSION["id_user"], FILTER_VALIDATE_INT);
+    if ($userIdNavbar !== false && $userIdNavbar > 0) {
+        foreach (["user", "users", "pengguna"] as $tableNavbar) {
+            foreach (["foto_profil", "foto", "avatar"] as $columnNavbar) {
+                try {
+                    $stmtNavbar = $conn->prepare("SELECT `$columnNavbar` AS foto FROM `$tableNavbar` WHERE Id_user = ? LIMIT 1");
+                    if (!$stmtNavbar) {
+                        continue;
+                    }
+                    $stmtNavbar->bind_param("i", $userIdNavbar);
+                    $stmtNavbar->execute();
+                    $rowNavbar = $stmtNavbar->get_result()->fetch_assoc();
+                    $stmtNavbar->close();
+                    if (!empty($rowNavbar["foto"])) {
+                        $_SESSION["foto_profil"] = trim((string) $rowNavbar["foto"]);
+                        break 2;
+                    }
+                } catch (Throwable $errorNavbar) {
+                    continue;
+                }
+            }
+        }
+    }
+}
 
 $wisata = $conn !== null ? fetchTourismRows($conn) : [];
 $destinasiUtama = array_slice($wisata, 0, 4);
@@ -30,7 +58,7 @@ $destinasiLain = array_slice($wisata, 4, 4);
     <!-- CSS Beranda -->
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-fix-3">
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=nav-solid-green-8">
-    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-active-text-green-3">
+    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=navbar-profile-category-fix-20261201">
 </head>
 
 <body class="home-page site-navbar-page">
@@ -60,13 +88,17 @@ $destinasiLain = array_slice($wisata, 4, 4);
             <div class="navbar-icons ep-aksi">
 
                 <a href="<?= $isLoggedIn ? 'FrontEnd/pages/profil.php' : 'FrontEnd/auth/Login.php' ?>"
-                   class="profile-icon ep-ikon ep-ikon--profil"
+                   class="profile-icon ep-ikon ep-ikon--profil<?= $isLoggedIn ? fotoNavbarClass() : '' ?>"
                    aria-label="<?= $isLoggedIn ? 'Profil' : 'Login' ?>">
-                    <svg class="profile-outline-icon" viewBox="0 0 40 40" aria-hidden="true">
-                        <circle cx="20" cy="20" r="17"></circle>
-                        <circle cx="20" cy="15" r="5"></circle>
-                        <path d="M9 31c1.7-5 5.5-7.5 11-7.5S29.3 26 31 31"></path>
-                    </svg>
+                    <?php if ($isLoggedIn && fotoNavbarUrl() !== ''): ?>
+                        <?= fotoNavbarMarkup() ?>
+                    <?php else: ?>
+                        <svg class="profile-outline-icon" viewBox="0 0 40 40" aria-hidden="true">
+                            <circle cx="20" cy="20" r="17"></circle>
+                            <circle cx="20" cy="15" r="5"></circle>
+                            <path d="M9 31c1.7-5 5.5-7.5 11-7.5S29.3 26 31 31"></path>
+                        </svg>
+                    <?php endif; ?>
                 </a>
 
                 <?php if (!$isLoggedIn): ?>
