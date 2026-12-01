@@ -4,7 +4,7 @@
  const $ = (id) => document.getElementById(id);
  const icons = ['fa-square-parking','fa-mosque','fa-restroom','fa-camera','fa-wifi'];
  const iconNames = {'fa-square-parking':'Area Parkir','fa-mosque':'Mushola','fa-restroom':'Toilet','fa-camera':'Spot foto','fa-wifi':'Wifi'};
- let facilities = [], editingId = null, currentPage = 1;
+ let facilities = [], editingId = null, currentPage = 1, searchTerm = '';
  const pageSize = 5;
  const modal = new bootstrap.Modal($('facilityModal'));
  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));
@@ -29,11 +29,13 @@
   return `<div class="facility-entries">${selected.map(code=>files[code]?`<div class="facility-entry"><span class="facility-icon-chip"><img src="../assets/icons/${files[code]}" alt=""></span><span>${esc(names[code]||code)}</span></div>`:'').join('') || '<span>—</span>'}</div>`;
  }
  function render() {
+  const filtered = facilities.filter(r => `${r.tourism_name || ''} ${r.name || ''} ${iconNames[r.icon_code] || ''} ${r.icon_code || ''}`.toLocaleLowerCase('id').includes(searchTerm));
+  $('facilityNotFound').hidden = !(searchTerm && filtered.length === 0);
   $('resourceHead').innerHTML='<tr><th>No</th><th>Nama Wisata</th><th>Nama Fasilitas</th><th>Aksi</th></tr>';
-  const start=(currentPage-1)*pageSize, visible=facilities.slice(start,start+pageSize);
-  $('resourceRows').innerHTML=visible.length?visible.map((r,i)=>`<tr><td class="facility-number">${start+i+1}</td><td class="facility-destination">${esc(r.tourism_name || '—')}</td><td class="facility-icons-cell">${iconMarkup(r.icon_code)}</td><td><div class="facility-actions"><button type="button" class="facility-action-button is-edit" data-edit="${esc(r.id)}" title="Edit" aria-label="Edit fasilitas"><img src="../assets/icons/action-edit.svg" alt=""></button><button type="button" class="facility-action-button is-delete" data-delete="${esc(r.id)}" title="Hapus" aria-label="Hapus fasilitas"><img src="../assets/icons/action-delete.svg" alt=""></button></div></td></tr>`).join(''):'<tr><td colspan="4" class="facility-empty">Belum ada data fasilitas.</td></tr>';
-  $('facilityRange').textContent=`Menampilkan ${facilities.length?start+1:0}-${Math.min(start+pageSize,facilities.length)} dari ${facilities.length} data fasilitas`;
-  const pages=Math.max(1,Math.ceil(facilities.length/pageSize)); let html=`<button class="facility-page-button" data-page="${Math.max(1,currentPage-1)}" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>`;
+  const pages=Math.max(1,Math.ceil(filtered.length/pageSize)); currentPage=Math.min(currentPage,pages); const start=(currentPage-1)*pageSize, visible=filtered.slice(start,start+pageSize);
+  $('resourceRows').innerHTML=visible.length?visible.map((r,i)=>`<tr><td class="facility-number">${start+i+1}</td><td class="facility-destination">${esc(r.tourism_name || '—')}</td><td class="facility-icons-cell">${iconMarkup(r.icon_code)}</td><td><div class="facility-actions"><button type="button" class="facility-action-button is-edit" data-edit="${esc(r.id)}" title="Edit" aria-label="Edit fasilitas"><img src="../assets/icons/action-edit.svg" alt=""></button><button type="button" class="facility-action-button is-delete" data-delete="${esc(r.id)}" title="Hapus" aria-label="Hapus fasilitas"><img src="../assets/icons/action-delete.svg" alt=""></button></div></td></tr>`).join(''):`<tr><td colspan="4" class="facility-empty">${searchTerm ? 'wisata yang anda cari tidak di temukan' : 'Belum ada data fasilitas.'}</td></tr>`;
+  $('facilityRange').textContent=`Menampilkan ${filtered.length?start+1:0}-${Math.min(start+pageSize,filtered.length)} dari ${filtered.length} data fasilitas`;
+  let html=`<button class="facility-page-button" data-page="${Math.max(1,currentPage-1)}" aria-label="Sebelumnya"><i class="bi bi-chevron-left"></i></button>`;
   for(let p=1;p<=pages;p++) html+=`<button class="facility-page-button ${p===currentPage?'is-active':''}" data-page="${p}">${p}</button>`;
   html+=`<button class="facility-page-button" data-page="${Math.min(pages,currentPage+1)}" aria-label="Berikutnya"><i class="bi bi-chevron-right"></i></button>`; $('facilityPagination').innerHTML=html;
  }
@@ -42,6 +44,7 @@
  function resetForm() { $('facilityForm').reset(); editingId=null; $('facilityModalTitle').textContent='Tambah Fasilitas'; $('facilitySaveButton').textContent='Simpan'; document.querySelectorAll('.facility-icon-option').forEach(b=>b.classList.remove('selected')); ['facilityNameError','facilityIconError','facilityDescriptionError'].forEach(id=>$(id).textContent=''); }
  function openForm(row=null) { resetForm(); if(row){editingId=row.id; $('facilityModalTitle').textContent='Edit Fasilitas'; $('facilitySaveButton').textContent='Simpan Perubahan'; $('facilityName').value=row.name||''; $('facilityDescription').value=row.description||''; parseIcons(row.icon_code).forEach(code=>document.querySelector(`.facility-icon-option[data-icon="${CSS.escape(code)}"]`)?.classList.add('selected'));} modal.show(); }
  document.querySelectorAll('.facility-icon-option').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle('selected');$('facilityIconError').textContent='';}));
+ $('facilitySearch').addEventListener('input',e=>{searchTerm=e.target.value.trim().toLocaleLowerCase('id');currentPage=1;render();});
  $('addFacilityButton').addEventListener('click',()=>openForm());
  $('facilityForm').addEventListener('submit',async e=>{e.preventDefault(); const name=$('facilityName').value.trim(),description=$('facilityDescription').value.trim(),selected=[...document.querySelectorAll('.facility-icon-option.selected')].map(b=>b.dataset.icon); let valid=true;
   $('facilityNameError').textContent='';$('facilityIconError').textContent='';$('facilityDescriptionError').textContent='';

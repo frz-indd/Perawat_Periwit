@@ -1,369 +1,171 @@
 (function () {
     'use strict';
-
     const config = window.adminWisataConfig;
     const tokenKey = 'admin_token';
     const maxImageBytes = 10 * 1024 * 1024;
     const allowedTypes = ['image/jpeg', 'image/png'];
-    const elements = {
-        form: document.getElementById('destinationForm'),
-        id: document.getElementById('destinationId'),
-        name: document.getElementById('destinationName'),
-        region: document.getElementById('destinationRegion'),
-        category: document.getElementById('destinationCategory'),
-        price: document.getElementById('destinationPrice'),
-        description: document.getElementById('destinationDescription'),
-        days: document.getElementById('destinationDays'),
-        hours: document.getElementById('destinationHours'),
-        maps: document.getElementById('destinationMaps'),
-        longitude: document.getElementById('destinationLongitude'),
-        latitude: document.getElementById('destinationLatitude'),
-        image: document.getElementById('destinationImage'),
-        upload: document.getElementById('uploadZone'),
-        preview: document.getElementById('imagePreview'),
-        emptyUpload: document.getElementById('uploadEmpty'),
-        filename: document.getElementById('imageFilename'),
-        imageFeedback: document.getElementById('imageFeedback'),
-        message: document.getElementById('formMessage'),
-        save: document.getElementById('saveDestinationButton'),
-        title: document.getElementById('formTitle'),
-        popup: document.getElementById('wisataPopup'),
-        popupIcon: document.getElementById('wisataPopupIcon'),
-        popupTitle: document.getElementById('wisataPopupTitle'),
-        popupText: document.getElementById('wisataPopupText'),
-        popupPrimary: document.getElementById('wisataPopupPrimary')
+    const $ = id => document.getElementById(id);
+    const el = {
+        form:$('destinationForm'), id:$('destinationId'), name:$('destinationName'), region:$('destinationRegion'), category:$('destinationCategory'),
+        price:$('destinationPrice'), parkingPrice:$('destinationParkingPrice'), days:$('destinationDays'), hours:$('destinationHours'), description:$('destinationDescription'), maps:$('destinationMaps'),
+        longitude:$('destinationLongitude'), latitude:$('destinationLatitude'), image:$('destinationImage'), upload:$('uploadZone'), preview:$('imagePreview'), emptyUpload:$('uploadEmpty'),
+        filename:$('imageFilename'), imageFeedback:$('imageFeedback'), save:$('saveDestinationButton'), title:$('formTitle'), popup:$('wisataPopup'), popupTitle:$('wisataPopupTitle'),
+        popupText:$('wisataPopupText'), popupPrimary:$('wisataPopupPrimary'), descriptionCount:$('descriptionCount')
     };
-    let previewUrl = '';
-    if (new URLSearchParams(window.location.search).has('id')) {
-        elements.form.dataset.apiMethod = 'PUT';
-    }
-
-    function getToken() {
-        try {
-            const stored = window.localStorage.getItem(tokenKey)
-                || window.sessionStorage.getItem(tokenKey);
-            if (stored) return stored;
-        } catch (storageError) {
-            // The login cookie remains available when browser storage is disabled.
+    let previewUrl='';
+    if (new URLSearchParams(location.search).has('id')) el.form.dataset.apiMethod='PUT';
+    function getToken(){try{return localStorage.getItem(tokenKey)||sessionStorage.getItem(tokenKey)||'';}catch(e){return ''}}
+    const token=getToken();
+    if(!token){location.replace(config.loginUrl);return;}
+    function clearToken(){try{localStorage.removeItem(tokenKey);sessionStorage.removeItem(tokenKey);}catch(e){}document.cookie=tokenKey+'=; path=/; max-age=0; SameSite=Lax';}
+    async function request(url,options){const response=await fetch(url,Object.assign({},options||{},{headers:Object.assign({Authorization:'Bearer '+token,Accept:'application/json'},options&&options.headers?options.headers:{})}));const payload=await response.json().catch(()=>{throw new Error('Respons server tidak dapat dibaca.');});if(response.status===401||response.status===403){clearToken();location.replace(config.loginUrl+'?status=401');throw new Error('Sesi admin berakhir. Silakan login kembali.');}if(!response.ok||payload.status==='error'){const error=new Error(payload.message||'Permintaan tidak dapat diproses.');error.status=response.status;throw error;}return payload;}
+    function closePopup(){el.popup.classList.remove('is-visible');el.popup.setAttribute('aria-hidden','true');}
+    function showPopup(){el.popupTitle.textContent=el.id.value?'Gagal Memperbarui!':'Gagal di Simpan !';el.popupText.textContent=el.id.value?'Data wisata gagal diperbarui, silakan coba kembali.':'Wisata gagal ditambahkan ke daftar data wisata. Silakan coba kembali.';el.popupPrimary.textContent='Coba Lagi';el.popupPrimary.onclick=closePopup;el.popup.classList.add('is-visible');el.popup.setAttribute('aria-hidden','false');}
+    el.popup.addEventListener('click',e=>{if(e.target===el.popup)closePopup();});document.addEventListener('keydown',e=>{if(e.key==='Escape')closePopup();});
+    function addOptions(select,items,placeholder){items.forEach(item=>{const option=document.createElement('option');option.value=String(item.id);option.textContent=item.name;select.appendChild(option);});select.options[0].textContent=placeholder;}
+    function displaySelectLabel(select, text) {
+        const raw = String(text || '').trim();
+        if (select.id === 'destinationRegion') {
+            const normalized = raw.replace(/^kabupaten\s+/i, '').replace(/,\s*jawa\s+barat$/i, '').trim().toLowerCase();
+            if (normalized === 'majalengka') return 'Majalengka';
+            if (normalized === 'kuningan') return 'Kuningan';
         }
-        const cookie = document.cookie.split('; ').find(function (entry) {
-            return entry.indexOf(tokenKey + '=') === 0;
+        if (select.id === 'destinationCategory') {
+            const normalized = raw.toLowerCase();
+            if (normalized.includes('alam') || normalized.includes('pegunungan')) return 'Wisata Alam & pegunungan';
+            if (normalized.includes('air') || normalized.includes('curug')) return 'Wisata Air & Curug';
+            if (normalized.includes('buatan') || normalized.includes('kuliner')) return 'Wisata Buatan & Kuliner';
+            if (normalized.includes('sejarah') || normalized.includes('budaya')) return 'Wisata Sejarah & Budaya';
+        }
+        return raw;
+    }
+    function syncCustomSelect(select) {
+        const wrap = select._customDropdown;
+        if (!wrap) return;
+        const trigger = wrap.querySelector('.admin-select-trigger');
+        const selected = select.options[select.selectedIndex];
+        trigger.querySelector('.admin-select-label').textContent =
+            select.value && selected ? displaySelectLabel(select, selected.textContent) :
+            (select.id === 'destinationRegion' ? 'Pilih Wilayah' : 'Pilih Kategori');
+        wrap.classList.toggle('is-invalid', select.classList.contains('is-invalid'));
+        wrap.classList.toggle('has-value', Boolean(select.value));
+    }
+    function closeCustomSelect(wrap) {
+        if (!wrap) return;
+        wrap.classList.remove('is-open');
+        const trigger = wrap.querySelector('.admin-select-trigger');
+        if (trigger) trigger.setAttribute('aria-expanded', 'false');
+    }
+    function enhanceCustomSelect(select) {
+        if (select._customDropdown) return;
+        const placeholder = select.id === 'destinationRegion' ? 'Pilih Wilayah' : 'Pilih Kategori';
+        const wrap = document.createElement('div');
+        wrap.className = 'admin-select-dropdown';
+        const trigger = document.createElement('button');
+        trigger.type = 'button';
+        trigger.className = 'admin-select-trigger';
+        trigger.setAttribute('aria-haspopup', 'listbox');
+        trigger.setAttribute('aria-expanded', 'false');
+        trigger.innerHTML = '<span class="admin-select-label"></span><span class="admin-select-caret" aria-hidden="true"></span>';
+        const menu = document.createElement('div');
+        menu.className = 'admin-select-menu';
+        menu.setAttribute('role', 'listbox');
+        menu.setAttribute('aria-label', placeholder);
+        Array.from(select.options).forEach((option, index) => {
+            if (!option.value) return;
+            const item = document.createElement('button');
+            item.type = 'button';
+            item.className = 'admin-select-option';
+            item.setAttribute('role', 'option');
+            item.textContent = displaySelectLabel(select, option.textContent);
+            item.addEventListener('click', () => {
+                select.value = option.value;
+                select.dispatchEvent(new Event('input', { bubbles: true }));
+                select.dispatchEvent(new Event('change', { bubbles: true }));
+                syncCustomSelect(select);
+                closeCustomSelect(wrap);
+                trigger.focus();
+            });
+            menu.appendChild(item);
         });
-        return cookie ? decodeURIComponent(cookie.slice(tokenKey.length + 1)) : '';
-    }
-
-    const token = getToken();
-    if (!token) {
-        window.location.replace(config.loginUrl);
-        return;
-    }
-
-    function clearToken() {
-        try {
-            window.localStorage.removeItem(tokenKey);
-            window.sessionStorage.removeItem(tokenKey);
-        } catch (storageError) {
-            // Clear the cookie below even when browser storage is unavailable.
-        }
-        document.cookie = tokenKey + '=; path=/; max-age=0; SameSite=Lax';
-    }
-
-    async function request(url, options) {
-        const response = await fetch(url, Object.assign({}, options || {}, {
-            headers: Object.assign({
-                Authorization: 'Bearer ' + token
-            }, options && options.headers ? options.headers : {})
-        }));
-        const payload = await response.json().catch(function () {
-            throw new Error('Respons server tidak dapat dibaca.');
+        wrap.append(trigger, menu);
+        select.parentNode.insertBefore(wrap, select);
+        select.classList.add('admin-select-source');
+        select.removeAttribute('required'); // validasi wajib tetap dilakukan oleh validateForm()
+        select._customDropdown = wrap;
+        trigger.addEventListener('click', () => {
+            const open = !wrap.classList.contains('is-open');
+            document.querySelectorAll('.admin-select-dropdown.is-open').forEach(other => closeCustomSelect(other));
+            if (open) {
+                wrap.classList.add('is-open');
+                trigger.setAttribute('aria-expanded', 'true');
+            } else closeCustomSelect(wrap);
         });
-        if (response.status === 401 || response.status === 403) {
-            clearToken();
-            window.location.replace(config.loginUrl + '?status=401');
-            throw new Error('Sesi admin berakhir. Silakan login kembali.');
-        }
-        if (!response.ok || payload.status === 'error') {
-            throw new Error(payload.message || 'Permintaan tidak dapat diproses.');
-        }
-        return payload;
-    }
-
-    function closePopup() {
-        elements.popup.classList.remove('is-visible');
-        elements.popup.setAttribute('aria-hidden', 'true');
-    }
-
-    function showMessage(message, type) {
-        elements.popupIcon.className = 'wisata-popup-icon';
-        elements.popupIcon.textContent = '×';
-        elements.popupTitle.className = 'wisata-popup-title';
-        elements.popupTitle.textContent = elements.id.value ? 'Gagal Memperbarui!' : 'Gagal di Simpan !';
-        elements.popupText.textContent = message || (elements.id.value
-            ? 'Data wisata gagal diperbarui. Silakan coba kembali.'
-            : 'Wisata gagal ditambahkan ke daftar data wisata. Silakan coba kembali.');
-        elements.popupPrimary.textContent = 'Coba Lagi';
-        elements.popupPrimary.onclick = closePopup;
-        elements.popup.classList.add('is-visible');
-        elements.popup.setAttribute('aria-hidden', 'false');
-    }
-
-    elements.popup.addEventListener('click', function (event) { if (event.target === elements.popup) closePopup(); });
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') closePopup(); });
-
-    function addOptions(select, items, placeholder) {
-        // Kosongkan opsi lama agar pemanggilan ulang API tidak menumpuk pilihan.
-        select.replaceChildren();
-
-        const placeholderOption = document.createElement('option');
-        placeholderOption.value = '';
-        placeholderOption.textContent = placeholder || 'Pilih';
-        select.appendChild(placeholderOption);
-
-        const seenLabels = new Set();
-        const seenValues = new Set();
-
-        (Array.isArray(items) ? items : []).forEach(function (item) {
-            if (!item || item.id === undefined || item.id === null) return;
-
-            let label = String(item.name || '').trim();
-            if (!label) return;
-
-            if (select === elements.category) {
-                const raw = label.toLocaleLowerCase('id-ID');
-                if (raw.includes('alam') || raw.includes('gunung')) label = 'Wisata Alam & pegunungan';
-                else if (raw.includes('air') || raw.includes('curug')) label = 'Wisata Air & Curug';
-                else if (raw.includes('buatan') || raw.includes('kuliner')) label = 'Wisata Buatan & Kuliner';
-                else if (raw.includes('sejarah') || raw.includes('budaya')) label = 'Wisata Sejarah & Budaya';
-            } else if (select === elements.region) {
-                const raw = label.toLocaleLowerCase('id-ID');
-                if (raw.includes('majalengka')) label = 'Majalengka';
-                else if (raw.includes('kuningan')) label = 'Kuningan';
-            }
-
-            // Bandingkan label secara case-insensitive dan abaikan spasi ganda.
-            const labelKey = label.normalize('NFKC').replace(/\s+/g, ' ').trim().toLocaleLowerCase('id-ID');
-            const value = String(item.id).trim();
-            if (!value || seenLabels.has(labelKey) || seenValues.has(value)) return;
-
-            seenLabels.add(labelKey);
-            seenValues.add(value);
-
-            const option = document.createElement('option');
-            option.value = value;
-            option.textContent = label;
-            select.appendChild(option);
+        trigger.addEventListener('keydown', event => {
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                if (!wrap.classList.contains('is-open')) {
+                    wrap.classList.add('is-open');
+                    trigger.setAttribute('aria-expanded', 'true');
+                }
+                const first = menu.querySelector('.admin-select-option');
+                if (first) first.focus();
+            } else if (event.key === 'Escape') closeCustomSelect(wrap);
         });
-    }
-
-    async function loadSelectOptions() {
-        const results = await Promise.all([
-            request(config.apiCategoriesUrl),
-            request(config.apiRegionsUrl)
-        ]);
-        addOptions(elements.category, Array.isArray(results[0].data) ? results[0].data : [], 'Pilih Kategori');
-        addOptions(elements.region, Array.isArray(results[1].data) ? results[1].data : [], 'Pilih wilayah');
-    }
-
-    function setImagePreview(file, filename) {
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
-        if (file) {
-            previewUrl = URL.createObjectURL(file);
-            elements.preview.src = previewUrl;
-            elements.preview.classList.remove('d-none');
-            elements.emptyUpload.classList.remove('d-none');
-            elements.upload.classList.add('has-preview');
-            elements.filename.textContent = filename || file.name;
-            const prompt = document.getElementById('uploadPrompt');
-            if (prompt) prompt.innerHTML = 'klik Area foto untuk mengubah<br>foto atau drag &amp; drop';
-        } else {
-            elements.preview.removeAttribute('src');
-            elements.preview.classList.add('d-none');
-            elements.emptyUpload.classList.remove('d-none');
-            elements.upload.classList.remove('has-preview');
-            elements.filename.textContent = '';
-        }
-    }
-
-    function setExistingImage(filename) {
-        if (!filename) return;
-        elements.preview.src = config.uploadBaseUrl + String(filename).replace(/^[/\\]+/, '').split('/').map(encodeURIComponent).join('/');
-        elements.preview.classList.remove('d-none');
-        elements.emptyUpload.classList.remove('d-none');
-        elements.upload.classList.add('has-preview');
-        elements.filename.textContent = '';
-        const prompt = document.getElementById('uploadPrompt');
-        if (prompt) prompt.innerHTML = 'klik Area foto untuk mengubah<br>foto atau drag &amp; drop';
-    }
-
-    function validateImage() {
-        const file = elements.image.files[0];
-        if (file && (!allowedTypes.includes(file.type) || file.size > maxImageBytes)) {
-            elements.imageFeedback.textContent = file.size > maxImageBytes
-                ? 'Ukuran foto maksimal 10MB.'
-                : 'Format foto harus JPG atau PNG.';
-            elements.imageFeedback.classList.add('is-visible');
-            return false;
-        }
-        elements.imageFeedback.classList.remove('is-visible');
-        return true;
-    }
-
-    async function loadDestination(id) {
-        const payload = await request(config.apiDestinationsUrl + '?id=' + encodeURIComponent(id));
-        const items = Array.isArray(payload.data) ? payload.data : [];
-        const item = items.find(function (destination) {
-            return String(destination.id) === String(id);
-        });
-        if (!item) throw new Error('Data wisata tidak ditemukan.');
-        elements.name.value = item.name || '';
-
-        // API dapat mengirim wilayah/kategori sebagai ID, objek, atau nama teks.
-        // Cocokkan juga nama dengan label option agar select tetap terpilih.
-        function selectRelatedValue(select, candidates) {
-            for (const candidate of candidates) {
-                if (candidate === undefined || candidate === null || candidate === '') continue;
-                const value = typeof candidate === 'object'
-                    ? (candidate.id ?? candidate.value ?? candidate.name ?? '')
-                    : candidate;
-                if (value === '') continue;
-                const exactValue = Array.from(select.options).find(function (option) {
-                    return String(option.value) === String(value);
-                });
-                if (exactValue) return exactValue.value;
-                const normalized = String(value).trim().toLocaleLowerCase('id');
-                const matchingLabel = Array.from(select.options).find(function (option) {
-                    return option.value !== '' && option.textContent.trim().toLocaleLowerCase('id') === normalized;
-                });
-                if (matchingLabel) return matchingLabel.value;
-            }
-            return '';
-        }
-
-        elements.region.value = selectRelatedValue(elements.region, [
-            item.kabupaten_id, item.region_id, item.region_detail, item.region, item.kabupaten,
-            item.nama_wilayah, item.wilayah, item.kabupaten_nama
-        ]);
-        elements.category.value = selectRelatedValue(elements.category, [
-            item.category_id, item.category_detail, item.category, item.category_name, item.nama_kategori
-        ]);
-        elements.price.value = item.price == null ? '' : String(item.price);
-        elements.description.value = item.description || item.deskripsi || '';
-        elements.days.value = item.operating_days || item.hari_operasional || '';
-        elements.hours.value = item.operating_hours || item.jam_operasional || ((item.open_time && item.close_time) ? item.open_time + ' - ' + item.close_time : '');
-        elements.maps.value = item.maps_url || '';
-        elements.longitude.value = item.longitude == null ? '' : String(item.longitude);
-        elements.latitude.value = item.latitude == null ? '' : String(item.latitude);
-        setExistingImage(item.image);
-    }
-
-    elements.image.addEventListener('change', function () {
-        const file = elements.image.files[0];
-        if (file) setImagePreview(file);
-        validateImage();
-    });
-
-    elements.upload.addEventListener('keydown', function (event) {
-        if (event.key === 'Enter' || event.key === ' ') {
-            event.preventDefault();
-            elements.image.click();
-        }
-    });
-
-    ['dragenter', 'dragover'].forEach(function (eventName) {
-        elements.upload.addEventListener(eventName, function (event) {
-            event.preventDefault();
-            elements.upload.classList.add('has-preview');
-        });
-    });
-    ['dragleave', 'drop'].forEach(function (eventName) {
-        elements.upload.addEventListener(eventName, function (event) {
-            event.preventDefault();
-            if (eventName === 'drop' && event.dataTransfer.files.length) {
-                elements.image.files = event.dataTransfer.files;
-                elements.image.dispatchEvent(new Event('change', { bubbles: true }));
-            } else if (!elements.preview.src) {
-                elements.upload.classList.remove('has-preview');
+        menu.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeCustomSelect(wrap);
+                trigger.focus();
             }
         });
+        select.addEventListener('change', () => syncCustomSelect(select));
+        syncCustomSelect(select);
+    }
+    document.addEventListener('click', event => {
+        document.querySelectorAll('.admin-select-dropdown.is-open').forEach(wrap => {
+            if (!wrap.contains(event.target)) closeCustomSelect(wrap);
+        });
     });
-
-    elements.form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        elements.form.classList.add('was-validated');
-        elements.message.classList.add('d-none');
-
-        const priceValue = elements.price.value.trim();
-        const valid = elements.form.checkValidity()
-            && (priceValue === '' || (Number.isFinite(Number(priceValue)) && Number(priceValue) >= 0))
-            && validateImage()
-            && (elements.longitude.value.trim() === '' || (Number.isFinite(Number(elements.longitude.value)) && Number(elements.longitude.value) >= -180 && Number(elements.longitude.value) <= 180))
-            && (elements.latitude.value.trim() === '' || (Number.isFinite(Number(elements.latitude.value)) && Number(elements.latitude.value) >= -90 && Number(elements.latitude.value) <= 90))
-            && (elements.longitude.value.trim() === elements.latitude.value.trim() || (elements.longitude.value.trim() !== '' && elements.latitude.value.trim() !== ''));
-        if (!valid) return;
-
-        elements.save.disabled = true;
-        elements.save.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Menyimpan...</span>';
-        const formData = new FormData();
-        formData.append('name', elements.name.value.trim());
-        formData.append('domisili', elements.region.value);
-        formData.append('category_id', elements.category.value);
-        formData.append('description', elements.description.value.trim());
-        formData.append('operating_days', elements.days.value.trim());
-        formData.append('operating_hours', elements.hours.value.trim());
-        formData.append('maps_url', elements.maps.value.trim());
-        formData.append('longitude', elements.longitude.value.trim());
-        formData.append('latitude', elements.latitude.value.trim());
-        if (priceValue !== '') {
-            formData.append('price', priceValue);
-        }
-        if (elements.image.files[0]) {
-            formData.append('image', elements.image.files[0]);
-        }
-
-        const destinationId = elements.id.value;
-        const url = destinationId
-            ? config.apiDestinationsUrl + '?id=' + encodeURIComponent(destinationId)
-            : config.apiDestinationsUrl;
-        const options = { method: destinationId ? 'POST' : 'POST', body: formData };
-
-        try {
-            if (destinationId) {
-                // Backend menerima PUT melalui method override agar unggahan multipart tetap terbaca PHP.
-                const methodOverride = new FormData();
-                methodOverride.append('_method', 'PUT');
-                formData.forEach(function (value, key) {
-                    methodOverride.append(key, value);
-                });
-                await request(url, { method: 'POST', body: methodOverride });
-            } else {
-                await request(url, options);
-            }
-            window.location.assign(config.listUrl + (destinationId ? '?saved=updated' : '?saved=created'));
-        } catch (error) {
-            showMessage(error.message || 'Data wisata gagal disimpan.');
-        } finally {
-            elements.save.disabled = false;
-            elements.save.innerHTML = '<i class="bi bi-floppy"></i><span>' + (destinationId ? 'Simpan perubahan' : 'Simpan data') + '</span>';
-        }
+    async function loadSelectOptions(){
+        const [cats,regions]=await Promise.all([request(config.apiCategoriesUrl),request(config.apiRegionsUrl)]);
+        addOptions(el.category,Array.isArray(cats.data)?cats.data:[],'Pilih Kategori');
+        addOptions(el.region,Array.isArray(regions.data)?regions.data:[],'Pilih Wilayah');
+        enhanceCustomSelect(el.region);
+        enhanceCustomSelect(el.category);
+    }
+    function fieldFeedback(input,message){const field=input.closest('.admin-field');if(!field)return;input.classList.add('is-invalid');if(input._customDropdown)input._customDropdown.classList.add('is-invalid');const feedback=field.querySelector('.invalid-feedback');if(feedback&&message)feedback.textContent=message;}
+    function clearField(input){input.classList.remove('is-invalid');if(input._customDropdown)input._customDropdown.classList.remove('is-invalid');}
+    [el.name,el.region,el.category,el.price,el.parkingPrice,el.maps,el.longitude,el.latitude].forEach(input=>input.addEventListener('input',()=>clearField(input)));
+    [el.region,el.category].forEach(input=>input.addEventListener('change',()=>clearField(input)));
+    el.description.addEventListener('input',()=>{el.descriptionCount.textContent=String(el.description.value.length);});
+    function validateMaps(){const value=el.maps.value.trim();if(!value){fieldFeedback(el.maps,'Tautan Google maps wajib diisi.');return false;}let url;try{url=new URL(value);}catch(e){fieldFeedback(el.maps,'Format tautan Google Maps tidak valid. Periksa kembali tautan anda.');return false;}const host=url.hostname.toLowerCase();const validHost=host==='maps.google.com'||host==='google.com'||host.endsWith('.google.com')||host==='goo.gl'||host==='maps.app.goo.gl';const validPath=host==='maps.app.goo.gl'||host==='goo.gl'||host==='maps.google.com'||url.pathname.toLowerCase().includes('/maps');if(!['http:','https:'].includes(url.protocol)||!validHost||!validPath){fieldFeedback(el.maps,'Format tautan Google Maps tidak valid. Periksa kembali tautan anda.');return false;}clearField(el.maps);return true;}
+    function validateCoordinate(input,label,min,max){const raw=input.value.trim();if(!raw){fieldFeedback(input,label+' wajib diisi.');return false;}const n=Number(raw);if(!Number.isFinite(n)||n<min||n>max){fieldFeedback(input,label+' harus antara '+min+' dan '+max+'.');return false;}clearField(input);return true;}
+    function validateImage(){const file=el.image.files[0];let message='';if(!file&&!el.id.value)message='Foto destinasi wisata wajib diunggah';else if(file&&!allowedTypes.includes(file.type))message='Format foto tidak didukung. Gunakan JPG, JPEG atau PNG.';else if(file&&file.size>maxImageBytes)message='Ukuran foto maksimal 10 MB';if(message){el.upload.classList.add('is-invalid');el.imageFeedback.textContent=message;el.imageFeedback.classList.add('is-visible');return false;}el.upload.classList.remove('is-invalid');el.imageFeedback.classList.remove('is-visible');return true;}
+    function validateForm(){let valid=true;const required=[ [el.name,'Nama destinasi wisata wajib diisi.'],[el.region,'Silahkan pilih wilayah terlebih dahulu.'],[el.category,'Silahkan pilih kategori terlebih dahulu.'] ];
+        required.forEach(([input,message])=>{if(!String(input.value||'').trim()){fieldFeedback(input,message);valid=false;}else clearField(input);});
+        if(!validateMaps())valid=false;
+        if(!validateCoordinate(el.longitude,'Longitude',-180,180))valid=false;
+        if(!validateCoordinate(el.latitude,'Latitude',-90,90))valid=false;
+        if(!validateImage())valid=false;
+        [[el.price,'Harga tiket masuk'],[el.parkingPrice,'Harga tiket parkir']].forEach(([input,label])=>{if(input.value.trim()&&(Number(input.value)<0||!Number.isFinite(Number(input.value)))){fieldFeedback(input,label+' tidak valid.');valid=false;}else clearField(input);});
+        return valid;
+    }
+    function setImagePreview(file){if(previewUrl)URL.revokeObjectURL(previewUrl);if(!file)return;previewUrl=URL.createObjectURL(file);el.preview.src=previewUrl;el.preview.classList.remove('d-none');el.emptyUpload.classList.remove('d-none');el.upload.classList.add('has-preview');el.filename.textContent=file.name;}
+    function setExistingImage(filename){if(!filename)return;el.preview.src=config.uploadBaseUrl+String(filename).replace(/^[/\\]+/,'').split('/').map(encodeURIComponent).join('/');el.preview.classList.remove('d-none');el.emptyUpload.classList.remove('d-none');el.upload.classList.add('has-preview');el.filename.textContent='';}
+    el.image.addEventListener('change',()=>{const file=el.image.files[0];const valid=validateImage();if(file&&valid){setImagePreview(file);}else if(file&&!valid){if(previewUrl){URL.revokeObjectURL(previewUrl);previewUrl='';}el.preview.removeAttribute('src');el.preview.classList.add('d-none');el.upload.classList.remove('has-preview');el.filename.textContent='';}});
+    el.upload.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.image.click();}});
+    ['dragenter','dragover'].forEach(name=>el.upload.addEventListener(name,e=>{e.preventDefault();el.upload.classList.add('has-preview');}));
+    ['dragleave','drop'].forEach(name=>el.upload.addEventListener(name,e=>{e.preventDefault();if(name==='drop'&&e.dataTransfer.files.length){el.image.files=e.dataTransfer.files;el.image.dispatchEvent(new Event('change',{bubbles:true}));}else if(name==='dragleave'&&!el.preview.src){el.upload.classList.remove('has-preview');}}));
+    function selectRelatedValue(select,candidates){for(const candidate of candidates){if(candidate===undefined||candidate===null||candidate==='')continue;const value=typeof candidate==='object'?(candidate.id??candidate.value??candidate.name??''):candidate;if(value==='')continue;const exact=Array.from(select.options).find(o=>String(o.value)===String(value));if(exact)return exact.value;const normalized=String(value).trim().toLocaleLowerCase('id');const match=Array.from(select.options).find(o=>o.value!==''&&o.textContent.trim().toLocaleLowerCase('id')===normalized);if(match)return match.value;}return '';}
+    async function loadDestination(id){const payload=await request(config.apiDestinationsUrl+'?id='+encodeURIComponent(id));const items=Array.isArray(payload.data)?payload.data:[];const item=items.find(d=>String(d.id)===String(id));if(!item)throw new Error('Data wisata tidak ditemukan.');el.name.value=item.name||'';el.region.value=selectRelatedValue(el.region,[item.kabupaten_id,item.region_id,item.region_detail,item.region,item.kabupaten,item.nama_wilayah,item.wilayah,item.kabupaten_nama]);el.category.value=selectRelatedValue(el.category,[item.category_id,item.category_detail,item.category,item.category_name,item.nama_kategori]);syncCustomSelect(el.region);syncCustomSelect(el.category);el.price.value=item.price??'';el.parkingPrice.value=item.parking_price??'';el.days.value=item.operating_days||'';el.hours.value=item.operating_hours||'';el.description.value=item.description||'';el.descriptionCount.textContent=String(el.description.value.length);el.maps.value=item.maps_url||'';el.longitude.value=item.longitude??'';el.latitude.value=item.latitude??'';setExistingImage(item.image);}
+    el.form.addEventListener('submit',async e=>{e.preventDefault();if(!validateForm()){const first=el.form.querySelector('.is-invalid');if(first){if(first._customDropdown)first._customDropdown.querySelector('.admin-select-trigger').focus({preventScroll:false});else first.focus({preventScroll:false});}return;}el.save.disabled=true;el.save.innerHTML='<span class="spinner-border spinner-border-sm" aria-hidden="true"></span><span>Menyimpan...</span>';
+        const formData=new FormData();formData.append('name',el.name.value.trim());formData.append('domisili',el.region.value);formData.append('category_id',el.category.value);formData.append('price',el.price.value.trim()||'0');formData.append('parking_price',el.parkingPrice.value.trim()||'0');formData.append('description',el.description.value.trim());formData.append('operating_days',el.days.value.trim());formData.append('operating_hours',el.hours.value.trim());formData.append('maps_url',el.maps.value.trim());formData.append('longitude',el.longitude.value.trim());formData.append('latitude',el.latitude.value.trim());if(el.image.files[0])formData.append('image',el.image.files[0]);
+        const id=el.id.value;const url=id?config.apiDestinationsUrl+'?id='+encodeURIComponent(id):config.apiDestinationsUrl; if(id)formData.append('_method','PUT');
+        try{await request(url,{method:'POST',body:formData});location.assign(config.listUrl+(id?'?saved=updated':'?saved=created'));}
+        catch(error){const message=error.message||'Data wisata gagal disimpan.';if(/nama wisata|sudah terdaftar|duplikat/i.test(message))fieldFeedback(el.name,message);else if(/foto|format|10mb|unggah/i.test(message)){el.imageFeedback.textContent=message;el.imageFeedback.classList.add('is-visible');el.upload.classList.add('is-invalid');}else showPopup();}
+        finally{el.save.disabled=false;el.save.innerHTML='<i class="bi bi-floppy"></i><span>'+(id?'Simpan perubahan':'Simpan data')+'</span>';}
     });
-
-    (async function init() {
-        try {
-            await loadSelectOptions();
-            if (elements.id.value) {
-                elements.title.textContent = 'Edit Data Wisata';
-                elements.save.querySelector('span').textContent = 'Simpan perubahan';
-                document.title = 'Edit Data Wisata | Explore Majaku Admin';
-                elements.image.removeAttribute('required');
-                await loadDestination(elements.id.value);
-            }
-        } catch (error) {
-            showMessage(error.message || 'Data formulir gagal dimuat.');
-            elements.save.disabled = true;
-        }
-    }());
-
-    window.addEventListener('beforeunload', function () {
-        if (previewUrl) URL.revokeObjectURL(previewUrl);
-    });
+    (async function init(){try{await loadSelectOptions();if(el.id.value){el.title.textContent='Edit Data Wisata';el.save.querySelector('span').textContent='Simpan perubahan';document.title='Edit Data Wisata | Explore Majaku Admin';await loadDestination(el.id.value);}}catch(error){showPopup();el.save.disabled=true;}})();
+    window.addEventListener('beforeunload',()=>{if(previewUrl)URL.revokeObjectURL(previewUrl);});
 }());
