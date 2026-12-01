@@ -1451,3 +1451,27 @@ body.admin-resource-facilities .facility-range-actions #facilityRangeApply {
   background: #176f60 !important;
   color: #fff !important;
 }
+
+/* Toolbar pencarian daftar fasilitas, mengikuti tampilan Data Wisata. */
+.facility-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:center;margin:0 4px 26px}
+.facility-search{height:47px;display:flex;align-items:center;gap:13px;padding:0 20px;border:1px solid #147765;border-radius:11px;background:#fff;box-shadow:0 3px 6px rgba(0,0,0,.16);color:#176f60}
+.facility-search>i{font-size:29px;line-height:1}
+.facility-search input{width:100%;height:100%;padding:0;border:0;outline:0;background:transparent;color:#171b19;font:400 18px 'Poppins',sans-serif}
+.facility-search input::placeholder{color:#999}
+.facility-not-found{margin:-19px 4px 12px;color:#f11;font:400 14px 'Poppins',sans-serif}
+.facility-not-found[hidden]{display:none}
+@media(max-width:640px){.facility-toolbar{grid-template-columns:1fr;gap:12px;margin:0 0 16px}.facility-search{height:44px}.facility-search input{font-size:15px}.facility-add-button{justify-self:start}}
+
+
+/* Revisi 01-12-2026: nama wisata pada tabel Fasilitas rata kiri. */
+.facility-table tbody td.facility-destination {
+    text-align: left !important;
+}
+
+
+/* Semua judul kolom Fasilitas rata tengah; nama wisata pada isi tabel tetap rata kiri. */
+body.admin-resource-facilities .facility-table thead th,
+body.admin-resource-facilities .facility-table thead th * {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
