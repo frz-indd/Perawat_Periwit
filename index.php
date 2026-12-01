@@ -303,16 +303,31 @@ $destinasiLain = array_slice($wisata, 4, 4);
         }
 
         if (destinationsWithCoordinates.length > 0) {
-            if (!navigator.geolocation) {
+            const setDistanceMessage = message => {
                 destinationsWithCoordinates.forEach(({ element }) => {
-                    element.textContent = 'Lokasi tidak didukung';
+                    element.textContent = message;
                 });
+            };
+
+            if (!window.isSecureContext) {
+                setDistanceMessage('Lokasi memerlukan koneksi HTTPS');
+                console.warn('[Jarak wisata] Halaman bukan secure context.');
+            } else if (!navigator.geolocation) {
+                setDistanceMessage('Browser tidak mendukung lokasi');
+                console.warn('[Jarak wisata] Geolocation API tidak tersedia.');
             } else {
                 navigator.geolocation.getCurrentPosition(
                     position => {
+                        const userLatitude = Number(position.coords.latitude);
+                        const userLongitude = Number(position.coords.longitude);
+                        if (!Number.isFinite(userLatitude) || !Number.isFinite(userLongitude)) {
+                            setDistanceMessage('Koordinat perangkat tidak valid');
+                            return;
+                        }
+
                         const toRadians = degrees => degrees * Math.PI / 180;
-                        const originLatitude = toRadians(position.coords.latitude);
-                        const originLongitude = toRadians(position.coords.longitude);
+                        const originLatitude = toRadians(userLatitude);
+                        const originLongitude = toRadians(userLongitude);
 
                         destinationsWithCoordinates.forEach(destination => {
                             const latitudeDifference =
@@ -324,20 +339,35 @@ $destinasiLain = array_slice($wisata, 4, 4);
                                 Math.cos(originLatitude) *
                                 Math.cos(toRadians(destination.latitude)) *
                                 Math.sin(longitudeDifference / 2) ** 2;
+                            const safeHaversine = Math.min(1, Math.max(0, haversine));
                             const distance = 6371 * 2 * Math.atan2(
-                                Math.sqrt(haversine),
-                                Math.sqrt(1 - haversine)
+                                Math.sqrt(safeHaversine),
+                                Math.sqrt(1 - safeHaversine)
                             );
 
                             destination.element.textContent = `${distance.toFixed(2)} KM`;
                         });
                     },
-                    () => {
-                        destinationsWithCoordinates.forEach(({ element }) => {
-                            element.textContent = 'Jarak tidak tersedia';
+                    error => {
+                        let message = 'Lokasi perangkat tidak ditemukan';
+                        if (error && error.code === 1) {
+                            message = 'Izin lokasi diblokir';
+                        } else if (error && error.code === 2) {
+                            message = 'Lokasi perangkat tidak tersedia';
+                        } else if (error && error.code === 3) {
+                            message = 'Waktu mencari lokasi habis';
+                        }
+                        console.warn('[Jarak wisata] Gagal mengambil lokasi:', {
+                            code: error ? error.code : 'unknown',
+                            message: error ? error.message : 'Tidak ada detail error'
                         });
+                        setDistanceMessage(message);
                     },
-                    { maximumAge: 300000, timeout: 10000 }
+                    {
+                        enableHighAccuracy: false,
+                        maximumAge: 120000,
+                        timeout: 20000
+                    }
                 );
             }
         }
