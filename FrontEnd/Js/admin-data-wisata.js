@@ -150,6 +150,20 @@
             : '-';
     }
 
+    // Tampilkan harga weekday/weekend dua baris jika kedua nilainya tersedia dari API.
+    function ticketPriceCell(item) {
+        const weekday = item.weekday_price ?? item.price_weekday ?? item.harga_weekday ?? item.harga_tiket_weekday;
+        const weekend = item.weekend_price ?? item.price_weekend ?? item.harga_weekend ?? item.harga_tiket_weekend;
+        if (weekday !== undefined && weekday !== null && weekday !== ''
+            && weekend !== undefined && weekend !== null && weekend !== '') {
+            return '<div class="destination-ticket-prices">'
+                + '<div class="destination-ticket-price-row"><span>Weekday :</span><strong>' + formatPrice(weekday) + '</strong></div>'
+                + '<div class="destination-ticket-price-row"><span>Weekend :</span><strong>' + formatPrice(weekend) + '</strong></div>'
+                + '</div>';
+        }
+        return formatPrice(item.price);
+    }
+
     function showTable() {
         elements.statePanel.classList.add('d-none');
         elements.tableWrap.classList.remove('d-none');
@@ -206,11 +220,11 @@
                 + '<td>' + escapeHtml(normalizedRegion(item.region || item.kabupaten || '-') || '-') + '</td>'
                 + '<td>' + escapeHtml(categoryName) + '</td>'
                 + '<td class="destination-description-cell">' + escapeHtml(item.description || '-') + '</td>'
-                + '<td>' + formatPrice(item.price) + '</td>'
+                + '<td class="destination-ticket-price-cell">' + ticketPriceCell(item) + '</td>'
                 + '<td>' + escapeHtml(item.operating_days || '-') + '</td>'
                 + '<td>' + escapeHtml(item.operating_hours || ((item.open_time || item.close_time) ? ((item.open_time || '-') + ' - ' + (item.close_time || '-')) : '-')) + '</td>'
                 + '<td>' + ratingCell + '</td>'
-                + '<td>' + locationCell + '</td>'
+                + '<td class="destination-location-cell">' + locationCell + '</td>'
                 + '<td class="destination-actions-cell"><button class="destination-view" type="button" data-view-id="' + escapeHtml(item.id) + '" aria-label="Detail ' + escapeHtml(item.name) + '"><svg viewBox="0 0 30 30" width="30" height="30" aria-hidden="true"><rect x="0.5" y="0.5" width="29" height="29" rx="4.5" fill="#FFFFFF" stroke="#166C5C"/><path d="M5.83398 14.9998C7.52398 11.5398 10.994 9.1665 15.0007 9.1665C19.0073 9.1665 22.4773 11.5398 24.1673 14.9998C22.4773 18.4598 19.0073 20.8332 15.0007 20.8332C10.994 20.8332 7.52398 18.4598 5.83398 14.9998ZM15.0007 17.9165C15.3837 17.9165 15.7629 17.8411 16.1168 17.6945C16.4707 17.5479 16.7922 17.3331 17.063 17.0622C17.3339 16.7914 17.5487 16.4699 17.6953 16.116C17.8419 15.7621 17.9173 15.3829 17.9173 14.9998C17.9173 14.6168 17.8419 14.2375 17.6953 13.8837C17.5487 13.5298 17.3339 13.2083 17.063 12.9374C16.7922 12.6666 16.4707 12.4518 16.1168 12.3052C15.7629 12.1586 15.3837 12.0832 15.0007 12.0832C14.2271 12.0832 13.4852 12.3905 12.9383 12.9374C12.3913 13.4844 12.084 14.2263 12.084 14.9998C12.084 15.7734 12.3913 16.5153 12.9383 17.0622C13.4852 17.6092 14.2271 17.9165 15.0007 17.9165Z" fill="#166C5C" fill-rule="evenodd" clip-rule="evenodd"/></svg></button><a class="destination-edit" href="' + escapeHtml(config.formUrl) + '?id=' + encodeURIComponent(item.id) + '" aria-label="Edit ' + escapeHtml(item.name) + '"><svg viewBox="38 0 30 30" width="30" height="30" aria-hidden="true"><rect x="38.5" y="0.5" width="29" height="29" rx="4.5" fill="#FFFFFF" stroke="#166C5C"/><path opacity="0.2" d="M62.6267 9.2589L60.6047 11.2836C60.2524 11.6364 59.6812 11.6364 59.3289 11.2836L56.7264 8.67766C56.3741 8.32491 56.3741 7.75298 56.7264 7.40022L58.7485 5.37548C59.1007 5.02272 59.6719 5.02272 60.0242 5.37548L62.6267 7.98146C62.979 8.33421 62.979 8.90614 62.6267 9.2589Z" fill="white"/><path d="M49.2247 22.495C49.0352 22.6124 48.8187 22.6666 48.3948 22.7931L47.0326 23.2176L46.9975 23.2282C45.5868 23.6547 44.8916 23.8649 44.5158 23.4886C44.1346 23.107 44.3458 22.4113 44.764 21.0332L44.7864 20.9594L45.2014 19.6045C45.3277 19.1799 45.3998 18.9632 45.5081 18.7735C45.6253 18.5838 45.7877 18.4212 46.0944 18.105L57.8216 6.4165C58.435 5.80227 58.7417 5.49515 59.0845 5.35965C59.5131 5.18871 59.9909 5.18871 60.4196 5.35965C60.9025 5.63408 61.3306 5.99543 61.6825 6.42553C62.1079 6.776 62.4657 7.20155 62.7379 7.6811C62.9135 8.11564 62.9135 8.60149 62.7379 9.03603C62.4612 9.52035 62.0972 9.94912 61.6645 10.3006L49.8922 21.9079C49.5765 22.224 49.4141 22.3776 49.2247 22.495Z" fill="white" stroke="#166C5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M59.9776 11.8001L56.2249 8.04242" stroke="#166C5C" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>'
                 + '<button class="destination-delete" type="button" data-delete-id="' + escapeHtml(item.id) + '" aria-label="Hapus ' + escapeHtml(item.name) + '"><svg viewBox="77 0 30 30" width="30" height="30" aria-hidden="true"><rect x="77.5" y="0.5" width="29" height="29" rx="4.5" fill="#FFFFFF" stroke="#166C5C"/><path d="M88.1729 7.34687V5.05095C88.1729 4.84798 88.2535 4.65332 88.3971 4.5098C88.5406 4.36627 88.7352 4.28564 88.9382 4.28564H95.0607C95.2636 4.28564 95.4583 4.36627 95.6018 4.5098C95.7453 4.65332 95.826 4.84798 95.826 5.05095V7.34687H101.948C102.151 7.34687 102.346 7.4275 102.49 7.57102C102.633 7.71455 102.714 7.9092 102.714 8.11218C102.714 8.31515 102.633 8.50981 102.49 8.65333C102.346 8.79685 102.151 8.87748 101.948 8.87748H82.0505C81.8475 8.87748 81.6528 8.79685 81.5093 8.65333C81.3658 8.50981 81.2852 8.31515 81.2852 8.11218C81.2852 7.9092 81.3658 7.71455 81.5093 7.57102C81.6528 7.4275 81.8475 7.34687 82.0505 7.34687H88.1729ZM89.7035 7.34687H94.2954V5.81626H89.7035V7.34687ZM84.3464 25.7142C84.1434 25.7142 83.9488 25.6336 83.8052 25.4901C83.6617 25.3465 83.5811 25.1519 83.5811 24.9489V8.87748H100.418V24.9489C100.418 25.1519 100.337 25.3465 100.194 25.4901C100.05 25.6336 99.8555 25.7142 99.6525 25.7142H84.3464ZM89.7035 21.1224C89.9065 21.1224 90.1012 21.0411 90.2447 20.8982C90.3882 20.7547 90.4688 20.56 90.4688 20.3571V12.704C90.4688 12.501 90.3882 12.3064 90.2447 12.1629C90.1012 12.0193 89.906 11.9387 89.7035 11.9387C89.5006 11.9387 89.3059 12.0193 89.1624 12.1629C89.0188 12.3064 88.9382 12.501 88.9382 12.704V20.3571C88.9382 20.56 89.0188 20.7547 89.1624 20.8982C89.3059 21.0411 89.5006 21.1224 89.7035 21.1224ZM94.2954 21.1224C94.4983 21.1224 94.693 21.0411 94.8365 20.8982C94.98 20.7547 95.0607 20.56 95.0607 20.3571V12.704C95.0607 12.501 94.98 12.3064 94.8365 12.1629C94.693 12.0193 94.4983 11.9387 94.2954 11.9387C94.0924 11.9387 93.8977 12.0193 93.7542 12.1629C93.6107 12.3064 93.5301 12.501 93.5301 12.704V20.3571C93.5301 20.56 93.6107 20.755 93.7542 20.8982C93.8977 21.0411 94.0924 21.1224 94.2954 21.1224Z" fill="#CC3636"/></svg></button></td>'
                 + '</tr>';
@@ -265,7 +279,7 @@
             updatePagination();
         } catch (error) {
             if (error.message !== 'Sesi admin berakhir. Silakan login kembali.') {
-                showState('error', 'Maaf, Data Wisata gagal di muat. Silahkan coba kembali.');
+                showState('error', error.message || 'Maaf, Data Wisata gagal di muat. Silahkan coba kembali.');
                 elements.summary.textContent = '';
             }
         }
@@ -406,7 +420,11 @@
         const rating=Number(item.rating);document.getElementById('detailRating').innerHTML=item.rating!==null&&item.rating!==''&&Number.isFinite(rating)?'<span>★ ★ ★</span> '+rating.toLocaleString('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1})+' <small>(ulasan)</small>':'Belum ada rating';
         const regionName = normalizedRegion(item.region || item.kabupaten || '-'); document.getElementById('detailRegion').textContent = regionName && regionName !== '-' ? 'Kabupaten ' + regionName : '-';
         document.getElementById('detailDescription').textContent=item.description||'Deskripsi belum tersedia.';
-        document.getElementById('detailPrice').textContent='Tiket Masuk: Rp '+formatPrice(item.price)+'/orang';
+        const detailWeekday = item.weekday_price ?? item.price_weekday ?? item.price;
+        const detailWeekend = item.weekend_price ?? item.price_weekend ?? item.price;
+        const detailPrice = document.getElementById('detailPrice');
+        detailPrice.innerHTML = '<span class="destination-detail-price-line"><strong>Weekday</strong><span>Rp ' + formatPrice(detailWeekday) + ' / orang</span></span>'
+            + '<span class="destination-detail-price-line"><strong>Weekend</strong><span>Rp ' + formatPrice(detailWeekend) + ' / orang</span></span>';
         document.getElementById('detailOperating').textContent='Hari: '+(item.operating_days||'-')+' | Pukul: '+(item.operating_hours||((item.open_time||'-')+' - '+(item.close_time||'-')));
         const facilityEl=document.getElementById('detailFacilities');facilityEl.innerHTML='<span class="destination-facility-empty">Memuat fasilitas...</span>';
         elements.detailModal.classList.add('is-visible');elements.detailModal.setAttribute('aria-hidden','false');
