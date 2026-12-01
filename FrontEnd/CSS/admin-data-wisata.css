@@ -1890,3 +1890,412 @@ body.admin-form-page { min-width:320px; min-height:100vh; margin:0; background:#
         margin-top: 0 !important;
     }
 }
+
+/* v15: format harga tiket weekday/weekend seperti referensi tabel. */
+.destination-ticket-price-cell { min-width: 120px; }
+.destination-ticket-prices {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 5px;
+    text-align: left;
+    white-space: nowrap;
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+/* Dropdown: abu-abu hanya untuk placeholder; pilihan aktif tampil hitam. */
+.admin-select-trigger { color: #999 !important; }
+.admin-select-dropdown.has-value .admin-select-trigger { color: #171717 !important; }
+.admin-select-dropdown.has-value .admin-select-trigger .admin-select-label { color: #171717 !important; }
+
+/* Form tambah/edit wisata menggunakan susunan field dan jarak yang konsisten. */
+.admin-form-fields .admin-field{min-width:0}
+.admin-form-fields .admin-field .form-control,
+.admin-form-fields .admin-field .form-select{box-sizing:border-box}
+.admin-form-fields .admin-field textarea.form-control{height:82px;min-height:82px;resize:vertical}
+.admin-form-fields .admin-select-trigger{box-sizing:border-box}
+
+
+/* Harga tiket pada form tambah/edit: weekday dan weekend berdampingan, parkir pada kolom sebelahnya. */
+.ticket-entry-field{grid-column:1!important}
+.ticket-entry-field .ticket-entry-inputs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.ticket-entry-inputs label{display:block;margin:0 0 3px;color:#166c5c;font:500 16px 'Poppins',Arial,sans-serif}
+.ticket-entry-inputs .input-group{display:flex;min-width:0}
+.ticket-entry-inputs .input-group-text{display:flex;align-items:center;padding:0 10px;border:1px solid #166c5c;border-right:0;border-radius:10px 0 0 10px;background:#166c5c;color:#fff;font:500 15px 'Poppins',Arial,sans-serif}
+.ticket-entry-inputs .form-control{min-width:0;border-radius:0 10px 10px 0!important;padding-left:12px!important}
+.ticket-parking-field{grid-column:2!important}
+.ticket-parking-field .ticket-parking-note{margin:2px 0 0;color:#16806e;font:italic 14px 'Poppins',Arial,sans-serif}
+@media(max-width:560px){.ticket-entry-field,.ticket-parking-field{grid-column:1!important}.ticket-entry-field .ticket-entry-inputs{gap:8px}.ticket-entry-inputs label{font-size:13px}}
+
+
+/* Revisi 01-12-2026: perataan isi tabel Data Wisata.
+   Nomor dan Aksi tetap di tengah; kolom data lainnya rata kiri. */
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th,
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td {
+    text-align: left !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th:first-child,
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td:first-child,
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th:last-child,
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td:last-child {
+    text-align: center !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td.destination-photo-cell,
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td .destination-photo {
+    text-align: left !important;
+}
+
+/* Status gagal memuat dan data tidak ditemukan tidak memakai bingkai luar. */
+.destination-state-panel,
+.destination-state-panel.destination-state-panel--notfound {
+    border: 0 !important;
+    outline: 0 !important;
+    box-shadow: none !important;
+}
+
+/* Harga tiket masuk dan parkir: tinggi kontrol, label, dan jarak dibuat konsisten. */
+.admin-form-fields .ticket-entry-field,
+.admin-form-fields .ticket-parking-field {
+    align-self: start;
+    min-width: 0;
+    margin: 0;
+}
+.admin-form-fields .ticket-entry-field > label,
+.admin-form-fields .ticket-parking-field > label {
+    display: block;
+    min-height: 25px;
+    margin: 0 0 7px 2px;
+    color: #166c5c;
+    font: 600 20px/1.25 'Poppins', Arial, sans-serif;
+}
+.admin-form-fields .ticket-entry-inputs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+.admin-form-fields .ticket-entry-inputs > div {
+    min-width: 0;
+}
+.admin-form-fields .ticket-entry-inputs label {
+    min-height: 20px;
+    margin: 0 0 5px 2px;
+    color: #166c5c;
+    font: 500 15px/1.3 'Poppins', Arial, sans-serif;
+}
+.admin-form-fields .ticket-entry-inputs .input-group {
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+}
+.admin-form-fields .ticket-entry-inputs .input-group-text {
+    min-width: 42px;
+    justify-content: center;
+    height: 45px;
+    padding: 0 9px;
+    border: 1px solid #166c5c;
+    border-right: 0;
+    border-radius: 9px 0 0 9px;
+    background: #166c5c;
+    color: #fff;
+    font: 500 15px 'Poppins', Arial, sans-serif;
+}
+.admin-form-fields .ticket-entry-inputs .form-control {
+    min-width: 0;
+    height: 45px;
+    padding: 8px 10px !important;
+    border: 1px solid #166c5c;
+    border-radius: 0 9px 9px 0 !important;
+    font: 15px 'Poppins', Arial, sans-serif;
+}
+.admin-form-fields .ticket-parking-field > .form-control {
+    height: 45px;
+    padding: 8px 14px;
+    border: 1px solid #166c5c;
+    border-radius: 9px;
+    font: 15px 'Poppins', Arial, sans-serif;
+}
+.admin-form-fields .ticket-parking-field .ticket-parking-note {
+    margin: 6px 0 0 2px;
+    color: #16806e;
+    font: italic 13px/1.35 'Poppins', Arial, sans-serif;
+}
+.admin-form-fields .ticket-entry-inputs .invalid-feedback,
+.admin-form-fields .ticket-parking-field .invalid-feedback {
+    margin-top: 4px;
+    font-size: 12px;
+}
+@media (max-width: 560px) {
+    .admin-form-fields .ticket-entry-field,
+    .admin-form-fields .ticket-parking-field {
+        grid-column: 1 / -1 !important;
+    }
+    .admin-form-fields .ticket-entry-field > label,
+    .admin-form-fields .ticket-parking-field > label {
+        font-size: 16px;
+    }
+    .admin-form-fields .ticket-entry-inputs {
+        gap: 8px;
+    }
+    .admin-form-fields .ticket-entry-inputs label {
+        font-size: 13px;
+    }
+}
+
+
+/* Revisi v20: seluruh judul kolom tabel Data Wisata rata tengah. */
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th { text-align:center !important; vertical-align:middle !important; }
+/* Harga weekday/weekend dibuat ringkas, rapi, dan tidak memaksa lebar kolom. */
+.destination-ticket-price-cell { min-width:132px; width:132px; padding-left:6px !important; padding-right:6px !important; }
+.destination-ticket-prices { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; width:100%; padding:4px 0; white-space:nowrap; text-align:center; font-size:11px; line-height:1.35; }
+.destination-ticket-prices span { display:block; max-width:100%; }
+@media (max-width:900px) { .destination-ticket-price-cell { min-width:125px; width:125px; } .destination-ticket-prices { font-size:10px; } }
+
+
+/* v21: konsistensi header tabel, lokasi, dan harga tiket. */
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th,
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th * {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td.destination-location-cell {
+    text-align: center !important;
+    vertical-align: middle !important;
+}
+.destination-location-cell .destination-location {
+    display: inline-flex !important;
+    width: 100%;
+    min-height: 34px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+.destination-ticket-price-cell {
+    width: 148px !important;
+    min-width: 148px !important;
+    padding: 7px 8px !important;
+    vertical-align: middle !important;
+}
+.destination-ticket-prices {
+    display: grid !important;
+    width: 100%;
+    gap: 5px !important;
+    padding: 0 !important;
+    white-space: normal !important;
+    text-align: left !important;
+}
+.destination-ticket-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    min-width: 0;
+    padding: 4px 6px;
+    border: 1px solid #d9e8e4;
+    border-radius: 5px;
+    background: #f7fbfa;
+    line-height: 1.25;
+}
+.destination-ticket-price-row span {
+    color: #52645f;
+    font-size: 10px;
+    font-weight: 500;
+}
+.destination-ticket-price-row strong {
+    color: #145f52;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.destination-detail-price-line {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+}
+.destination-detail-price-line + .destination-detail-price-line {
+    border-top: 1px solid #e4ece9;
+}
+.destination-detail-price-line strong { color: #176f60; }
+@media (max-width: 900px) {
+    .destination-ticket-price-cell { width: 140px !important; min-width: 140px !important; }
+    .destination-ticket-price-row { gap: 3px; padding: 4px; }
+    .destination-ticket-price-row span { font-size: 9px; }
+    .destination-ticket-price-row strong { font-size: 10px; }
+}
+
+
+/* Revisi 01-12-2026: beri ruang sedikit lebih lebar agar rincian harga tiket tidak bertumpuk. */
+body.admin-wisata-page:not(.admin-resource-page) .admin-table {
+    min-width: 940px !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-cell {
+    width: 160px !important;
+    min-width: 160px !important;
+    padding-left: 9px !important;
+    padding-right: 9px !important;
+}
+
+
+/* Revisi v23: format harga tiket mengikuti referensi (dua baris teks sederhana). */
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-cell {
+    width: 170px !important;
+    min-width: 170px !important;
+    padding: 8px 10px !important;
+    vertical-align: middle !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-prices {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    width: max-content !important;
+    max-width: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+    font-size: 12px !important;
+    line-height: 1.45 !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    line-height: 1.45 !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row span,
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row strong {
+    color: #202020 !important;
+    font-size: 12px !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+@media (max-width: 900px) {
+    body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-cell {
+        width: 170px !important;
+        min-width: 170px !important;
+    }
+}
+
+
+/* Revisi v24: kolom harga tiket diberi lebar nyata pada tabel fixed-layout. */
+body.admin-wisata-page:not(.admin-resource-page) .admin-table {
+    min-width: 1120px !important;
+    table-layout: fixed !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table colgroup col:nth-child(7) {
+    width: 180px !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th:nth-child(7),
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td:nth-child(7) {
+    width: 180px !important;
+    min-width: 180px !important;
+    max-width: 180px !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td.destination-ticket-price-cell {
+    box-sizing: border-box !important;
+    padding: 10px 12px !important;
+    overflow: visible !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-prices {
+    display: flex !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    align-items: flex-start !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row {
+    display: grid !important;
+    grid-template-columns: 72px max-content !important;
+    align-items: center !important;
+    justify-content: start !important;
+    column-gap: 3px !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row span,
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row strong {
+    font-size: 12px !important;
+    line-height: 1.5 !important;
+    color: #202020 !important;
+    font-weight: 400 !important;
+    white-space: nowrap !important;
+}
+@media (max-width: 900px) {
+    body.admin-wisata-page:not(.admin-resource-page) .admin-table colgroup col:nth-child(7),
+    body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th:nth-child(7),
+    body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td:nth-child(7) {
+        width: 180px !important;
+        min-width: 180px !important;
+        max-width: 180px !important;
+    }
+}
+
+
+/* Revisi v25: kolom harga tiket dibuat proporsional agar tidak menekan kolom lain. */
+body.admin-wisata-page:not(.admin-resource-page) .admin-table colgroup col:nth-child(7) {
+    width: 130px !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th:nth-child(7),
+body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td:nth-child(7) {
+    width: 130px !important;
+    min-width: 130px !important;
+    max-width: 130px !important;
+    box-sizing: border-box !important;
+    padding-left: 6px !important;
+    padding-right: 6px !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-prices {
+    width: 100% !important;
+    max-width: 100% !important;
+    align-items: center !important;
+    margin: 0 auto !important;
+    white-space: normal !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row {
+    display: grid !important;
+    grid-template-columns: 62px minmax(0, 1fr) !important;
+    column-gap: 2px !important;
+    width: 100% !important;
+    white-space: nowrap !important;
+}
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row span,
+body.admin-wisata-page:not(.admin-resource-page) .destination-ticket-price-row strong {
+    font-size: 11px !important;
+    line-height: 1.4 !important;
+}
+@media (max-width: 900px) {
+    body.admin-wisata-page:not(.admin-resource-page) .admin-table colgroup col:nth-child(7),
+    body.admin-wisata-page:not(.admin-resource-page) .admin-table thead th:nth-child(7),
+    body.admin-wisata-page:not(.admin-resource-page) .admin-table tbody td:nth-child(7) {
+        width: 130px !important;
+        min-width: 130px !important;
+        max-width: 130px !important;
+    }
+}
+
+/* Revisi v28: beri ruang sedikit lebih lebar untuk kolom Wilayah agar
+   nama wilayah seperti "Majalengka" tampil dalam satu baris. */
+body.admin-wisata-page:not(.admin-form-page) .admin-table colgroup col:nth-child(4) { width: 10% !important; }
+body.admin-wisata-page:not(.admin-form-page) .admin-table colgroup col:nth-child(6) { width: 16% !important; }
+body.admin-wisata-page:not(.admin-form-page) .admin-table thead th:nth-child(4),
+body.admin-wisata-page:not(.admin-form-page) .admin-table tbody td:nth-child(4) {
+    width: 10% !important;
+    white-space: nowrap !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+}
+body.admin-wisata-page:not(.admin-form-page) .admin-table thead th:nth-child(6) { width: 16% !important; }

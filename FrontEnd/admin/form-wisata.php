@@ -26,7 +26,7 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet">
-    <link href="../CSS/admin-data-wisata.css?v=20261130-upload-align-v14" rel="stylesheet">
+    <link href="../CSS/admin-data-wisata.css?v=20261201-v21-ticket-detail-align" rel="stylesheet">
 </head>
 <body class="admin-form-page">
     <header class="form-topbar">
@@ -62,14 +62,17 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
                             <select class="form-select" id="destinationCategory" name="category_id" required><option value="">Pilih Kategori</option></select>
                             <div class="invalid-feedback">Silahkan pilih kategori terlebih dahulu.</div>
                         </div>
-                        <div class="admin-field">
-                            <label for="destinationPrice">Harga tiket masuk</label>
-                            <input class="form-control" id="destinationPrice" name="price" type="number" min="0" step="1" placeholder="Contoh : 15.000">
-                            <div class="invalid-feedback">Harga tiket masuk tidak valid.</div>
+                        <div class="admin-field ticket-entry-field">
+                            <label>Harga tiket masuk</label>
+                            <div class="ticket-entry-inputs">
+                                <div><label for="destinationPrice">Weekday</label><div class="input-group"><span class="input-group-text">Rp</span><input class="form-control" id="destinationPrice" name="price" type="number" min="0" step="1" placeholder="Contoh : 15.000"></div><div class="invalid-feedback">Harga tiket masuk tidak valid.</div></div>
+                                <div><label for="destinationWeekendPrice">Weekend</label><div class="input-group"><span class="input-group-text">Rp</span><input class="form-control" id="destinationWeekendPrice" name="weekend_price" type="number" min="0" step="1" placeholder="Contoh : 15.000"></div><div class="invalid-feedback">Harga tiket masuk tidak valid.</div></div>
+                            </div>
                         </div>
-                        <div class="admin-field">
+                        <div class="admin-field ticket-parking-field">
                             <label for="destinationParkingPrice">Harga tiket parkir</label>
                             <input class="form-control" id="destinationParkingPrice" name="parking_price" type="number" min="0" step="1" placeholder="Contoh : 5.000">
+                            <p class="ticket-parking-note">Berlaku di hari weekday &amp; weekend</p>
                             <div class="invalid-feedback">Harga tiket parkir tidak valid.</div>
                         </div>
                         <div class="admin-field">
@@ -133,7 +136,7 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
         <div class="wisata-popup"><div class="wisata-popup-icon" id="wisataPopupIcon" aria-hidden="true">×</div><h2 class="wisata-popup-title" id="wisataPopupTitle">Gagal di Simpan !</h2><p class="wisata-popup-description" id="wisataPopupText">Wisata gagal ditambahkan ke daftar data wisata. Silahkan coba kembali</p><div class="wisata-popup-actions"><button class="wisata-popup-button" type="button" id="wisataPopupPrimary">Coba Lagi</button></div></div>
     </div>
     <script>window.adminWisataConfig = <?= json_encode($pageConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="../Js/admin-form-wisata.js?v=20261130-form-validation-v4"></script>
-    <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
+    <script src="../Js/admin-form-wisata.js?v=20261201-v21-weekend-price-sync"></script>
+    <script src="../Js/admin-username.js?v=20261201-username-dynamic"></script>
 </body>
 </html>
