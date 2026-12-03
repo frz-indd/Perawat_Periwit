@@ -47,13 +47,21 @@ function e(string $value): string
         body.admin-wisata-page.admin-dashboard-home .metric-card { box-shadow: 0 5px 11px rgba(0, 0, 0, .24); }
         body.admin-wisata-page.admin-dashboard-home .metric-card:hover { box-shadow: 0 7px 14px rgba(0, 0, 0, .28); }
         body.admin-wisata-page.admin-dashboard-home .metric-card__body { align-items: center; }
+        body.admin-wisata-page.admin-dashboard-home .metric-card__icon { transform: translate(8px, 9px) scale(1.12); }
+        body.admin-wisata-page.admin-dashboard-home .admin-main { padding-right: 30px; }
+        body.admin-wisata-page.admin-dashboard-home .admin-content { width: 100%; max-width: none; min-width: 0; }
+        body.admin-wisata-page.admin-dashboard-home .dashboard-hero { margin-right: -30px; }
         body.admin-wisata-page.admin-dashboard-home .dashboard-recent__heading h2 { text-shadow: 0 2px 3px rgba(0, 0, 0, .24); }
         @media (min-width: 901px) {
             body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 62px; }
         }
         @media (max-width: 900px) {
             body.admin-wisata-page.admin-dashboard-home .admin-mobile-bar { position: static; }
-            body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 0; }
+            body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 0; padding-right: 16px; padding-left: 16px; }
+            body.admin-wisata-page.admin-dashboard-home .dashboard-hero { margin-right: -16px; margin-left: -16px; }
+        }
+        @media (max-width: 600px) {
+            body.admin-wisata-page.admin-dashboard-home .metric-card__icon { transform: translate(4px, 7px) scale(1.08); }
         }
     </style>
 </head>
