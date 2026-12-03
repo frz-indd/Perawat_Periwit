@@ -36,7 +36,7 @@ function e(string $value): string
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;600;700&family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link href="../CSS/admin-data-wisata.css?v=20261112-50261112-5" rel="stylesheet">
+    <link href="../CSS/admin-data-wisata.css?v=20261201-v23-ticket-format" rel="stylesheet">
     <link href="../CSS/admin-dashboard.css?v=<?= time() ?>" rel="stylesheet">
 </head>
 <body class="admin-wisata-page admin-dashboard-home admin-route-pending">
@@ -60,15 +60,15 @@ function e(string $value): string
 <path d="M5.00023 17.5H4.61773C4.02593 17.4999 3.4533 17.7098 3.0017 18.0923C2.5501 18.4747 2.24883 19.005 2.15148 19.5887L1.73523 22.0887C1.67549 22.4469 1.69451 22.8138 1.79094 23.1639C1.88738 23.514 2.05892 23.8389 2.29364 24.116C2.52836 24.393 2.82062 24.6156 3.1501 24.7683C3.47957 24.921 3.83835 25 4.20148 25H8.75023M25.0002 17.5H25.3827C25.9745 17.4999 26.5472 17.7098 26.9988 18.0923C27.4504 18.4747 27.7516 19.005 27.849 19.5887L28.2652 22.0887C28.325 22.4469 28.306 22.8138 28.2095 23.1639C28.1131 23.514 27.9415 23.8389 27.7068 24.116C27.4721 24.393 27.1798 24.6156 26.8504 24.7683C26.5209 24.921 26.1621 25 25.799 25H21.2502" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
 </svg><span>Pengguna</span></a></nav>
         <div class="admin-sidebar__bottom">
-            <a class="admin-nav__item" href="admin-resource.php?section=profil"><svg class="admin-sidebar-profile-svg admin-shared-profile-svg" width="30" height="30" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="25" cy="25" r="23.25" stroke="currentColor" stroke-width="3.5"/><circle cx="25" cy="19.5" r="7.2" stroke="currentColor" stroke-width="3.5"/><path d="M11.6581 41.8744C11.8349 39.5233 12.7279 37.8651 13.8837 36.6628C15.1698 35.3233 16.8605 34.4744 18.4698 33.9721C18.5489 33.9535 18.6314 33.9559 18.7093 33.9791C18.8889 34.0281 19.0588 34.1075 19.2116 34.214C20.3767 35 22.407 36.0465 25 36.0465C27.593 36.0465 29.6233 35 30.7884 34.214C30.9413 34.1083 31.1112 34.0297 31.2907 33.9814C31.3684 33.9574 31.4509 33.9542 31.5302 33.9721C33.1395 34.4744 34.8302 35.3233 36.1163 36.6628C37.2721 37.8651 38.1628 39.5233 38.3419 41.8744" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Profil admin</span></a>
-            <button class="admin-nav__item admin-logout" id="logoutButton" type="button"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button>
+            <a class="admin-nav__item" href="admin-resource.php?section=profil"><svg class="admin-shared-profile-svg" width="30" height="30" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="25" cy="25" r="23.25" stroke="currentColor" stroke-width="3.5"/><circle cx="25" cy="19.5" r="7.2" stroke="currentColor" stroke-width="3.5"/><path d="M11.6581 41.8744C11.8349 39.5233 12.7279 37.8651 13.8837 36.6628C15.1698 35.3233 16.8605 34.4744 18.4698 33.9721C18.5489 33.9535 18.6314 33.9559 18.7093 33.9791C18.8889 34.0281 19.0588 34.1075 19.2116 34.214C20.3767 35 22.407 36.0465 25 36.0465C27.593 36.0465 29.6233 35 30.7884 34.214C30.9413 34.1083 31.1112 34.0297 31.2907 33.9814C31.3684 33.9574 31.4509 33.9542 31.5302 33.9721C33.1395 34.4744 34.8302 35.3233 36.1163 36.6628C37.2721 37.8651 38.1628 39.5233 38.3419 41.8744" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Profil admin</span></a>
+            <button class="admin-nav__item admin-logout" id="logoutButton" type="button" data-api-url="<?= e($pageConfig['apiLogoutUrl']) ?>" data-api-method="POST"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button>
         </div>
     </aside>
 
     <header class="admin-mobile-bar">
         <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Buka navigasi"><i class="bi bi-list"></i></button>
         <span class="admin-mobile-brand">Explore Majaku</span>
-        <button class="mobile-logout-button" id="mobileLogoutButton" type="button" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button>
+        <button class="mobile-logout-button" id="mobileLogoutButton" type="button" data-api-url="<?= e($pageConfig['apiLogoutUrl']) ?>" data-api-method="POST" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button>
     </header>
 
     <main class="admin-main" aria-label="Konten dashboard admin">
