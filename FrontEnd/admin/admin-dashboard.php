@@ -40,6 +40,21 @@ function e(string $value): string
     <link href="../CSS/admin-dashboard.css?v=<?= time() ?>" rel="stylesheet">
     <style>
         .admin-dashboard-home .admin-navbar-profile-photo { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; object-fit: cover; }
+        body.admin-wisata-page.admin-dashboard-home { overflow-x: hidden; }
+        body.admin-wisata-page.admin-dashboard-home .admin-topbar { position: absolute; }
+        body.admin-wisata-page.admin-dashboard-home .admin-sidebar { box-shadow: 4px 0 12px rgba(0, 0, 0, .24); }
+        body.admin-wisata-page.admin-dashboard-home .admin-topbar { box-shadow: 0 5px 9px rgba(0, 0, 0, .24); }
+        body.admin-wisata-page.admin-dashboard-home .metric-card { box-shadow: 0 5px 11px rgba(0, 0, 0, .24); }
+        body.admin-wisata-page.admin-dashboard-home .metric-card:hover { box-shadow: 0 7px 14px rgba(0, 0, 0, .28); }
+        body.admin-wisata-page.admin-dashboard-home .metric-card__body { align-items: center; }
+        body.admin-wisata-page.admin-dashboard-home .dashboard-recent__heading h2 { text-shadow: 0 2px 3px rgba(0, 0, 0, .24); }
+        @media (min-width: 901px) {
+            body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 62px; }
+        }
+        @media (max-width: 900px) {
+            body.admin-wisata-page.admin-dashboard-home .admin-mobile-bar { position: static; }
+            body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 0; }
+        }
     </style>
 </head>
 <body class="admin-wisata-page admin-dashboard-home admin-route-pending">
