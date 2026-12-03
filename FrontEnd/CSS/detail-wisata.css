@@ -508,7 +508,7 @@ body.halaman-detail .ikon-tiket { fill: #000 !important; }
 .harga-tiket-split > div {
     min-width: 0;
     padding-inline: calc(6 * var(--s));
-    text-align: center;
+    text-align: left;
 }
 
 .harga-tiket-split > div + div {
@@ -518,6 +518,10 @@ body.halaman-detail .ikon-tiket { fill: #000 !important; }
 .harga-tiket-split__label,
 .harga-tiket-split > div > span:not(.harga-tiket-split__label) {
     display: block;
+}
+
+.harga-tiket-split__label {
+    font-weight: 700;
 }
 
 .kartu--parkir .data-kosong { margin-top: calc(3 * var(--s)); }
