@@ -38,6 +38,9 @@ function e(string $value): string
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@500;600;700&family=Noto+Serif:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="../CSS/admin-data-wisata.css?v=20261201-v23-ticket-format" rel="stylesheet">
     <link href="../CSS/admin-dashboard.css?v=<?= time() ?>" rel="stylesheet">
+    <style>
+        .admin-dashboard-home .admin-navbar-profile-photo { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%; object-fit: cover; }
+    </style>
 </head>
 <body class="admin-wisata-page admin-dashboard-home admin-route-pending">
     <aside class="admin-sidebar" id="adminSidebar">
@@ -60,21 +63,22 @@ function e(string $value): string
 <path d="M5.00023 17.5H4.61773C4.02593 17.4999 3.4533 17.7098 3.0017 18.0923C2.5501 18.4747 2.24883 19.005 2.15148 19.5887L1.73523 22.0887C1.67549 22.4469 1.69451 22.8138 1.79094 23.1639C1.88738 23.514 2.05892 23.8389 2.29364 24.116C2.52836 24.393 2.82062 24.6156 3.1501 24.7683C3.47957 24.921 3.83835 25 4.20148 25H8.75023M25.0002 17.5H25.3827C25.9745 17.4999 26.5472 17.7098 26.9988 18.0923C27.4504 18.4747 27.7516 19.005 27.849 19.5887L28.2652 22.0887C28.325 22.4469 28.306 22.8138 28.2095 23.1639C28.1131 23.514 27.9415 23.8389 27.7068 24.116C27.4721 24.393 27.1798 24.6156 26.8504 24.7683C26.5209 24.921 26.1621 25 25.799 25H21.2502" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke="currentColor"/>
 </svg><span>Pengguna</span></a></nav>
         <div class="admin-sidebar__bottom">
-            <a class="admin-nav__item" href="admin-resource.php?section=profil"><svg class="admin-shared-profile-svg" width="30" height="30" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="25" cy="25" r="23.25" stroke="currentColor" stroke-width="3.5"/><circle cx="25" cy="19.5" r="7.2" stroke="currentColor" stroke-width="3.5"/><path d="M11.6581 41.8744C11.8349 39.5233 12.7279 37.8651 13.8837 36.6628C15.1698 35.3233 16.8605 34.4744 18.4698 33.9721C18.5489 33.9535 18.6314 33.9559 18.7093 33.9791C18.8889 34.0281 19.0588 34.1075 19.2116 34.214C20.3767 35 22.407 36.0465 25 36.0465C27.593 36.0465 29.6233 35 30.7884 34.214C30.9413 34.1083 31.1112 34.0297 31.2907 33.9814C31.3684 33.9574 31.4509 33.9542 31.5302 33.9721C33.1395 34.4744 34.8302 35.3233 36.1163 36.6628C37.2721 37.8651 38.1628 39.5233 38.3419 41.8744" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Profil admin</span></a>
-            <button class="admin-nav__item admin-logout" id="logoutButton" type="button" data-api-url="<?= e($pageConfig['apiLogoutUrl']) ?>" data-api-method="POST"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button>
+            <a class="admin-nav__item" href="admin-resource.php?section=profil"><svg class="admin-sidebar-profile-svg admin-shared-profile-svg" width="30" height="30" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="25" cy="25" r="23.25" stroke="currentColor" stroke-width="3.5"/><circle cx="25" cy="19.5" r="7.2" stroke="currentColor" stroke-width="3.5"/><path d="M11.6581 41.8744C11.8349 39.5233 12.7279 37.8651 13.8837 36.6628C15.1698 35.3233 16.8605 34.4744 18.4698 33.9721C18.5489 33.9535 18.6314 33.9559 18.7093 33.9791C18.8889 34.0281 19.0588 34.1075 19.2116 34.214C20.3767 35 22.407 36.0465 25 36.0465C27.593 36.0465 29.6233 35 30.7884 34.214C30.9413 34.1083 31.1112 34.0297 31.2907 33.9814C31.3684 33.9574 31.4509 33.9542 31.5302 33.9721C33.1395 34.4744 34.8302 35.3233 36.1163 36.6628C37.2721 37.8651 38.1628 39.5233 38.3419 41.8744" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Profil admin</span></a>
+            <button class="admin-nav__item admin-logout" id="logoutButton" type="button"><i class="bi bi-box-arrow-right"></i><span>Logout</span></button>
         </div>
     </aside>
 
     <header class="admin-mobile-bar">
         <button class="mobile-menu-button" id="mobileMenuButton" type="button" aria-label="Buka navigasi"><i class="bi bi-list"></i></button>
         <span class="admin-mobile-brand">Explore Majaku</span>
-        <button class="mobile-logout-button" id="mobileLogoutButton" type="button" data-api-url="<?= e($pageConfig['apiLogoutUrl']) ?>" data-api-method="POST" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button>
+        <button class="mobile-logout-button" id="mobileLogoutButton" type="button" aria-label="Logout"><i class="bi bi-box-arrow-right"></i></button>
+    </header>
+
+    <header class="admin-topbar">
+        <a class="admin-topbar__profile-link" href="admin-resource.php?section=profil" aria-label="Buka Profil Admin"><img id="adminNavbarProfilePhoto" class="admin-navbar-profile-photo" alt="Foto profil admin" hidden><svg id="adminNavbarProfileFallback" class="admin-shared-profile-svg" width="30" height="30" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><circle cx="25" cy="25" r="23.25" stroke="currentColor" stroke-width="3.5"/><circle cx="25" cy="19.5" r="7.2" stroke="currentColor" stroke-width="3.5"/><path d="M11.6581 41.8744C11.8349 39.5233 12.7279 37.8651 13.8837 36.6628C15.1698 35.3233 16.8605 34.4744 18.4698 33.9721C18.5489 33.9535 18.6314 33.9559 18.7093 33.9791C18.8889 34.0281 19.0588 34.1075 19.2116 34.214C20.3767 35 22.407 36.0465 25 36.0465C27.593 36.0465 29.6233 35 30.7884 34.214C30.9413 34.1083 31.1112 34.0297 31.2907 33.9814C31.3684 33.9574 31.4509 33.9542 31.5302 33.9721C33.1395 34.4744 34.8302 35.3233 36.1163 36.6628C37.2721 37.8651 38.1628 39.5233 38.3419 41.8744" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Admin 1</span></a>
     </header>
 
     <main class="admin-main" aria-label="Konten dashboard admin">
-        <div class="dashboard-topbar">
-            <span class="dashboard-topbar__user"><svg class="dashboard-topbar__icon" viewBox="0 0 50 50" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M25 0C11.193 0 0 11.193 0 25C0 38.807 11.193 50 25 50C38.807 50 50 38.807 50 25C50 11.193 38.807 0 25 0ZM3.48837 25C3.48858 21.5336 4.32646 18.1186 5.93068 15.0458C7.5349 11.973 9.85793 9.33336 12.702 7.35166C15.546 5.36997 18.8269 4.10491 22.2651 3.66421C25.7034 3.22351 29.1972 3.62023 32.4491 4.82057C35.701 6.02091 38.6147 7.98933 40.942 10.5582C43.2694 13.1271 44.9415 16.2204 45.8159 19.5746C46.6903 22.9289 46.7413 26.4448 45.9643 29.823C45.1873 33.2012 43.6055 36.3415 41.3535 38.9767C40.8482 37.2007 39.9138 35.5762 38.6326 34.2465C36.8139 32.3558 34.5395 31.2558 32.5674 30.6419C31.1116 30.1884 29.7395 30.7116 28.8372 31.3233C28 31.886 26.6512 32.5581 25 32.5581C23.3488 32.5581 22 31.8837 21.1628 31.3233C20.2605 30.714 18.8884 30.1884 17.4326 30.6419C15.4581 31.2558 13.186 32.3558 11.3674 34.2465C10.0865 35.5755 9.15211 37.1992 8.64651 38.9744C5.30873 35.0845 3.47834 30.1256 3.48837 25ZM11.6581 41.8744C11.8349 39.5233 12.7279 37.8651 13.8837 36.6628C15.1698 35.3233 16.8605 34.4744 18.4698 33.9721C18.5489 33.9535 18.6314 33.9559 18.7093 33.9791C18.8889 34.0281 19.0588 34.1075 19.2116 34.214C20.3767 35 22.407 36.0465 25 36.0465C27.593 36.0465 29.6233 35 30.7884 34.214C30.9413 34.1083 31.1112 34.0297 31.2907 33.9814C31.3684 33.9574 31.4509 33.9542 31.5302 33.9721C33.1395 34.4744 34.8302 35.3233 36.1163 36.6628C37.2721 37.8651 38.1628 39.5233 38.3419 41.8744C34.5477 44.8859 29.844 46.5208 25 46.5116C20.156 46.5208 15.452 44.8859 11.6581 41.8744ZM19.7674 20.3488C19.7674 17.4419 22.0233 15.1163 25 15.1163C27.9767 15.1163 30.2326 17.4419 30.2326 20.3488C30.2326 23.2558 27.9767 25.5814 25 25.5814C22.0233 25.5814 19.7674 23.2558 19.7674 20.3488ZM25 11.6279C23.8522 11.6186 22.7139 11.8378 21.6517 12.2728C20.5894 12.7078 19.6243 13.3498 18.8127 14.1615C18.001 14.9732 17.359 15.9382 16.924 17.0005C16.489 18.0628 16.2698 19.201 16.2791 20.3488C16.2698 21.4967 16.489 22.6349 16.924 23.6972C17.359 24.7594 18.001 25.7245 18.8127 26.5362C19.6243 27.3479 20.5894 27.9899 21.6517 28.4249C22.7139 28.8598 23.8522 29.0791 25 29.0698C26.1478 29.0791 27.2861 28.8598 28.3483 28.4249C29.4106 27.9899 30.3757 27.3479 31.1873 26.5362C31.999 25.7245 32.641 24.7595 33.076 23.6972C33.511 22.6349 33.7302 21.4967 33.7209 20.3488C33.7302 19.201 33.511 18.0628 33.076 17.0005C32.641 15.9382 31.999 14.9732 31.1873 14.1615C30.3757 13.3498 29.4106 12.7078 28.3483 12.2728C27.2861 11.8378 26.1478 11.6186 25 11.6279Z" fill="#166C5C"/></svg><span>Admin 1</span></span>
-        </div>
 
         <div class="admin-content" id="adminContent">
             <div class="dashboard-hero">
@@ -284,6 +288,41 @@ function e(string $value): string
                 return decodeURIComponent(cookie.slice(tokenKey.length + 1));
             } catch (cookieError) {
                 return '';
+            }
+        }
+
+        async function refreshNavbarProfile(token) {
+            const photo = document.getElementById('adminNavbarProfilePhoto');
+            const fallback = document.getElementById('adminNavbarProfileFallback');
+            try {
+                const response = await fetch(config.apiDashboardUrl.replace(/\/dashboard$/, '/profile'), {
+                    method: 'GET',
+                    credentials: 'same-origin',
+                    headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' },
+                    cache: 'no-store'
+                });
+                if (!response.ok) return;
+                const payload = await response.json();
+                const profile = payload && payload.data || {};
+                const username = String(profile.username || '').trim();
+                if (username) {
+                    const usernameLabel = document.querySelector('.admin-topbar__profile-link span');
+                    if (usernameLabel) usernameLabel.textContent = username;
+                }
+                const imageUrl = String(profile.image_url || '').trim();
+                if (!imageUrl) {
+                    photo.hidden = true;
+                    fallback.hidden = false;
+                    return;
+                }
+                photo.onload = function () { photo.hidden = false; fallback.hidden = true; };
+                photo.onerror = function () { photo.hidden = true; fallback.hidden = false; };
+                const cacheBustedImageUrl = /^(data:|blob:)/i.test(imageUrl)
+                    ? imageUrl
+                    : imageUrl + (imageUrl.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
+                photo.src = cacheBustedImageUrl;
+            } catch (error) {
+                // Ikon profil bawaan tetap digunakan jika data profil tidak dapat dimuat.
             }
         }
 
@@ -868,12 +907,14 @@ function e(string $value): string
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden && routeVerified) {
                 loadSummary(token, false);
+                refreshNavbarProfile(token);
             }
         });
 
         window.addEventListener('focus', function () {
             if (!document.hidden && routeVerified) {
                 loadSummary(token, false);
+                refreshNavbarProfile(token);
             }
         });
 
@@ -896,6 +937,7 @@ function e(string $value): string
             }
         });
 
+        refreshNavbarProfile(token);
         protectRoute(token);
     })();
     </script>
