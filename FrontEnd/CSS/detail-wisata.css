@@ -2353,6 +2353,7 @@ svg.ikon-fas {
 
 @media (min-width: 1101px) {
     .detail {
+        --s: calc(var(--u) * 1.12);
         padding-top: calc(39 * var(--s));
     }
 
