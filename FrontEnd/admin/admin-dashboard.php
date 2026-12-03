@@ -49,7 +49,8 @@ function e(string $value): string
         body.admin-wisata-page.admin-dashboard-home .metric-card { box-shadow: 0 5px 11px rgba(0, 0, 0, .24); }
         body.admin-wisata-page.admin-dashboard-home .metric-card:hover { box-shadow: 0 7px 14px rgba(0, 0, 0, .28); }
         body.admin-wisata-page.admin-dashboard-home .metric-card__body { align-items: center; }
-        body.admin-wisata-page.admin-dashboard-home .metric-card__icon { flex: 0 0 48px; width: 48px; height: 48px; transform: translate(0, 9px); }
+        body.admin-wisata-page.admin-dashboard-home .metric-card__icon { flex: 0 0 48px; width: 48px; height: 48px; transform: translate(-4px, 9px); }
+        body.admin-wisata-page.admin-dashboard-home .dashboard-hero .admin-page-heading h1 { font-weight: 600; }
         body.admin-wisata-page.admin-dashboard-home .admin-main { padding-right: 30px; }
         body.admin-wisata-page.admin-dashboard-home .admin-content { width: 100%; max-width: none; min-width: 0; }
         body.admin-wisata-page.admin-dashboard-home .dashboard-hero { margin-right: -30px; }
@@ -62,7 +63,7 @@ function e(string $value): string
             body.admin-wisata-page.admin-dashboard-home .admin-mobile-bar { position: static; }
             body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 0; padding-right: 16px; padding-left: 16px; }
             body.admin-wisata-page.admin-dashboard-home .dashboard-hero { margin-right: -16px; margin-left: -16px; }
-            body.admin-wisata-page.admin-dashboard-home .metric-card__icon { flex-basis: 40px; width: 40px; height: 40px; transform: translate(0, 7px); }
+            body.admin-wisata-page.admin-dashboard-home .metric-card__icon { flex-basis: 40px; width: 40px; height: 40px; transform: translate(-3px, 7px); }
         }
     </style>
 </head>
