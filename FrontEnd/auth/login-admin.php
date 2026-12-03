@@ -54,7 +54,7 @@ function e(string $value): string
     >
 
     <link rel="stylesheet" href="../CSS/theme.css?v=admin-design-1">
-    <link rel="stylesheet" href="../CSS/login-admin.css?v=admin-design-8">
+    <link rel="stylesheet" href="../CSS/login-admin.css?v=admin-design-9">
 </head>
 
 <body class="admin-auth-page <?= $isUnauthorized ? 'page-unauthorized' : 'page-login' ?>">

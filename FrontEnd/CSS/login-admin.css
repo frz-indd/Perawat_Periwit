@@ -156,6 +156,15 @@ body.admin-auth-page {
     box-shadow: 0 0 0 3px rgba(57, 139, 124, 0.3);
 }
 
+.field.has-error .field__input {
+    border-color: var(--danger);
+}
+
+.field.has-error .field__input:focus {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 3px rgba(247, 11, 11, 0.18);
+}
+
 .field__input--password {
     padding-right: 6rem;
 }
