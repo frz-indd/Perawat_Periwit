@@ -381,7 +381,7 @@ foreach ($reviewRows as $review) {
         'name'    => $review['nama'],
         'rating'  => (float) $review['rating'],
         'age'     => waktuRelatif((string) $review['tanggal_ulasan']),
-        'comment' => $review['komentar'],
+        'comment' => sensorKomentar((string) ($review['komentar'] ?? '')),
         'avatar'  => $photo,
     ];
 }
