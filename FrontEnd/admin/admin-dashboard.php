@@ -43,14 +43,17 @@ function e(string $value): string
         body.admin-wisata-page.admin-dashboard-home { overflow-x: hidden; }
         body.admin-wisata-page.admin-dashboard-home .admin-topbar { position: absolute; }
         body.admin-wisata-page.admin-dashboard-home .admin-sidebar { box-shadow: 4px 0 12px rgba(0, 0, 0, .24); }
+        body.admin-wisata-page.admin-dashboard-home .admin-sidebar { overflow-x: hidden; overflow-y: auto; }
+        body.admin-wisata-page.admin-dashboard-home .admin-sidebar__bottom { position: sticky; right: auto; bottom: 0; left: auto; z-index: 2; flex: 0 0 auto; width: 100%; margin-top: auto; }
         body.admin-wisata-page.admin-dashboard-home .admin-topbar { box-shadow: 0 5px 9px rgba(0, 0, 0, .24); }
         body.admin-wisata-page.admin-dashboard-home .metric-card { box-shadow: 0 5px 11px rgba(0, 0, 0, .24); }
         body.admin-wisata-page.admin-dashboard-home .metric-card:hover { box-shadow: 0 7px 14px rgba(0, 0, 0, .28); }
         body.admin-wisata-page.admin-dashboard-home .metric-card__body { align-items: center; }
-        body.admin-wisata-page.admin-dashboard-home .metric-card__icon { transform: translate(8px, 9px) scale(1.12); }
+        body.admin-wisata-page.admin-dashboard-home .metric-card__icon { flex: 0 0 48px; width: 48px; height: 48px; transform: translate(0, 9px); }
         body.admin-wisata-page.admin-dashboard-home .admin-main { padding-right: 30px; }
         body.admin-wisata-page.admin-dashboard-home .admin-content { width: 100%; max-width: none; min-width: 0; }
         body.admin-wisata-page.admin-dashboard-home .dashboard-hero { margin-right: -30px; }
+        body.admin-wisata-page.admin-dashboard-home .dashboard-hero { background-position: center 35%; }
         body.admin-wisata-page.admin-dashboard-home .dashboard-recent__heading h2 { text-shadow: 0 2px 3px rgba(0, 0, 0, .24); }
         @media (min-width: 901px) {
             body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 62px; }
@@ -59,9 +62,7 @@ function e(string $value): string
             body.admin-wisata-page.admin-dashboard-home .admin-mobile-bar { position: static; }
             body.admin-wisata-page.admin-dashboard-home .admin-main { padding-top: 0; padding-right: 16px; padding-left: 16px; }
             body.admin-wisata-page.admin-dashboard-home .dashboard-hero { margin-right: -16px; margin-left: -16px; }
-        }
-        @media (max-width: 600px) {
-            body.admin-wisata-page.admin-dashboard-home .metric-card__icon { transform: translate(4px, 7px) scale(1.08); }
+            body.admin-wisata-page.admin-dashboard-home .metric-card__icon { flex-basis: 40px; width: 40px; height: 40px; transform: translate(0, 7px); }
         }
     </style>
 </head>
