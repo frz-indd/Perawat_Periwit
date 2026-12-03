@@ -2385,6 +2385,31 @@ svg.ikon-fas {
         padding-top: calc(39 * var(--s));
     }
 
+    .jadwal-operasional {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
+    }
+
+    .jadwal-operasional > span {
+        text-align: center;
+    }
+
+    .jadwal-operasional > span + span {
+        padding-left: 0;
+        border-left: 1px solid #999;
+    }
+
+    .jadwal-operasional > span:only-child {
+        grid-column: 1 / -1;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .harga-tiket-split > div {
+        padding-inline: calc(10 * var(--s));
+    }
+
     .detail.detail--tanpa-foto {
         padding-top: calc(60 * var(--s));
     }
