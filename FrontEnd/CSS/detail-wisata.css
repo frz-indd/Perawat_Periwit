@@ -2402,6 +2402,9 @@ svg.ikon-fas {
 
     .jadwal-operasional > span:only-child {
         grid-column: 1 / -1;
+        display: grid;
+        min-height: calc(58 * var(--s));
+        place-items: center;
         padding-left: 0;
         border-left: 0;
     }
