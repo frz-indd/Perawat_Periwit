@@ -496,6 +496,30 @@ body.halaman-detail .ikon-tiket { fill: #000 !important; }
     text-align: center;
 }
 
+.harga-tiket-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    margin-top: calc(6 * var(--s));
+    font-size: max(12px, calc(16 * var(--s)));
+    line-height: 1.4;
+}
+
+.harga-tiket-split > div {
+    min-width: 0;
+    padding-inline: calc(6 * var(--s));
+    text-align: center;
+}
+
+.harga-tiket-split > div + div {
+    border-left: 1px solid #999;
+}
+
+.harga-tiket-split__label,
+.harga-tiket-split > div > span:not(.harga-tiket-split__label) {
+    display: block;
+}
+
 .kartu--parkir .data-kosong { margin-top: calc(3 * var(--s)); }
 
 .kartu--fasilitas li:nth-child(2) { margin-top: calc(4 * var(--s)); }
