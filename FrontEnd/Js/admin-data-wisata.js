@@ -219,7 +219,7 @@
                 + '<td>' + escapeHtml(item.name || '-') + '</td>'
                 + '<td>' + escapeHtml(normalizedRegion(item.region || item.kabupaten || '-') || '-') + '</td>'
                 + '<td>' + escapeHtml(categoryName) + '</td>'
-                + '<td class="destination-description-cell">' + escapeHtml(item.description || '-') + '</td>'
+                + '<td class="destination-description-cell"><div class="destination-description-preview">' + escapeHtml(item.description || '-') + '</div></td>'
                 + '<td class="destination-ticket-price-cell">' + ticketPriceCell(item) + '</td>'
                 + '<td>' + escapeHtml(item.operating_days || '-') + '</td>'
                 + '<td>' + escapeHtml(item.operating_hours || ((item.open_time || item.close_time) ? ((item.open_time || '-') + ' - ' + (item.close_time || '-')) : '-')) + '</td>'

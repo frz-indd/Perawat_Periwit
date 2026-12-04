@@ -2299,3 +2299,33 @@ body.admin-wisata-page:not(.admin-form-page) .admin-table tbody td:nth-child(4) 
     word-break: normal !important;
 }
 body.admin-wisata-page:not(.admin-form-page) .admin-table thead th:nth-child(6) { width: 16% !important; }
+
+
+/* Perapihan Data Wisata Admin: preview deskripsi maksimal dua baris. */
+body.admin-wisata-page:not(.admin-form-page) .destination-description-cell {
+    text-align: left !important;
+    vertical-align: middle;
+}
+body.admin-wisata-page:not(.admin-form-page) .destination-description-preview {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    text-overflow: ellipsis;
+    line-height: 1.4;
+    max-height: 2.8em;
+}
+
+/* Deskripsi pada modal detail tetap utuh dan dapat dibaca seluruhnya. */
+.destination-detail-intro #detailDescription {
+    display: block;
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    line-height: 1.6;
+    margin-top: 8px;
+}
