@@ -289,7 +289,6 @@ function e(string $value): string
         let isLoading = false;
         let routeVerified = false;
 
-        /* ---------- Token & sesi ---------- */
         function readStorage(storageName) {
             try {
                 return window[storageName].getItem(tokenKey) || '';
@@ -347,7 +346,6 @@ function e(string $value): string
                     : imageUrl + (imageUrl.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
                 photo.src = cacheBustedImageUrl;
             } catch (error) {
-                // Ikon profil bawaan tetap digunakan jika data profil tidak dapat dimuat.
             }
         }
 
@@ -362,7 +360,6 @@ function e(string $value): string
             window.location.replace(unauthorized ? config.loginUrl + '?status=401' : config.loginUrl);
         }
 
-        /* ---------- Utilitas ---------- */
         const contentEl = document.getElementById('adminContent');
         const stateIds = ['stateError', 'stateOffline', 'stateServer'];
         const metricKeys = ['total_wisata', 'total_kategori', 'total_ulasan', 'total_pengguna'];
@@ -383,7 +380,6 @@ function e(string $value): string
             return String(number).padStart(2, '0');
         }
 
-        // Tanggal dari database (YYYY-MM-DD, dengan/tanpa jam) otomatis menjadi dd/mm/yyyy.
         function formatDate(value) {
             if (!value) {
                 return '-';
@@ -403,7 +399,6 @@ function e(string $value): string
             return text;
         }
 
-        // Angka valid atau null (null / '' / teks bukan angka dianggap tidak ada).
         function readNumber(value) {
             if (value === null || value === undefined || value === '' || typeof value === 'boolean') {
                 return null;
@@ -412,7 +407,6 @@ function e(string $value): string
             return Number.isFinite(number) ? number : null;
         }
 
-        /* ---------- State view ---------- */
         function showStateView(id) {
             stateIds.forEach(function (stateId) {
                 const element = document.getElementById(stateId);
@@ -420,7 +414,6 @@ function e(string $value): string
                     element.hidden = stateId !== id;
                 }
             });
-            // Saat state view tampil, judul + kartu + tabel disembunyikan lewat CSS (.has-state).
             contentEl.classList.toggle('has-state', Boolean(id));
         }
 
@@ -428,14 +421,7 @@ function e(string $value): string
             showStateView(null);
         }
 
-        /* ---------- Kartu statistik ---------- */
-        // Selisih jumlah dibanding bulan lalu, selalu dihitung ulang dari response API terbaru.
-        // Format yang dikenali (pakai salah satu):
-        //   1) data.tren = { total_wisata: 5, ... }  (juga data.perubahan / data.trend; angka atau {selisih: 5})
-        //   2) data.total_wisata_tren / _selisih / _perubahan = 5
-        //   3) data.total_wisata_bulan_lalu = 40  -> selisih = total sekarang - 40
-        //      atau data.bulan_lalu = { total_wisata: 40, ... }
-        // Null = API hanya mengirim total saat ini, tanpa data pembanding bulan lalu.
+        
         function resolveTrend(data, key, current) {
             const shortKey = key.replace(/^total_/, '');
             const pick = function (source) {
@@ -491,7 +477,7 @@ function e(string $value): string
         }
 
         function renderTrendUnavailable(element) {
-            // Jangan menyebut "Tetap" bila API tidak memberi data pembanding bulan lalu.
+    
             element.innerHTML = trendIcons.flat + '<span>Data tren belum tersedia</span>';
         }
 
@@ -551,7 +537,7 @@ function e(string $value): string
             });
         }
 
-        /* ---------- Tabel Wisata Terbaru ---------- */
+    
         function resolveDestinationPhotoUrl(value) {
             let source = String(value || '').trim();
             if (!source) return '';
@@ -568,8 +554,7 @@ function e(string $value): string
                     if (!isLocalHost && photoUrl.origin !== window.location.origin) {
                         return photoUrl.href;
                     }
-                    // Database lama bisa menyimpan URL localhost. Ambil path-nya
-                    // agar gambar dimuat dari domain aplikasi yang sedang dibuka.
+                    
                     source = photoUrl.pathname;
                 } catch (invalidUrl) {
                     return '';
@@ -608,7 +593,7 @@ function e(string $value): string
                 return;
             }
             tbody.innerHTML = rows.map(function (item) {
-                // Dukungan nama field dari API dashboard dan endpoint wisata admin.
+                
                 const photoValue = item.foto || item.foto_wisata || item.image || item.link_foto || item.url_foto || item.gambar || item.gambar_wisata || item.path_foto || '';
                 const photoUrl = resolveDestinationPhotoUrl(photoValue);
                 const fallbackUrl = photoValue
@@ -617,17 +602,23 @@ function e(string $value): string
                 const photo = photoUrl
                     ? '<img src="' + escapeHtml(photoUrl) + '" data-photo-fallback="' + escapeHtml(fallbackUrl) + '" alt="Foto ' + escapeHtml(item.nama_wisata || '') + '" loading="lazy">'
                     : '<span class="dashboard-recent__no-photo"><i class="bi bi-image"></i></span>';
-                // Ikuti kontrak API dashboard summary: jangan mengganti data
-                // tabel dengan field perkiraan dari endpoint lain.
+                
                 const addedAt = item.tanggal_ditambahkan || '';
+                const wilayah = String(item.wilayah || '').trim()
+                    .replace(/^(kabupaten|kota)\s+/i, '')
+                    .split(',')[0]
+                    .trim();
+                const kategori = String(item.kategori || '').trim()
+                    .replace(/^kategori\s+/i, '')
+                    .trim();
                 return '<tr><td class="dashboard-recent__photo">' + photo + '</td>'
                     + '<td>' + escapeHtml(item.nama_wisata || '-') + '</td>'
-                    + '<td>' + escapeHtml(item.wilayah || '-') + '</td>'
-                    + '<td>' + escapeHtml(item.kategori || '-') + '</td>'
+                    + '<td>' + escapeHtml(wilayah || '-') + '</td>'
+                    + '<td>' + escapeHtml(kategori || '-') + '</td>'
                     + '<td>' + escapeHtml(formatDate(addedAt)) + '</td></tr>';
             }).join('');
 
-            // Foto yang gagal dimuat diganti placeholder agar tinggi baris tetap sama.
+            
             tbody.querySelectorAll('img').forEach(function (img) {
                 img.addEventListener('error', function () {
                     const fallback = img.dataset.photoFallback || '';
@@ -644,7 +635,7 @@ function e(string $value): string
             });
         }
 
-        /* ---------- Muat data dashboard dari API dashboard summary ---------- */
+       
         async function loadSummary(token, showLoading) {
             const shouldShowLoading = showLoading !== false;
             if (isLoading) {
@@ -669,7 +660,6 @@ function e(string $value): string
                         headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
                     });
                 } catch (networkError) {
-                    // Tidak ada respons sama sekali = koneksi terputus.
                     showStateView('stateOffline');
                     return;
                 }
@@ -700,7 +690,6 @@ function e(string $value): string
                     return;
                 }
 
-                // Gunakan endpoint yang sama dengan halaman Ulasan agar totalnya identik.
                 let reviewsResponse;
                 try {
                     const reviewsUrl = config.apiReviewsUrl + (config.apiReviewsUrl.indexOf('?') !== -1 ? '&' : '?') + '_t=' + Date.now();
@@ -745,7 +734,6 @@ function e(string $value): string
             }
         }
 
-        // Muat ulang data otomatis tiap interval, hanya saat tab sedang dibuka.
         function startAutoRefresh(token) {
             stopAutoRefresh();
             refreshTimer = window.setInterval(function () {
@@ -762,7 +750,6 @@ function e(string $value): string
             }
         }
 
-        /* ---------- Verifikasi sesi admin ---------- */
         async function protectRoute(token) {
             let response;
             if (navigator.onLine === false) {
@@ -777,7 +764,6 @@ function e(string $value): string
                     headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + token }
                 });
             } catch (requestError) {
-                // Navbar tetap tampil bersama state view (sesuai desain).
                 document.body.classList.remove('admin-route-pending');
                 showStateView('stateOffline');
                 return;
@@ -819,7 +805,6 @@ function e(string $value): string
             startAutoRefresh(token);
         }
 
-        /* ---------- Logout ---------- */
         async function logout() {
             const token = getToken();
             stopAutoRefresh();
@@ -881,7 +866,6 @@ function e(string $value): string
             logout();
         });
 
-        // Tombol "Coba lagi" pada semua state view.
         stateIds.forEach(function (stateId) {
             const button = document.getElementById(stateId + 'Btn');
             if (!button) {
@@ -928,7 +912,6 @@ function e(string $value): string
             return;
         }
 
-        // Saat tab kembali dibuka atau jendela difokuskan, langsung segarkan data.
         document.addEventListener('visibilitychange', function () {
             if (!document.hidden && routeVerified) {
                 loadSummary(token, false);
