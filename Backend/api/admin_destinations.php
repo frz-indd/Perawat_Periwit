@@ -44,6 +44,24 @@ function executeDestinationWrite(mysqli $conn, string $sql, string $types, array
     $stmt->execute();
     return $stmt;
 }
+function insertDestinationPhoto(mysqli $conn, string $id, string $photo): void {
+    $base = basename($photo);
+    try {
+        $p = $conn->prepare('INSERT INTO foto_wisata (id_wisata,Nama_Foto,link_foto) VALUES (?,?,?)');
+        $p->bind_param('sss', $id, $base, $photo);
+        $p->execute();
+    } catch (Throwable $e) {
+        $msg = $e->getMessage();
+        if (strpos($msg, 'PRIMARY') === false && strpos($msg, 'Id_foto') === false && strpos($msg, 'default value') === false) {
+            throw $e;
+        }
+        $nextRes = $conn->query('SELECT COALESCE(MAX(Id_foto), 0) + 1 AS next_id FROM foto_wisata FOR UPDATE');
+        $nextId = (int) ($nextRes->fetch_assoc()['next_id'] ?? 1);
+        $p = $conn->prepare('INSERT INTO foto_wisata (Id_foto,id_wisata,Nama_Foto,link_foto) VALUES (?,?,?,?)');
+        $p->bind_param('isss', $nextId, $id, $base, $photo);
+        $p->execute();
+    }
+}
 function uploadPhoto(mysqli $conn, string $id): ?string {
     if (!isset($_FILES['image']) || $_FILES['image']['error'] === UPLOAD_ERR_NO_FILE) return null;
     $f=$_FILES['image'];
@@ -131,7 +149,7 @@ try {
     foreach ($optional as $column=>$entry) if (isset($columns[$column])) { $insertFields[]=$column; $insertValues[]=$entry[0]; $insertTypes.=$entry[1]; }
     $marks = implode(',', array_fill(0,count($insertFields),'?'));
     $stmt = executeDestinationWrite($conn,'INSERT INTO wisata ('.implode(',',$insertFields).') VALUES ('.$marks.')',$insertTypes,$insertValues);
-    if($photo){ $p=$conn->prepare('INSERT INTO foto_wisata (id_wisata,Nama_Foto,link_foto) VALUES (?,?,?)'); $base=basename($photo); $p->bind_param('sss',$id,$base,$photo); $p->execute(); }
+    if($photo){ insertDestinationPhoto($conn, $id, $photo); }
     $conn->commit();
     respond(['status'=>'success','message'=>'Data wisata berhasil ditambahkan.','data'=>['id'=>$id]],201);
  }
