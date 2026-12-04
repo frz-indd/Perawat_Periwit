@@ -118,6 +118,7 @@ try {
     // hanya dari kolom yang benar-benar tersedia agar tambah wisata tidak gagal.
     $columns = ensureWeekendPriceColumn($conn);
     $photo = uploadPhoto($conn,$id);
+    $conn->begin_transaction();
     $insertFields = ['id_wisata','id_kategori','nama_wisata','deskripsi','domisili','harga_tiket','Maps_Wisata','aktif'];
     $insertValues = [$id,$cat,$name,$description,$region,$price,$maps,1];
     $insertTypes = 'sisssdsi';
@@ -131,6 +132,7 @@ try {
     $marks = implode(',', array_fill(0,count($insertFields),'?'));
     $stmt = executeDestinationWrite($conn,'INSERT INTO wisata ('.implode(',',$insertFields).') VALUES ('.$marks.')',$insertTypes,$insertValues);
     if($photo){ $p=$conn->prepare('INSERT INTO foto_wisata (id_wisata,Nama_Foto,link_foto) VALUES (?,?,?)'); $base=basename($photo); $p->bind_param('sss',$id,$base,$photo); $p->execute(); }
+    $conn->commit();
     respond(['status'=>'success','message'=>'Data wisata berhasil ditambahkan.','data'=>['id'=>$id]],201);
  }
  if($method==='PUT') {
@@ -162,4 +164,11 @@ try {
  }
  if($method==='DELETE') { $id=trim((string)($_GET['id']??'')); if($id==='') respond(['status'=>'error','message'=>'ID wisata tidak valid.'],400); $stmt=$conn->prepare('DELETE FROM wisata WHERE id_wisata=?'); $stmt->bind_param('s',$id); $stmt->execute(); if(!$stmt->affected_rows) respond(['status'=>'error','message'=>'Data wisata tidak ditemukan.'],404); respond(['status'=>'success','message'=>'Data wisata berhasil dihapus.']); }
  respond(['status'=>'error','message'=>'Metode tidak diizinkan.'],405);
-} catch(Throwable $e) { error_log('admin_destinations: '.$e->getMessage()); $message = strpos($e->getMessage(), 'Kolom harga tiket weekend belum tersedia') !== false ? $e->getMessage() : 'Terjadi kesalahan saat memproses data wisata.'; respond(['status'=>'error','message'=>$message],500); }
+} catch(Throwable $e) {
+    if (isset($conn) && $conn instanceof mysqli) {
+        try { $conn->rollback(); } catch (Throwable $ignored) {}
+    }
+    error_log('admin_destinations: '.$e->getMessage());
+    $message = strpos($e->getMessage(), 'Kolom harga tiket weekend belum tersedia') !== false ? $e->getMessage() : 'Terjadi kesalahan saat memproses data wisata.';
+    respond(['status'=>'error','message'=>$message],500);
+}
