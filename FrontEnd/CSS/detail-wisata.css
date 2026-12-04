@@ -496,6 +496,34 @@ body.halaman-detail .ikon-tiket { fill: #000 !important; }
     text-align: center;
 }
 
+.harga-tiket-split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    margin-top: calc(6 * var(--s));
+    font-size: max(12px, calc(16 * var(--s)));
+    line-height: 1.4;
+}
+
+.harga-tiket-split > div {
+    min-width: 0;
+    padding-inline: calc(6 * var(--s));
+    text-align: left;
+}
+
+.harga-tiket-split > div + div {
+    border-left: 1px solid #999;
+}
+
+.harga-tiket-split__label,
+.harga-tiket-split > div > span:not(.harga-tiket-split__label) {
+    display: block;
+}
+
+.harga-tiket-split__label {
+    font-weight: 700;
+}
+
 .kartu--parkir .data-kosong { margin-top: calc(3 * var(--s)); }
 
 .kartu--fasilitas li:nth-child(2) { margin-top: calc(4 * var(--s)); }
@@ -2353,7 +2381,33 @@ svg.ikon-fas {
 
 @media (min-width: 1101px) {
     .detail {
+        --s: calc(var(--u) * 1.12);
         padding-top: calc(39 * var(--s));
+    }
+
+    .jadwal-operasional {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0;
+    }
+
+    .jadwal-operasional > span {
+        text-align: center;
+    }
+
+    .jadwal-operasional > span + span {
+        padding-left: 0;
+        border-left: 1px solid #999;
+    }
+
+    .jadwal-operasional > span:only-child {
+        grid-column: 1 / -1;
+        padding-left: 0;
+        border-left: 0;
+    }
+
+    .harga-tiket-split > div {
+        padding-inline: calc(10 * var(--s));
     }
 
     .detail.detail--tanpa-foto {

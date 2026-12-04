@@ -64,7 +64,7 @@ require_once __DIR__ . '/../../Backend/database/koneksi.php';
 require_once __DIR__ . '/../../Backend/database/wisata_repository.php';
 
 function fetchTourismExtra(mysqli $conn, string $tourismId): array {
-    $diinginkan = ['parkir_motor', 'parkir_mobil', 'hari_operasional', 'jam_operasional', 'hari_buka', 'hari'];
+    $diinginkan = ['parkir_motor', 'parkir_mobil', 'harga_tiket_weekend', 'hari_operasional', 'jam_operasional', 'hari_buka', 'hari'];
     try {
         $kolomAda = [];
         $hasil = $conn->query('SHOW COLUMNS FROM wisata');
@@ -381,7 +381,7 @@ foreach ($reviewRows as $review) {
         'name'    => $review['nama'],
         'rating'  => (float) $review['rating'],
         'age'     => waktuRelatif((string) $review['tanggal_ulasan']),
-        'comment' => $review['komentar'],
+        'comment' => sensorKomentar((string) ($review['komentar'] ?? '')),
         'avatar'  => $photo,
     ];
 }
@@ -458,7 +458,7 @@ foreach (['hari_operasional', 'hari_buka', 'hari'] as $kolomHari) {
 }
 $jamOperasional = trim((string) ($extra['jam_operasional'] ?? ''));
 if ($jamOperasional === '' && $jamBuka !== '' && $jamTutup !== '') {
-    $jamOperasional = 'Pukul ' . formatJam($jamBuka) . ' - ' . formatJam($jamTutup) . ' WIB';
+    $jamOperasional = formatJam($jamBuka) . ' - ' . formatJam($jamTutup);
 }
 
 $destination = [
@@ -475,6 +475,9 @@ $destination = [
     'description'  => trim((string) ($tourism['deskripsi'] ?? '')),
     'ticket_price' => ($tourism['harga_tiket'] ?? 0) > 0
         ? 'Rp ' . number_format((float) $tourism['harga_tiket'], 0, ',', '.') . '/orang'
+        : '',
+    'ticket_weekend_price' => (($extra['harga_tiket_weekend'] ?? $tourism['harga_tiket'] ?? 0) > 0)
+        ? 'Rp ' . number_format((float) ($extra['harga_tiket_weekend'] ?? $tourism['harga_tiket']), 0, ',', '.') . '/orang'
         : '',
     'parking'      => $parkir,
     'hours'        => $jamOperasional,
@@ -513,7 +516,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
 
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-reference-layout-58">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-reference-layout-64">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=profile-navbar-match-20261201">
     <style>
         /* Match the profile page navbar rules on this page after shared theme styles. */
@@ -1020,8 +1023,8 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                         <?php if ($destination['operational_days'] === '' && $destination['hours'] === ''): ?>
                             <span>Belum tersedia</span>
                         <?php else: ?>
-                            <?php if ($destination['operational_days'] !== ''): ?><span><?= e($destination['operational_days']) ?></span><?php endif; ?>
-                            <?php if ($destination['hours'] !== ''): ?><span><?= e($destination['hours']) ?></span><?php endif; ?>
+                            <span>Hari <?= e($destination['operational_days'] !== '' ? $destination['operational_days'] : 'Belum tersedia') ?></span>
+                            <span>Pukul <?= e($destination['hours'] !== '' ? $destination['hours'] : 'Belum tersedia') ?></span>
                         <?php endif; ?>
                     </div>
                 </article>
@@ -1041,7 +1044,14 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
 
                 <article class="kartu kartu--ringkas kartu--tiket">
                     <h3>Harga Tiket Masuk</h3>
-                    <p class="harga-ringkas"><?= nilaiAtauKet($destination['ticket_price']) ?></p>
+                    <?php if ($destination['ticket_price'] === '' && $destination['ticket_weekend_price'] === ''): ?>
+                        <p class="harga-ringkas"><?= nilaiAtauKet('') ?></p>
+                    <?php else: ?>
+                        <div class="harga-tiket-split">
+                            <div><span class="harga-tiket-split__label">Weekday</span><span><?= nilaiAtauKet($destination['ticket_price']) ?></span></div>
+                            <div><span class="harga-tiket-split__label">Weekend</span><span><?= nilaiAtauKet($destination['ticket_weekend_price']) ?></span></div>
+                        </div>
+                    <?php endif; ?>
                 </article>
             </div>
         </section>
