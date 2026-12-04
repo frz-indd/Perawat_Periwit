@@ -169,6 +169,8 @@ try {
         try { $conn->rollback(); } catch (Throwable $ignored) {}
     }
     error_log('admin_destinations: '.$e->getMessage());
-    $message = strpos($e->getMessage(), 'Kolom harga tiket weekend belum tersedia') !== false ? $e->getMessage() : 'Terjadi kesalahan saat memproses data wisata.';
+    $message = strpos($e->getMessage(), 'Kolom harga tiket weekend belum tersedia') !== false
+        ? $e->getMessage()
+        : 'Terjadi kesalahan saat memproses data wisata: ' . $e->getMessage();
     respond(['status'=>'error','message'=>$message],500);
 }
