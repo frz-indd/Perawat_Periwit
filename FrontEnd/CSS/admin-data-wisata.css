@@ -2329,3 +2329,77 @@ body.admin-wisata-page:not(.admin-form-page) .destination-description-preview {
     line-height: 1.6;
     margin-top: 8px;
 }
+
+
+/* Revisi 04-12-2026: tabel Data Wisata tetap proporsional dan dapat digeser horizontal. */
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin;
+    overscroll-behavior-x: contain;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap > .admin-table {
+    width: 1505px !important;
+    min-width: 1505px !important;
+    max-width: none !important;
+    table-layout: fixed !important;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(1) { width: 55px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(2) { width: 115px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(3) { width: 180px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(4) { width: 115px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(5) { width: 140px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(6) { width: 260px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(7) { width: 150px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(8) { width: 145px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(9) { width: 140px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(10) { width: 90px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(11) { width: 90px !important; }
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table colgroup col:nth-child(12) { width: 125px !important; }
+
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table thead th,
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td {
+    box-sizing: border-box !important;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td:nth-child(1),
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td:nth-child(2),
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td:nth-child(10),
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td:nth-child(11),
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td:nth-child(12) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .admin-table tbody td.destination-description-cell {
+    padding: 10px 12px !important;
+    text-align: left !important;
+    vertical-align: middle !important;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .destination-description-preview {
+    width: 100%;
+    max-width: 100%;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    line-height: 1.4;
+    max-height: 2.8em;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .destination-photo {
+    display: block;
+    width: 94px;
+    height: 58px;
+    max-width: 100%;
+    margin: 0 auto;
+    object-fit: cover;
+}
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .destination-view,
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .destination-edit,
+body.admin-wisata-page:not(.admin-form-page) #destinationTableWrap .destination-delete {
+    flex: 0 0 auto;
+}

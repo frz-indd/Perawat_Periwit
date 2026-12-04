@@ -37,7 +37,7 @@ function e(string $value): string
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet">
-    <link href="../CSS/admin-data-wisata.css?v=20261204-v24-description-preview" rel="stylesheet">
+    <link href="../CSS/admin-data-wisata.css?v=20261204-v25-horizontal-table" rel="stylesheet">
 </head>
 <?php $currentAdminPage = 'wisata'; ?>
 <body class="admin-wisata-page">
