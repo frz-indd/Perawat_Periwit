@@ -1,5 +1,6 @@
 
 <?php
+date_default_timezone_set('Asia/Jakarta');
 
 header("Content-Type: application/json; charset=utf-8");
 
@@ -207,6 +208,17 @@ try {
     $_SESSION["id_user"] = (int) $user["Id_user"];
     $_SESSION["nama_user"] = $user["Nama_user"];
     $_SESSION["email"] = $user["Email"];
+
+    // Catat sesi sebagai online segera setelah login berhasil.
+    try {
+        $conn->query("CREATE TABLE IF NOT EXISTS `user_presence` (`session_key` CHAR(64) NOT NULL, `user_id` INT NOT NULL, `last_seen` DATETIME NOT NULL, PRIMARY KEY (`session_key`), KEY `idx_user_presence_user_seen` (`user_id`, `last_seen`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $presenceKey = hash("sha256", session_id());
+        $presenceStmt = $conn->prepare("INSERT INTO `user_presence` (`session_key`,`user_id`,`last_seen`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `user_id`=VALUES(`user_id`), `last_seen`=VALUES(`last_seen`)");
+        $userIdForPresence = (int) $user["Id_user"];
+        $presenceNow = date("Y-m-d H:i:s");
+        $presenceStmt->bind_param("sis", $presenceKey, $userIdForPresence, $presenceNow);
+        $presenceStmt->execute(); $presenceStmt->close();
+    } catch (Throwable $presenceError) { error_log("Login presence update: " . $presenceError->getMessage()); }
 
     // Login berhasil
     respond(200, [
