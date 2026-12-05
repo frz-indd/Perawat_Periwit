@@ -19,15 +19,18 @@ if (
     exit("Sesi tidak valid. Silakan coba lagi.");
 }
 
-// Hapus kehadiran perangkat/sesi ini. Sesi pada perangkat lain tetap online.
+// Simpan waktu terakhir dilihat saat logout (mundur 95 detik agar langsung berstatus offline).
 try {
     require_once __DIR__ . "/../database/koneksi.php";
     if (isset($conn) && $conn instanceof mysqli && !empty($_SESSION["id_user"])) {
+        date_default_timezone_set("Asia/Jakarta");
         $presenceKey = hash("sha256", session_id());
-        $deletePresence = $conn->prepare("DELETE FROM `user_presence` WHERE `session_key` = ?");
-        if ($deletePresence) { $deletePresence->bind_param("s", $presenceKey); $deletePresence->execute(); $deletePresence->close(); }
+        $userId = (int) $_SESSION["id_user"];
+        $lastSeenLogout = date("Y-m-d H:i:s", time() - 95);
+        $updatePresence = $conn->prepare("INSERT INTO `user_presence` (`session_key`,`user_id`,`last_seen`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `user_id`=VALUES(`user_id`), `last_seen`=VALUES(`last_seen`)");
+        if ($updatePresence) { $updatePresence->bind_param("sis", $presenceKey, $userId, $lastSeenLogout); $updatePresence->execute(); $updatePresence->close(); }
     }
-} catch (Throwable $presenceError) { error_log("Logout presence cleanup: " . $presenceError->getMessage()); }
+} catch (Throwable $presenceError) { error_log("Logout presence update: " . $presenceError->getMessage()); }
 
 $_SESSION = [];
 
