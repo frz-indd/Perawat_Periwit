@@ -121,5 +121,6 @@ $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
   </div>
 
   <script src="../Js/user-lupa_password.js?v=<?= time() ?>"></script>
+<script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>
 </html>

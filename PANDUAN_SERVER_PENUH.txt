@@ -1,0 +1,31 @@
+PENANGANAN GANGGUAN SERVER & HALAMAN ERROR — EXPLORE MAJAKU
+==========================================================
+
+Halaman error sekarang menggunakan satu tampilan interaktif bergaya lautan untuk kode HTTP 4xx dan 5xx.
+
+File yang digunakan:
+- server-penuh.html: halaman error statis, termasuk animasi air, angka 3D semu yang dapat ditarik/dilempar, dan kontrol Liquid Glass.
+- .htaccess: memetakan kode HTTP 4xx/5xx ke halaman statis yang sama dengan parameter kode agar nomor dan pesan berubah otomatis.
+- FrontEnd/Js/server-health.js: pemantauan respons API 5xx berulang dan gangguan koneksi pada halaman aplikasi yang sudah berhasil dimuat.
+
+CARA DEPLOY KE INFINITYFREE
+1. Backup folder website yang saat ini ada di htdocs.
+2. Ekstrak ZIP proyek.
+3. Upload/replace server-penuh.html ke folder htdocs (sejajar dengan index.php).
+4. Upload/replace .htaccess di htdocs. Jika .htaccess hosting sudah memiliki aturan baru, gabungkan baris ErrorDocument 4xx/5xx tanpa menghapus aturan lain.
+5. Pertahankan file dan folder proyek lainnya seperti pada ZIP.
+6. Uji tampilan langsung melalui /server-penuh.html?code=404 dan /server-penuh.html?code=503.
+7. Uji pemetaan ErrorDocument di staging/lokal terlebih dahulu sebelum produksi.
+
+CATATAN PENTING
+- Halaman ini merupakan rekreasi visual dan interaksi berdasarkan video referensi yang diberikan, bukan salinan source code atau aset asli video.
+- Efek halaman dibuat dengan HTML/CSS/Canvas dan JavaScript tanpa dependensi library eksternal.
+- ErrorDocument hanya dapat ditampilkan jika Apache masih dapat menyajikan file statis dan mengizinkan konfigurasi ErrorDocument. Error 502/503/504 dari lapisan infrastruktur hosting atau gangguan jaringan total dapat tetap menampilkan halaman bawaan hosting atau tidak menampilkan halaman dari situs.
+- JavaScript server-health hanya berjalan setelah halaman normal berhasil dimuat; ia tidak dapat membaca metrik internal CPU/RAM/entry-process InfinityFree.
+- Jika server/jaringan sepenuhnya tidak dapat dijangkau, notifikasi membutuhkan layanan monitoring eksternal.
+
+UJI TAMPILAN
+- /server-penuh.html?code=404 — halaman tidak ditemukan.
+- /server-penuh.html?code=403 — akses ditolak.
+- /server-penuh.html?code=500 — kesalahan server.
+- /server-penuh.html?code=503 — server sementara tidak tersedia.

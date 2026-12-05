@@ -122,5 +122,6 @@ $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 
   <script src="../Js/admin-lupa_password.js?v=<?= time() ?>"></script>
   <script src="../Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
+<script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>
 </html>
