@@ -20,6 +20,7 @@ ErrorDocument 504 /server-penuh.html
 ErrorDocument 508 /server-penuh.html
 
 # Custom 404 page (local static HTML).
+ErrorDocument 403 /server-penuh.html
 ErrorDocument 404 /server-penuh.html
 
 RewriteEngine On
