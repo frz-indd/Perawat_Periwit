@@ -37,7 +37,7 @@ function e(string $value): string
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Poppins:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@600;700&display=swap" rel="stylesheet">
-    <link href="../CSS/admin-data-wisata.css?v=20261201-v23-ticket-format" rel="stylesheet">
+    <link href="../CSS/admin-data-wisata.css?v=20261204-v25-horizontal-table" rel="stylesheet">
 </head>
 <?php $currentAdminPage = 'wisata'; ?>
 <body class="admin-wisata-page">
@@ -196,7 +196,7 @@ function e(string $value): string
         window.adminWisataConfig = <?= json_encode($pageConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../Js/admin-data-wisata.js?v=20261201-v23-ticket-format"></script>
+    <script src="../Js/admin-data-wisata.js?v=20261204-v24-description-preview"></script>
 <script src="../Js/admin-username.js?v=20261201-username-dynamic"></script>
 <script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>
