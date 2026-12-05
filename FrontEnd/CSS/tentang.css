@@ -1,6 +1,6 @@
 :root {
-    /* Scale the reference composition proportionally so desktop can fit the viewport height. */
-    --u: min(calc(100vw / 1440), calc(100vh / 1024));
+    /* Scale the page to the inset desktop frame shown in the reference. */
+    --u: min(calc(100vw / 1440), calc(100vh / 997));
     --hijau: #166c5c;
     --hijau-gelap: #115446;
 }
@@ -52,16 +52,35 @@ body.halaman-tentang.site-navbar-page > main {
     html.html-tentang {
         height: 100%;
         overflow: hidden !important;
+        background: #ffffff;
     }
-    body.halaman-tentang {
+    body.halaman-tentang.site-navbar-page {
+        --ux: calc(100vw / 1440);
+        --site-navbar-unit: var(--u);
+        --site-navbar-height: calc(83 * var(--u));
+        width: 100vw;
         height: 100vh !important;
         min-height: 0;
+        margin: 0 !important;
+        background: #ffffff;
         overflow: hidden !important;
     }
+    body.halaman-tentang.site-navbar-page .ep-navbar {
+        top: 0 !important;
+        right: 0 !important;
+        left: 0 !important;
+        width: 100vw !important;
+    }
+    body.halaman-tentang.site-navbar-page > main {
+        width: 100vw !important;
+        max-width: none !important;
+        margin: 0 auto !important;
+        background: #ffffff;
+    }
     body.halaman-tentang.site-navbar-page .about-content {
-        width: min(calc(1185 * var(--u)), calc(100vw - 32px)) !important;
-        max-width: calc(1185 * var(--u)) !important;
-        margin-top: calc(48 * var(--u)) !important;
+        width: min(calc(1185 * var(--ux)), calc(100vw - 32px)) !important;
+        max-width: calc(1185 * var(--ux)) !important;
+        margin-top: calc(44 * var(--u)) !important;
         margin-right: auto !important;
         margin-left: auto !important;
     }
@@ -355,9 +374,9 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 
 /* ============ KONTEN ============ */
 .about-content {
-    width: calc(1185 * var(--u));
-    margin: calc(48 * var(--u)) 0 0 calc(50% - 590 * var(--u));
-    padding-bottom: calc(40 * var(--u));
+    width: calc(1190 * var(--u));
+    margin: calc(51 * var(--u)) 0 0 calc(50% - 595 * var(--u));
+    padding-bottom: calc(30 * var(--u));
     color: #111111;
     font-family: var(--font-serif);
 }
@@ -390,7 +409,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     height: calc(36 * var(--u));
     margin: 0 0 calc(6 * var(--u));
     color: var(--green);
-    font-size: calc(27.3 * var(--u));
+    font-size: calc(28.8 * var(--u));
     font-weight: 700;
     line-height: calc(36 * var(--u));
 }
@@ -404,7 +423,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 }
 
 .about-intro {
-    width: calc(1185 * var(--u));
+    width: calc(1190 * var(--u));
     height: calc(192 * var(--u));
     padding: calc(17 * var(--u)) 0 0;
 }
@@ -418,15 +437,15 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     position: relative;
     left: 0;
     padding: 0 calc(28 * var(--u));
-    font-size: calc(22.4 * var(--u));
+    font-size: calc(23.6 * var(--u));
     line-height: calc(32 * var(--u));
 }
 
 .about-purpose {
     display: flex;
     align-items: flex-start;
-    width: calc(1177 * var(--u));
-    margin: calc(16 * var(--u)) 0 0 calc(-2 * var(--u));
+    width: calc(1182 * var(--u));
+    margin: calc(14 * var(--u)) 0 0 calc(-2 * var(--u));
 }
 
 .about-purpose .about-card {
@@ -440,12 +459,12 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 }
 
 .about-purpose .about-card p {
-    font-size: calc(20.4 * var(--u));
+    font-size: calc(21.5 * var(--u));
     line-height: calc(30 * var(--u));
 }
 
 .about-visi {
-    width: calc(583 * var(--u));
+    width: calc(586 * var(--u));
 }
 
 .about-visi h2 {
@@ -458,7 +477,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 }
 
 .about-misi {
-    width: calc(550 * var(--u));
+    width: calc(552 * var(--u));
     margin-left: calc(44 * var(--u));
     padding-top: calc(15 * var(--u)) !important;
 }
@@ -478,11 +497,11 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 
 .about-benefits > h2 {
     height: calc(36 * var(--u));
-    width: calc(1185 * var(--u));
+    width: calc(1190 * var(--u));
     margin: 0 0 calc(16 * var(--u));
     padding-left: calc(6 * var(--u));
     color: var(--green);
-    font-size: calc(27.3 * var(--u));
+    font-size: calc(28.8 * var(--u));
     font-weight: 700;
     line-height: calc(36 * var(--u));
 }
@@ -490,7 +509,7 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 .benefit-grid {
     display: flex;
     align-items: flex-start;
-    width: calc(1182 * var(--u));
+    width: calc(1187 * var(--u));
     margin: 0 0 0 calc(3 * var(--u));
 }
 
@@ -502,9 +521,9 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     border-radius: calc(18 * var(--u));
 }
 
-.bc-1 { width: calc(388 * var(--u)); }
-.bc-2 { width: calc(389 * var(--u)); margin-left: calc(16 * var(--u)); }
-.bc-3 { width: calc(371 * var(--u)); margin-left: calc(18 * var(--u)); }
+.bc-1 { width: calc(390 * var(--u)); }
+.bc-2 { width: calc(390 * var(--u)); margin-left: calc(16 * var(--u)); }
+.bc-3 { width: calc(372 * var(--u)); margin-left: calc(18 * var(--u)); }
 
 .benefit-text {
     position: absolute;
@@ -527,25 +546,25 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     position: absolute;
     left: calc(27 * var(--u));
     top: calc(34 * var(--u));
-    width: calc(44 * var(--u));
-    height: calc(53 * var(--u));
+    width: calc(46 * var(--u));
+    height: calc(55 * var(--u));
     color: var(--green);
 }
 
 .bc-1 .benefit-text {
-    left: calc(94 * var(--u));
+    left: calc(93 * var(--u));
     top: calc(22 * var(--u));
 }
 
 .bc-1 .benefit-title {
     height: calc(30 * var(--u));
-    font-size: calc(25.5 * var(--u));
+    font-size: calc(27 * var(--u));
     line-height: calc(30 * var(--u));
 }
 
 .bc-1 .benefit-desc {
     margin-top: calc(-5 * var(--u));
-    font-size: calc(22.6 * var(--u));
+    font-size: calc(23.7 * var(--u));
     line-height: calc(32 * var(--u));
 }
 
@@ -553,25 +572,25 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     position: absolute;
     left: calc(28 * var(--u));
     top: calc(29 * var(--u));
-    width: calc(63 * var(--u));
-    height: calc(60 * var(--u));
+    width: calc(66 * var(--u));
+    height: calc(63 * var(--u));
     fill: #166c5c;
 }
 
 .bc-2 .benefit-text {
-    left: calc(124 * var(--u));
+    left: calc(114 * var(--u));
     top: calc(15 * var(--u));
 }
 
 .bc-2 .benefit-title {
     height: calc(30 * var(--u));
-    font-size: calc(27.3 * var(--u));
+    font-size: calc(28.8 * var(--u));
     line-height: calc(30 * var(--u));
 }
 
 .bc-2 .benefit-desc {
     margin-top: calc(2 * var(--u));
-    font-size: calc(22.5 * var(--u));
+    font-size: calc(23.8 * var(--u));
     line-height: calc(32 * var(--u));
 }
 
@@ -579,8 +598,8 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
     position: absolute;
     left: calc(24 * var(--u));
     top: calc(33 * var(--u));
-    width: calc(54 * var(--u));
-    height: calc(58 * var(--u));
+    width: calc(57 * var(--u));
+    height: calc(61 * var(--u));
     fill: none;
     stroke: var(--green);
     stroke-width: 5;
@@ -589,20 +608,20 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 }
 
 .bc-3 .benefit-text {
-    left: calc(120 * var(--u));
+    left: calc(101 * var(--u));
     top: calc(20 * var(--u));
 }
 
 .bc-3 .benefit-title {
     height: calc(30 * var(--u));
-    font-size: calc(27.3 * var(--u));
+    font-size: calc(28.8 * var(--u));
     line-height: calc(30 * var(--u));
 }
 
 .bc-3 .benefit-desc {
     padding-left: calc(3 * var(--u));
     margin-top: calc(-4 * var(--u));
-    font-size: calc(20.8 * var(--u));
+    font-size: calc(21.9 * var(--u));
     line-height: calc(30 * var(--u));
 }
 
@@ -830,26 +849,87 @@ body.halaman-tentang .dd-kategori a.dd-kategori__item:focus-visible {
 
 /* Desktop composition: full-bleed hero and a centered, design-proportioned content frame. */
 @media (min-width: 901px) {
+    body.halaman-tentang.site-navbar-page {
+        --ut: max(var(--u), calc(var(--ux) * 0.8));
+        --about-font: calc(23.6 * var(--ut));
+    }
+
     body.halaman-tentang.site-navbar-page > main {
-        width: 100% !important;
+        width: 100vw !important;
         max-width: none !important;
+        margin: 0 auto !important;
     }
     body.halaman-tentang.site-navbar-page .about-hero {
         width: 100%;
         margin: 0;
     }
     body.halaman-tentang.site-navbar-page .about-content {
-        width: min(calc(1185 * var(--u)), calc(100vw - 32px)) !important;
-        max-width: calc(1185 * var(--u)) !important;
+        width: min(calc(1185 * var(--ux)), calc(100vw - 32px)) !important;
+        max-width: calc(1185 * var(--ux)) !important;
         margin-right: auto !important;
         margin-left: auto !important;
+    }
+    body.halaman-tentang.site-navbar-page .about-intro p {
+        font-size: calc(23.6 * var(--ut));
+        line-height: calc(32 * var(--ut));
+    }
+    body.halaman-tentang.site-navbar-page .about-purpose .about-card p {
+        font-size: calc(23.6 * var(--ut));
+        line-height: calc(30 * var(--ut));
     }
     body.halaman-tentang.site-navbar-page .about-intro,
     body.halaman-tentang.site-navbar-page .about-benefits > h2 {
         width: 100%;
     }
+    body.halaman-tentang.site-navbar-page .about-benefits > h2 {
+        width: calc((1076 * var(--ut)) + (86 * var(--u)));
+        margin-left: calc((100% - ((1076 * var(--ut)) + (86 * var(--u)))) / 2 + (3 * var(--u)));
+        padding-left: 0;
+    }
     body.halaman-tentang.site-navbar-page .about-purpose,
     body.halaman-tentang.site-navbar-page .benefit-grid {
         width: 100%;
+    }
+    body.halaman-tentang.site-navbar-page .about-purpose {
+        width: 99.4%;
+        gap: 3vw;
+    }
+    body.halaman-tentang.site-navbar-page .about-purpose .about-card {
+        flex: 1 1 0;
+        width: auto;
+    }
+    body.halaman-tentang.site-navbar-page .about-purpose .about-visi {
+        flex: 1.06 1 0;
+    }
+    body.halaman-tentang.site-navbar-page .about-purpose .about-misi {
+        flex: 1 1 0;
+        width: auto;
+        margin-left: 0;
+    }
+    body.halaman-tentang.site-navbar-page .benefit-grid {
+        width: 100%;
+        justify-content: center;
+        gap: calc(28 * var(--ut));
+    }
+    body.halaman-tentang.site-navbar-page .benefit-card {
+        flex: 0 0 auto;
+        height: calc(120 * var(--ut));
+        margin-left: 0;
+    }
+    body.halaman-tentang.site-navbar-page .bc-1 {
+        width: calc((370 * var(--ut)) + (32 * var(--u)));
+    }
+    body.halaman-tentang.site-navbar-page .bc-2 {
+        width: calc((340 * var(--ut)) + (22 * var(--u)));
+    }
+    body.halaman-tentang.site-navbar-page .bc-3 {
+        width: calc((310 * var(--ut)) + (32 * var(--u)));
+    }
+    body.halaman-tentang.site-navbar-page .about-card h2,
+    body.halaman-tentang.site-navbar-page .about-card p,
+    body.halaman-tentang.site-navbar-page .about-benefits > h2,
+    body.halaman-tentang.site-navbar-page .benefit-card .benefit-title,
+    body.halaman-tentang.site-navbar-page .benefit-card .benefit-desc {
+        font-size: var(--about-font);
     }
 }
