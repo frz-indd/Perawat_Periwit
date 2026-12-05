@@ -11,49 +11,16 @@
     Require all denied
 </FilesMatch>
 
-# Satu halaman error interaktif untuk seluruh error HTTP 4xx dan 5xx.
-# Tetap berupa HTML statis agar dapat ditampilkan saat PHP sedang bermasalah.
-# Error dari lapisan infrastruktur hosting/jaringan mungkin tidak melewati Apache.
-ErrorDocument 400 /server-penuh.html?code=400
-ErrorDocument 401 /server-penuh.html?code=401
-ErrorDocument 402 /server-penuh.html?code=402
-ErrorDocument 403 /server-penuh.html?code=403
-ErrorDocument 404 /server-penuh.html?code=404
-ErrorDocument 405 /server-penuh.html?code=405
-ErrorDocument 406 /server-penuh.html?code=406
-ErrorDocument 407 /server-penuh.html?code=407
-ErrorDocument 408 /server-penuh.html?code=408
-ErrorDocument 409 /server-penuh.html?code=409
-ErrorDocument 410 /server-penuh.html?code=410
-ErrorDocument 411 /server-penuh.html?code=411
-ErrorDocument 412 /server-penuh.html?code=412
-ErrorDocument 413 /server-penuh.html?code=413
-ErrorDocument 414 /server-penuh.html?code=414
-ErrorDocument 415 /server-penuh.html?code=415
-ErrorDocument 416 /server-penuh.html?code=416
-ErrorDocument 417 /server-penuh.html?code=417
-ErrorDocument 418 /server-penuh.html?code=418
-ErrorDocument 421 /server-penuh.html?code=421
-ErrorDocument 422 /server-penuh.html?code=422
-ErrorDocument 423 /server-penuh.html?code=423
-ErrorDocument 424 /server-penuh.html?code=424
-ErrorDocument 425 /server-penuh.html?code=425
-ErrorDocument 426 /server-penuh.html?code=426
-ErrorDocument 428 /server-penuh.html?code=428
-ErrorDocument 429 /server-penuh.html?code=429
-ErrorDocument 431 /server-penuh.html?code=431
-ErrorDocument 451 /server-penuh.html?code=451
-ErrorDocument 500 /server-penuh.html?code=500
-ErrorDocument 501 /server-penuh.html?code=501
-ErrorDocument 502 /server-penuh.html?code=502
-ErrorDocument 503 /server-penuh.html?code=503
-ErrorDocument 504 /server-penuh.html?code=504
-ErrorDocument 505 /server-penuh.html?code=505
-ErrorDocument 506 /server-penuh.html?code=506
-ErrorDocument 507 /server-penuh.html?code=507
-ErrorDocument 508 /server-penuh.html?code=508
-ErrorDocument 510 /server-penuh.html?code=510
-ErrorDocument 511 /server-penuh.html?code=511
+# Halaman statis ketika Apache masih dapat menyajikan file, tetapi aplikasi mengalami error.
+# Tidak dapat menangani gangguan total jaringan/hosting atau error yang dibuat di luar Apache.
+ErrorDocument 500 /server-penuh.html
+ErrorDocument 502 /server-penuh.html
+ErrorDocument 503 /server-penuh.html
+ErrorDocument 504 /server-penuh.html
+ErrorDocument 508 /server-penuh.html
+
+# Custom 404 page (local static HTML).
+ErrorDocument 404 /server-penuh.html
 
 RewriteEngine On
 RewriteRule ^search/?$ FrontEnd/pages/hasil_pencarian.php [QSA,L]
