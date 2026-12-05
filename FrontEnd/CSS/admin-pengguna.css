@@ -209,3 +209,23 @@ body.admin-resource-users .user-footer{margin:32px 0 0;gap:20px}
 
 /* Status aktivitas pengguna */
 .user-name-cell{display:inline-flex;align-items:center;flex-wrap:wrap;gap:7px;min-width:0}.user-presence{display:inline-flex;align-items:center;gap:5px;font-size:10px;line-height:1.35;white-space:nowrap;font-weight:500}.user-presence i{display:inline-block;width:9px;height:9px;border-radius:50%;flex:0 0 9px}.user-presence--online{color:#16845b}.user-presence--online i{background:#16a36a}.user-presence--offline{color:#737b80}.user-presence--offline i{background:#9ca3af}
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+
+
+/* Status pengguna: susunan dan indikator mengikuti screenshot referensi. */
+body.admin-resource-users .user-name-cell{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;min-width:0;line-height:1.35}
+body.admin-resource-users .user-name-line{display:flex;align-items:center;gap:7px;min-width:0;max-width:100%}
+body.admin-resource-users .user-name-text{min-width:0;overflow-wrap:anywhere}
+body.admin-resource-users .user-presence{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;font-size:10px;line-height:1.2;white-space:nowrap;font-weight:500}
+body.admin-resource-users .user-presence i{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+body.admin-resource-users .user-presence--online{color:#16845b}
+body.admin-resource-users .user-presence--online i{background:#16a36a}
+body.admin-resource-users .user-presence--offline{width:10px;height:10px;gap:0}
+body.admin-resource-users .user-presence--offline i{width:10px;height:10px;background:#d1d5d8}
+body.admin-resource-users .user-presence--offline{font-size:0}
+body.admin-resource-users .user-last-seen{display:block;margin-top:1px;color:#222;font:400 9px/1.25 'Poppins',sans-serif;white-space:nowrap}
+=======
+>>>>>>> 759d3dd77d3695c0b9a295fdf96cbdda3b2375e2
+>>>>>>> a1a7b1f7b167d59a9b6470280be8763ec780d5de
