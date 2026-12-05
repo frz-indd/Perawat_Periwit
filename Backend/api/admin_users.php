@@ -156,14 +156,26 @@ try {
     $result = $dataStmt->get_result();
 
     $users = [];
-    while ($row = $result->fetch_assoc()) {
+    $pageRows = [];
+    while ($row = $result->fetch_assoc()) { $pageRows[] = $row; }
+    $presenceByUser = [];
+    // Jika tabel presence belum tersedia, daftar pengguna tetap dapat dimuat.
+    try {
+        $presenceResult = $conn->query("SELECT `user_id`, MAX(`last_seen`) AS last_seen FROM `user_presence` GROUP BY `user_id`");
+        while ($presenceRow = $presenceResult->fetch_assoc()) $presenceByUser[(int)$presenceRow['user_id']] = (string)$presenceRow['last_seen'];
+    } catch (Throwable $presenceError) { error_log('User presence read warning: '.$presenceError->getMessage()); }
+    foreach ($pageRows as $row) {
+        $lastSeen = $presenceByUser[(int)$row['id']] ?? null;
+        $isOnline = $lastSeen !== null && strtotime($lastSeen) !== false && strtotime($lastSeen) >= (time() - 90);
         $users[] = [
             'id' => (int) $row['id'],
             'nama' => (string) ($row['nama'] ?? ''),
             'email' => (string) ($row['email'] ?? ''),
             'no_telepon' => $row['no_telepon'] !== null ? (string) $row['no_telepon'] : null,
             'role' => (string) ($row['role'] ?? 'user'),
-            'created_at' => adminUsersFormatDate(isset($row['created_at_raw']) ? (string) $row['created_at_raw'] : null)
+            'created_at' => adminUsersFormatDate(isset($row['created_at_raw']) ? (string) $row['created_at_raw'] : null),
+            'is_online' => $isOnline,
+            'last_seen' => $lastSeen
         ];
     }
     $dataStmt->close();

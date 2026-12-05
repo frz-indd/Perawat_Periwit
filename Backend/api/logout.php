@@ -19,6 +19,16 @@ if (
     exit("Sesi tidak valid. Silakan coba lagi.");
 }
 
+// Hapus kehadiran perangkat/sesi ini. Sesi pada perangkat lain tetap online.
+try {
+    require_once __DIR__ . "/../database/koneksi.php";
+    if (isset($conn) && $conn instanceof mysqli && !empty($_SESSION["id_user"])) {
+        $presenceKey = hash("sha256", session_id());
+        $deletePresence = $conn->prepare("DELETE FROM `user_presence` WHERE `session_key` = ?");
+        if ($deletePresence) { $deletePresence->bind_param("s", $presenceKey); $deletePresence->execute(); $deletePresence->close(); }
+    }
+} catch (Throwable $presenceError) { error_log("Logout presence cleanup: " . $presenceError->getMessage()); }
+
 $_SESSION = [];
 
 if (ini_get("session.use_cookies")) {
