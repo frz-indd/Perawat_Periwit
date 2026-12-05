@@ -1,4 +1,5 @@
 0<?php
+date_default_timezone_set('Asia/Jakarta');
 header("Content-Type: application/json; charset=utf-8");
 
 require_once __DIR__ . "/google_oauth_helpers.php";
@@ -190,6 +191,14 @@ try {
   $_SESSION["id_user"] = (int) $userId;
   $_SESSION["nama_user"] = $userName;
   $_SESSION["email"] = $userEmail;
+
+  try {
+    $conn->query("CREATE TABLE IF NOT EXISTS `user_presence` (`session_key` CHAR(64) NOT NULL, `user_id` INT NOT NULL, `last_seen` DATETIME NOT NULL, PRIMARY KEY (`session_key`), KEY `idx_user_presence_user_seen` (`user_id`, `last_seen`)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $presenceKey = hash("sha256", session_id());
+    $presenceStmt = $conn->prepare("INSERT INTO `user_presence` (`session_key`,`user_id`,`last_seen`) VALUES (?,?,?) ON DUPLICATE KEY UPDATE `user_id`=VALUES(`user_id`), `last_seen`=VALUES(`last_seen`)");
+    $presenceNow = date("Y-m-d H:i:s");
+    $presenceStmt->bind_param("sis", $presenceKey, $userId, $presenceNow); $presenceStmt->execute(); $presenceStmt->close();
+  } catch (Throwable $presenceError) { error_log("Google login presence update: " . $presenceError->getMessage()); }
 
   header("Location: ../../index.php", true, 303);
   exit;

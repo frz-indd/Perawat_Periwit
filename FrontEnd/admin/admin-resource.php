@@ -398,7 +398,7 @@ async function loadUsers(page=1,search=userQuery){
    pageChunks.push({page:apiPage,data:Array.isArray(nextResult.data)?nextResult.data:[]});
   }
   const data=pageChunks.flatMap(chunk=>chunk.data.map((row,index)=>({row,number:(chunk.page-1)*userPageSize+index+1}))).filter(item=>item.number>=absoluteStart&&item.number<=absoluteEnd);
-  tbody.innerHTML=data.length?data.map(x=>'<tr><td data-label="No">'+x.number+'</td><td data-label="Nama">'+esc(x.row.nama||'-')+'</td><td data-label="Email">'+esc(x.row.email||x.row.no_telepon||'-')+'</td></tr>').join(''):'<tr><td colspan="3" class="user-no-data">Tidak ada data pengguna.</td></tr>';
+  tbody.innerHTML=data.length?data.map(x=>{const online=Boolean(x.row.is_online);const last=x.row.last_seen?new Date(String(x.row.last_seen).replace(' ','T')+'+07:00'):null;const lastText=last&&!Number.isNaN(last.getTime())?new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'short'}).format(last):'belum pernah online';const status=online?'<span class="user-presence user-presence--online"><i></i>online</span>':'<span class="user-presence user-presence--offline"><i></i>'+(x.row.last_seen?'terakhir dilihat '+lastText:'offline')+'</span>';return '<tr><td data-label="No">'+x.number+'</td><td data-label="Nama"><span class="user-name-cell">'+esc(x.row.nama||'-')+status+'</span></td><td data-label="Email">'+esc(x.row.email||x.row.no_telepon||'-')+'</td></tr>';}).join(''):'<tr><td colspan="3" class="user-no-data">Tidak ada data pengguna.</td></tr>';
   document.getElementById('userRange').textContent=data.length?'Menampilkan '+data[0].number+'-'+data[data.length-1].number+' dari '+userPageRangeEnd+' data':'Menampilkan 0-0 dari 0 data';
   const totalSummary=document.getElementById('userTotalSummary');if(totalSummary)totalSummary.textContent='Total pengguna: '+userTotalUsers;
   userRenderPagination();
@@ -415,6 +415,9 @@ function setupUsers(){
  rangeModal.querySelectorAll('[data-user-range-close]').forEach(el=>el.addEventListener('click',closeRange));
  document.getElementById('userRangeApply').addEventListener('click',()=>{const from=Number(rangeStart.value),to=Number(rangeEnd.value),error=document.getElementById('userRangeError');if(!Number.isInteger(from)||!Number.isInteger(to)||from<1||to<from||to>userTotal){error.textContent='Masukkan rentang baris dari 1 sampai '+Math.max(1,userTotal)+'.';return;}userPageRangeStart=from;userPageRangeEnd=to;userRangeCustom=true;userPage=1;closeRange();loadUsers(1,userQuery);});
  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeRange();});
+ // Status online/offline diperbarui otomatis tanpa mengubah halaman/pencarian aktif.
+ if(window.userPresenceRefreshTimer)clearInterval(window.userPresenceRefreshTimer);
+ window.userPresenceRefreshTimer=setInterval(()=>{if(!document.hidden)loadUsers(userPage,userQuery);},15000);
 }
 
 

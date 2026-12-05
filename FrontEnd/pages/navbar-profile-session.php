@@ -54,3 +54,17 @@ function fotoNavbarMarkup(string $fotoOverride = ''): string
     $src = htmlspecialchars($foto, ENT_QUOTES, 'UTF-8');
     return '<img class="ep-ikon__foto" src="' . $src . '" alt="" referrerpolicy="no-referrer" onerror="this.parentNode.classList.remove(\'ada-foto\');this.remove()">';
 }
+
+
+// Kirim heartbeat dari setiap halaman pengguna yang memuat navbar bersama.
+// Script dikeluarkan setelah seluruh HTML agar tidak mengganggu doctype/layout.
+if (!empty($_SESSION['id_user'])) {
+    $presenceScriptPath = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
+    $presenceScriptBase = preg_replace('~/FrontEnd/pages/[^/]+$~', '', $presenceScriptPath);
+    if (!is_string($presenceScriptBase) || $presenceScriptBase === $presenceScriptPath) $presenceScriptBase = rtrim(str_replace('\\', '/', dirname($presenceScriptPath)), '/');
+    $presenceEndpoint = rtrim($presenceScriptBase, '/') . '/Backend/api/user_presence.php';
+    register_shutdown_function(static function () use ($presenceEndpoint): void {
+        $endpointJson = json_encode($presenceEndpoint, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+        echo "\n<script>\n(()=>{const endpoint=" . $endpointJson . ";let busy=false;const beat=()=>{if(busy||document.visibilityState==='prerender')return;busy=true;fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest'}}).catch(()=>{}).finally(()=>{busy=false;});};beat();const timer=setInterval(beat,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat();});window.addEventListener('pagehide',()=>{clearInterval(timer);});})();\n</script>\n";
+    });
+}
