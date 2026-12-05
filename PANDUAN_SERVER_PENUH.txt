@@ -1,15 +1,31 @@
-PENANGANAN HALAMAN ERROR — EXPLORE MAJAKU
-==========================================
+HALAMAN ERROR INTERAKTIF — EXPLORE MAJAKU
+===========================================
 
-Perbaikan ini memulihkan .htaccess dari versi proyek dasar, lalu menambahkan hanya pemetaan 404 yang sederhana. Pemetaan 5xx bawaan proyek (500, 502, 503, 504, 508) dipertahankan.
+File utama:
+- server-penuh.html : halaman error mandiri, tanpa PHP dan tanpa dependensi JavaScript eksternal.
+- .htaccess         : pemetaan kode HTTP ke halaman statis.
 
-PENTING: Jangan menggabungkan banyak kode ErrorDocument dengan query string di konfigurasi hosting sebelum diuji. Pada hosting ini konfigurasi sebelumnya menyebabkan error .htaccess.
+Tampilan dan interaksi:
+- Panel akuarium kaca dengan efek cahaya dan pantulan.
+- Angka error 3D bergaya kaca.
+- Air bergerak, garis permukaan air, riak, gelembung, ikan, kepiting, tanaman, batu, dan pasir.
+- Angka dapat ditarik dengan mouse/layar sentuh dan dilempar kembali.
+- Aqua Controls: Send a wave, Shake window, Tilt mode, Toss a digit, Water level, dan Gravity.
+- Kode dan pesan menyesuaikan query ?code= dan mendukung berbagai kode 4xx/5xx.
 
-Deploy:
-1. Backup .htaccess yang sekarang di htdocs.
-2. Upload .htaccess dari ZIP ini ke root htdocs, sejajar dengan index.php dan server-penuh.html.
-3. Upload server-penuh.html ke lokasi yang sama.
-4. Tes langsung: https://domainkamu/server-penuh.html?code=404
-5. Tes URL yang tidak ada untuk memeriksa ErrorDocument 404.
+Pemasangan:
+1. Backup .htaccess yang sedang aktif di root htdocs.
+2. Ekstrak ZIP proyek.
+3. Upload isi folder Perawat_Periwit ke root htdocs (jangan upload folder pembungkusnya).
+4. Pastikan .htaccess, index.php, dan server-penuh.html berada sejajar di root htdocs.
+5. Tes file langsung:
+   https://domainkamu/server-penuh.html?code=404
+   https://domainkamu/server-penuh.html?code=503
+6. Tes URL yang tidak ada untuk memeriksa ErrorDocument 404.
 
-Catatan: Error 502/503/504 yang dihasilkan oleh lapisan infrastruktur InfinityFree mungkin tetap memakai halaman hosting. ErrorDocument hanya bekerja jika permintaan masih ditangani Apache dan file statis bisa disajikan.
+PENTING:
+- Tes URL server-penuh.html secara langsung terlebih dahulu. Jika halaman langsung tidak tampil, periksa lokasi upload dan izin file.
+- Jika muncul pesan Internal Server Error setelah upload .htaccess, segera pulihkan backup .htaccess. Hosting dapat memiliki batasan konfigurasi sendiri.
+- ErrorDocument hanya dapat bekerja jika permintaan masih ditangani Apache dan Apache masih dapat menyajikan file statis.
+- Error yang dibuat oleh proxy/infrastruktur InfinityFree sebelum permintaan mencapai Apache, atau gangguan total hosting/jaringan, tidak dapat dipaksa menampilkan halaman dari proyek ini.
+- Pemetaan status 401 dapat dipengaruhi mekanisme autentikasi server; uji di hosting setelah deploy.
