@@ -11,6 +11,14 @@
     Require all denied
 </FilesMatch>
 
+# Halaman statis ketika Apache masih dapat menyajikan file, tetapi aplikasi mengalami error.
+# Tidak dapat menangani gangguan total jaringan/hosting atau error yang dibuat di luar Apache.
+ErrorDocument 500 /server-penuh.html
+ErrorDocument 502 /server-penuh.html
+ErrorDocument 503 /server-penuh.html
+ErrorDocument 504 /server-penuh.html
+ErrorDocument 508 /server-penuh.html
+
 RewriteEngine On
 RewriteRule ^search/?$ FrontEnd/pages/hasil_pencarian.php [QSA,L]
 RewriteRule ^api/destinations/search/?$ Backend/api/destinations_search.php [QSA,L]

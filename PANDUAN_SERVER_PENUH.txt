@@ -1,0 +1,30 @@
+PENANGANAN GANGGUAN SERVER - EXPLORE MAJAKU
+=============================================
+
+File yang ditambahkan:
+- server-penuh.html: halaman statis untuk ErrorDocument Apache.
+- FrontEnd/Js/server-health.js: popup saat browser mendeteksi respons server 5xx berulang atau koneksi gagal.
+- .htaccess: aturan ErrorDocument untuk 500, 502, 503, 504, dan 508.
+- File PHP di FrontEnd serta index.php: memuat script pemantauan di sisi browser.
+
+CARA DEPLOY KE INFINITYFREE
+1. Backup folder website yang saat ini ada di htdocs.
+2. Ekstrak ZIP ini di komputer.
+3. Upload file server-penuh.html ke folder htdocs (sejajar dengan index.php).
+4. Upload/replace .htaccess di htdocs. Jika sudah punya perubahan .htaccess yang lebih baru di hosting, gabungkan aturan ErrorDocument secara manual; jangan menimpa aturan lain.
+5. Upload folder FrontEnd/Js/server-health.js.
+6. Upload file PHP FrontEnd yang sudah disisipi script, dan index.php.
+7. Tes website normal, lalu tes halaman statis dengan membuka /server-penuh.html.
+
+BATASAN PENTING
+- Ini bukan pembaca kapasitas CPU/RAM/entry-process InfinityFree. Hosting gratis tidak memberi aplikasi PHP akses langsung ke metrik internal tersebut.
+- Popup bekerja hanya jika halaman sudah berhasil dimuat di browser dan JavaScript berjalan.
+- ErrorDocument bekerja hanya jika server web masih dapat melayani file statis dan mengizinkan ErrorDocument kustom. Error 502/503/504/508 yang dibuat oleh lapisan infrastruktur di luar Apache mungkin tetap memakai halaman error milik hosting.
+- Jika seluruh server/jaringan mati, browser tidak dapat mengambil halaman dari hosting ini. Untuk notifikasi saat website benar-benar tidak dapat dijangkau, dibutuhkan layanan monitoring eksternal yang memeriksa URL dari luar.
+- Popup dipicu setelah dua respons 5xx (500/502/503/504/508) dalam rentang 12 detik untuk mengurangi false positive. Kegagalan fetch jaringan saat browser masih online juga memunculkan popup.
+- Popup tidak menyimpan atau mengirim ulang formulir pengguna. Sebelum mencoba ulang, pastikan tindakan sebelumnya belum berhasil agar tidak terjadi pengiriman ganda.
+
+Uji coba yang disarankan:
+- Buka halaman normal dan pastikan tidak ada popup.
+- Buka /server-penuh.html dan pastikan halaman statis tampil.
+- Jangan sengaja memicu error server di website produksi. Uji ErrorDocument di lingkungan lokal/staging terlebih dahulu.

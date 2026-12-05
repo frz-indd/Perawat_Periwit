@@ -594,5 +594,6 @@ function e(string $value): string
 
     <?php endif; ?>
 
+<script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>
 </html>

@@ -376,5 +376,6 @@ function compactReviewCount(int $count): string
             }
         }
     </script>
+<script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>
 </html>

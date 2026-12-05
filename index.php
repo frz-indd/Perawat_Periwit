@@ -374,5 +374,6 @@ $destinasiLain = array_slice($wisata, 4, 4);
     </script>
 
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
+<script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>
 </html>
