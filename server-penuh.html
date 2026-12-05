@@ -1,133 +1,134 @@
 <!doctype html>
 <html lang="id">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#071b24">
-<meta name="robots" content="noindex,nofollow">
-<title>Explore Majaku — This page sank</title>
-<style>
-:root{--ice:#e9fbff;--muted:#9bb8c3;--glass:rgba(205,239,245,.105);--edge:rgba(219,248,255,.24);--aqua:#8fe8e2}
-*{box-sizing:border-box}
-html,body{margin:0;width:100%;min-height:100%;overflow:hidden;background:#06151e;color:var(--ice);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-body{height:100svh;position:relative;background:radial-gradient(ellipse at 50% 30%,#163e4a 0,#0b2733 42%,#06151e 100%);isolation:isolate}
-#scene{position:absolute;inset:0;width:100%;height:100%;z-index:0}
-.vignette{position:absolute;inset:0;pointer-events:none;z-index:1;background:radial-gradient(ellipse at 50% 44%,transparent 35%,rgba(0,7,12,.45) 100%)}
-.topbar{position:absolute;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:24px clamp(20px,4vw,56px)}
-.brand{color:#eafaff;text-decoration:none;font-size:12px;letter-spacing:.2em;font-weight:800}.brand span{color:#8fe8df}
-.location{display:flex;align-items:center;gap:9px;color:#aac4cc;font-size:10px;letter-spacing:.15em;text-transform:uppercase}.dot{width:6px;height:6px;background:#8ee8d9;border-radius:50%;box-shadow:0 0 14px #8ee8d9}
-.content{position:absolute;inset:0;z-index:2;display:grid;place-items:center;padding:80px 24px 60px;pointer-events:none}
-.stage{position:relative;width:min(900px,74vw);height:min(590px,67vh);min-height:390px;pointer-events:auto;filter:drop-shadow(0 35px 60px rgba(0,0,0,.4))}
-.tank{position:absolute;inset:0;border-radius:34px;overflow:hidden;border:1px solid rgba(218,250,255,.45);background:linear-gradient(145deg,rgba(216,250,255,.13),rgba(90,170,188,.045) 28%,rgba(7,38,52,.25) 70%,rgba(198,246,250,.08));box-shadow:inset 0 2px 2px rgba(255,255,255,.38),inset 0 -20px 50px rgba(0,7,15,.4),0 0 0 7px rgba(214,247,255,.025),0 30px 90px rgba(0,0,0,.32);backdrop-filter:blur(3px)}
-.tank:before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.18),transparent 16%,transparent 77%,rgba(208,249,255,.11)),linear-gradient(180deg,rgba(230,255,255,.08),transparent 22%,transparent 78%,rgba(0,8,15,.23));box-shadow:inset 0 1px 0 rgba(255,255,255,.48)}
-.tank:after{content:"";position:absolute;z-index:4;top:0;left:8%;height:100%;width:1px;background:linear-gradient(transparent,rgba(255,255,255,.18),transparent)}
-#tankCanvas{width:100%;height:100%;display:block}
-.brandmark{position:absolute;left:25px;top:22px;z-index:5;font-size:9px;letter-spacing:.24em;color:rgba(222,249,251,.54);font-weight:700}
-.water-reflection{position:absolute;left:50%;transform:translateX(-50%);bottom:-46px;width:78%;height:65px;border-radius:50%;z-index:-1;background:radial-gradient(ellipse,rgba(98,219,220,.2),rgba(38,117,137,.09) 40%,transparent 72%);filter:blur(10px)}
-.hero{position:absolute;left:0;right:0;top:15%;z-index:3;text-align:center;pointer-events:none}
-.eyebrow{font-size:10px;letter-spacing:.32em;font-weight:700;color:#b2d9df;margin:0 0 4px;text-transform:uppercase}
-.digits{display:flex;align-items:center;justify-content:center;gap:clamp(0px,1vw,12px);height:clamp(150px,25vw,250px);perspective:1000px;pointer-events:none}
-.digit{position:relative;display:inline-grid;place-items:center;font-size:clamp(145px,24vw,252px);font-weight:950;line-height:.8;letter-spacing:-.105em;padding-right:.09em;user-select:none;cursor:grab;pointer-events:auto;touch-action:none;transform-style:preserve-3d;color:transparent;background:linear-gradient(155deg,#fff 0%,#d9faff 17%,#8fcbd5 33%,#f5ffff 48%,#75aebc 68%,#e7fcff 82%,#4c8999 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-stroke:1px rgba(239,255,255,.58);filter:drop-shadow(0 5px 2px rgba(255,255,255,.14)) drop-shadow(0 16px 13px rgba(0,0,0,.38));text-shadow:1px 1px 0 #9dcbd1,2px 3px 0 #6eabb7,4px 5px 0 #427f91,6px 8px 0 #28596e,9px 13px 14px rgba(0,0,0,.38)}
-.digit:before{content:attr(data-digit);position:absolute;inset:0;z-index:-1;color:rgba(107,169,184,.5);transform:translate3d(8px,12px,-22px);filter:blur(.2px);-webkit-text-stroke:1px rgba(207,250,255,.23)}
-.digit:active{cursor:grabbing}
-.headline{font-size:clamp(23px,3.1vw,36px);font-weight:650;letter-spacing:-.045em;margin:10px 0 8px;text-shadow:0 4px 20px rgba(0,0,0,.35)}
-.message{max-width:450px;margin:0 auto;color:#b8d2d9;font-size:13px;line-height:1.7;padding:0 14px}
-.actions{display:flex;justify-content:center;gap:10px;margin-top:19px;pointer-events:auto}
-.btn{border:1px solid rgba(223,249,255,.25);border-radius:999px;padding:10px 17px;background:rgba(220,248,255,.09);color:#effcff;text-decoration:none;font-size:11px;font-weight:700;backdrop-filter:blur(16px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18);cursor:pointer}
-.btn.primary{background:rgba(145,231,221,.19);border-color:rgba(158,244,230,.48)}
-.controls{position:absolute;left:clamp(18px,4vw,54px);top:50%;transform:translateY(-42%);z-index:6;width:218px;padding:17px;border:1px solid var(--edge);border-radius:20px;background:linear-gradient(145deg,rgba(215,245,250,.16),rgba(137,194,207,.055));backdrop-filter:blur(24px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 18px 50px rgba(0,0,0,.2)}
-.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}.panel-title{font-size:10px;letter-spacing:.2em;font-weight:800;color:#e2f8fa}.live{font-size:8px;letter-spacing:.12em;color:#a6e5dc}
-.control-btn{width:100%;display:flex;align-items:center;gap:9px;text-align:left;margin:6px 0;padding:9px 10px;border-radius:10px;border:1px solid rgba(219,248,255,.13);background:rgba(221,249,255,.055);color:#dff4f6;font:inherit;font-size:10px;font-weight:600;cursor:pointer;transition:.18s}
-.control-btn:hover,.control-btn.active{background:rgba(144,225,218,.17);border-color:rgba(159,244,232,.35)}
-.control-btn .ico{width:16px;text-align:center;color:#a7e7e0;font-size:13px}
-.range{margin-top:13px}.range label{display:flex;justify-content:space-between;color:#c8e3e7;font-size:9px;margin-bottom:7px}.range output{color:#9ee7df}
-input[type=range]{width:100%;height:3px;accent-color:#9be7dc;cursor:pointer}
-.panel-foot{display:flex;justify-content:space-between;border-top:1px solid rgba(220,248,255,.13);padding-top:11px;margin-top:13px;color:#8fb4bd;font-size:8px;letter-spacing:.12em}
-.hint{position:absolute;right:clamp(20px,4vw,54px);bottom:24px;z-index:5;color:rgba(205,234,238,.62);font-size:9px;letter-spacing:.13em;text-transform:uppercase}
-@media(max-width:900px){.stage{width:min(760px,88vw);height:min(540px,65vh)}.controls{top:auto;bottom:14px;left:50%;transform:translateX(-50%);width:min(540px,calc(100vw - 32px));padding:10px 13px}.panel-head{margin-bottom:6px}.control-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.control-btn{justify-content:center;text-align:center;margin:2px 0;padding:8px 4px;font-size:9px}.control-btn .ico{display:none}.range-wrap{display:grid;grid-template-columns:1fr 1fr;gap:18px}.range{margin-top:8px}.panel-foot{display:none}.hint{display:none}}
-@media(max-width:560px){.topbar{padding:18px}.location{font-size:8px}.content{padding:65px 12px 190px}.stage{width:96vw;height:440px;min-height:0}.tank{border-radius:25px}.hero{top:18%}.digits{height:145px}.digit{font-size:clamp(120px,34vw,170px)}.headline{font-size:23px;margin-top:5px}.message{font-size:11px;max-width:320px}.actions{margin-top:14px}.btn{padding:9px 13px;font-size:10px}.controls{bottom:10px;padding:9px 11px}.control-grid{grid-template-columns:repeat(4,1fr)}.control-btn{font-size:8px;padding:8px 2px}.range-wrap{gap:12px}.range label{font-size:8px}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#071e2b">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Explore Majaku — Halaman tidak ditemukan</title>
+  <style>
+    :root{color-scheme:dark;--ink:#effcff;--muted:#a5c7d0;--glass:rgba(221,249,255,.105);--edge:rgba(226,250,255,.22);--accent:#9af3e4}
+    *{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;overflow:hidden;background:#061b29;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    body{min-height:100svh;isolation:isolate;background:radial-gradient(ellipse at 50% 5%,#164c5d 0%,#0b2d40 42%,#061a29 100%)}
+    #ocean{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:-1;touch-action:none}
+    .grain{position:fixed;inset:0;pointer-events:none;opacity:.12;z-index:-1;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+    .topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:clamp(18px,3vw,34px) clamp(20px,5vw,68px);z-index:3}
+    .brand{font-size:13px;font-weight:750;letter-spacing:.18em;text-transform:uppercase;color:#e9ffff;text-decoration:none}.brand span{color:var(--accent)}
+    .status{display:flex;align-items:center;gap:9px;color:#b8d8df;font-size:11px;letter-spacing:.14em;text-transform:uppercase}.pulse{width:7px;height:7px;border-radius:50%;background:#a0f0d9;box-shadow:0 0 14px #8cf7e0}
+    .scene{position:relative;min-height:100svh;display:grid;place-items:center;padding:100px 22px 112px;pointer-events:none}
+    .hero{width:min(100%,980px);text-align:center;position:relative;z-index:1;pointer-events:none;transform:translateY(-1vh)}
+    .eyebrow{margin:0 0 8px;color:#a6d9df;font-size:clamp(10px,1.1vw,12px);font-weight:650;letter-spacing:.32em;text-transform:uppercase}
+    .error-number{display:flex;justify-content:center;align-items:center;gap:clamp(0px,1vw,12px);font-size:clamp(112px,27vw,330px);font-weight:900;line-height:.88;letter-spacing:-.105em;perspective:900px;filter:drop-shadow(0 25px 26px rgba(0,0,0,.28));user-select:none}
+    .error-number span{display:inline-block;position:relative;cursor:grab;pointer-events:auto;touch-action:none;transform-style:preserve-3d;background:linear-gradient(160deg,#f4ffff 0%,#bceef0 26%,#6db7c5 56%,#e4ffff 74%,#79c6cf 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:1px rgba(226,255,255,.34);text-shadow:0 1px 0 #8ccbd0,0 3px 0 #4e9aa7,0 6px 0 #286c7e,0 10px 0 #164b60,0 18px 28px rgba(0,0,0,.28);transition:filter .2s}
+    .error-number span:active{cursor:grabbing;filter:brightness(1.18)}
+    .headline{margin:clamp(18px,3vw,34px) 0 9px;font-size:clamp(22px,4vw,38px);font-weight:650;letter-spacing:-.045em;text-shadow:0 4px 24px rgba(0,0,0,.25)}
+    .message{max-width:520px;margin:0 auto;color:#b6d4dc;font-size:clamp(13px,1.5vw,16px);line-height:1.75}
+    .actions{display:flex;justify-content:center;gap:11px;margin-top:26px;pointer-events:auto;flex-wrap:wrap}
+    .btn{border:1px solid rgba(224,252,255,.26);border-radius:999px;padding:12px 20px;color:#efffff;text-decoration:none;font-size:13px;font-weight:650;background:rgba(217,248,255,.10);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 30px rgba(0,0,0,.13);transition:transform .2s,background .2s,border-color .2s;cursor:pointer}
+    .btn:hover{transform:translateY(-2px);background:rgba(217,248,255,.18);border-color:rgba(224,252,255,.5)}.btn.primary{background:linear-gradient(135deg,rgba(150,243,224,.28),rgba(113,194,216,.2));border-color:rgba(171,255,235,.5)}
+    .glass-panel{position:fixed;right:clamp(16px,3vw,38px);bottom:clamp(16px,3vw,30px);z-index:4;width:min(290px,calc(100vw - 32px));padding:15px 16px 14px;border:1px solid var(--edge);border-radius:19px;background:linear-gradient(145deg,rgba(230,252,255,.15),rgba(170,226,238,.055));backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 18px 55px rgba(0,0,0,.18)}
+    .panel-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.panel-title{font-size:10px;letter-spacing:.19em;text-transform:uppercase;color:#c8e8ed;font-weight:750}.panel-tag{font-size:10px;color:#a6d9d9;border:1px solid rgba(166,238,226,.28);border-radius:999px;padding:4px 8px}
+    .control-row{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#d9eff1;font-size:12px;margin:10px 0}.control-row small{color:#a7c9d0;font-size:11px}.switch{width:34px;height:19px;border:1px solid rgba(210,250,255,.28);border-radius:20px;background:rgba(153,238,219,.28);position:relative;cursor:pointer}.switch:after{content:"";position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#c5fff0;box-shadow:0 0 8px #9cf3e0;transition:all .2s}.switch[aria-pressed="false"]{background:rgba(255,255,255,.1)}.switch[aria-pressed="false"]:after{right:17px;background:#b6cdd2;box-shadow:none}
+    .panel-foot{border-top:1px solid rgba(226,250,255,.12);padding-top:10px;margin-top:11px;display:flex;justify-content:space-between;color:#9fc4cc;font-size:10px;letter-spacing:.04em}.hint{position:fixed;left:clamp(20px,4vw,50px);bottom:clamp(22px,3vw,34px);z-index:2;color:rgba(196,228,232,.68);font-size:11px;letter-spacing:.06em}.hint b{color:#d9fffa;font-weight:600}
+    .waterline{position:fixed;left:0;right:0;bottom:0;height:33vh;z-index:-1;pointer-events:none;background:linear-gradient(180deg,transparent,rgba(17,99,119,.14) 20%,rgba(5,37,56,.55) 100%)}
+    @media(max-width:640px){.topbar{padding:18px 18px}.status{font-size:9px}.scene{padding:90px 14px 190px}.hero{transform:translateY(-5vh)}.error-number{font-size:clamp(112px,32vw,205px);gap:0}.headline{font-size:25px}.message{max-width:340px}.glass-panel{left:16px;right:16px;bottom:14px;width:auto;padding:11px 14px}.control-row{margin:7px 0}.panel-foot{padding-top:8px;margin-top:8px}.hint{display:none}.actions{margin-top:20px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+  </style>
 </head>
 <body>
-<canvas id="scene" aria-hidden="true"></canvas><div class="vignette"></div>
-<header class="topbar"><a class="brand" href="index.php">EXPLORE <span>MAJAKU</span></a><div class="location"><i class="dot"></i> SOMEWHERE BENEATH THE SURFACE</div></header>
-<main class="content">
- <section class="stage" id="stage">
-  <div class="tank"><canvas id="tankCanvas" aria-hidden="true"></canvas><div class="brandmark">AQUATIC ERROR DISPLAY · 01</div></div>
-  <div class="water-reflection"></div>
-  <div class="hero">
-   <p class="eyebrow" id="eyebrow">A LITTLE DETOUR</p>
-   <div class="digits" id="digits" aria-label="404"></div>
-   <h1 class="headline" id="headline">This page sank.</h1>
-   <p class="message" id="message">The page you are looking for drifted below the surface.</p>
-   <div class="actions"><a class="btn primary" href="index.php">Back to Explore Majaku</a><button class="btn" id="retry" type="button">Try again</button></div>
-  </div>
- </section>
-</main>
-<aside class="controls">
- <div class="panel-head"><span class="panel-title">AQUA CONTROLS</span><span class="live">● LIVE</span></div>
- <div class="control-grid">
-  <button class="control-btn" id="wave"><span class="ico">〰</span>Send a wave</button>
-  <button class="control-btn" id="shake"><span class="ico">↔</span>Shake window</button>
-  <button class="control-btn" id="tilt"><span class="ico">◇</span>Tilt mode</button>
-  <button class="control-btn" id="toss"><span class="ico">↗</span>Toss a digit</button>
- </div>
- <div class="range-wrap">
-  <div class="range"><label for="waterLevel">Water level <output id="waterValue">58%</output></label><input id="waterLevel" type="range" min="25" max="85" value="58"></div>
-  <div class="range"><label for="gravity">Gravity <output id="gravityValue">50%</output></label><input id="gravity" type="range" min="10" max="100" value="50"></div>
- </div>
- <div class="panel-foot"><span>EXPLORE MAJAKU</span><span id="clock">—</span></div>
-</aside>
-<div class="hint">DRAG A DIGIT · TOSS IT · MOVE THE WATER</div>
-<script>
-(()=>{'use strict';
-const errorMap={
-400:['Bad request','Your request drifted off course. Check the address and try again.'],401:['Authentication required','You need to sign in before this page can be opened.'],402:['Payment required','This page needs a payment step that could not be completed.'],403:['Access denied','This part of Explore Majaku is behind a closed gate.'],404:['This page sank.','The page you are looking for drifted below the surface.'],405:['Method not allowed','This route does not accept that kind of request.'],406:['Not acceptable','The requested response format is not available here.'],407:['Proxy authentication required','The connection needs proxy authentication.'],408:['Request timed out','The current took too long. Give it another try.'],409:['A little conflict','The request conflicts with the current state. Refresh and try again.'],410:['This page has sailed away','The content is no longer available at this address.'],411:['Length required','The server needs more information about the request size.'],412:['Precondition failed','A required condition was not met.'],413:['Payload too large','That load is too heavy for the server to carry.'],414:['Address too long','The requested address is too long to follow.'],415:['Unsupported media type','This data format cannot be processed here.'],416:['Range not satisfiable','That part of the content is below the available range.'],417:['Expectation failed','The server could not meet the request expectation.'],418:['A teapot moment','The server is taking a small pause.'],421:['Misdirected request','This request reached the wrong destination.'],422:['Unprocessable content','Some details in the request could not be understood.'],423:['Resource locked','This resource is temporarily locked.'],424:['Failed dependency','A related request did not complete.'],425:['Too early','The server is not ready to process this request yet.'],426:['Upgrade required','A different connection protocol is needed.'],428:['Precondition required','The server needs a condition before continuing.'],429:['Too many requests','Too many waves at once. Let the server catch its breath.'],431:['Request header fields too large','The request carries too much header information.'],451:['Unavailable for legal reasons','This resource cannot be shown under the applicable restrictions.'],
-500:['A server-side wave','Something went wrong beneath the surface. Try again in a moment.'],501:['Not implemented','This feature has not surfaced yet.'],502:['Bad gateway','An upstream connection returned an unexpected response.'],503:['The server is resting','Explore Majaku is temporarily unavailable. Please try again soon.'],504:['Gateway timeout','The upstream service took too long to respond.'],505:['HTTP version not supported','This connection protocol is not supported.'],506:['Variant also negotiates','The server encountered a configuration issue.'],507:['Insufficient storage','The server has run out of room for this request.'],508:['Loop detected','The request was stopped because a process loop was detected.'],510:['Not extended','More request extensions are required.'],511:['Network authentication required','The network needs authentication before continuing.']
-};
-const params=new URLSearchParams(location.search);let code=Number(params.get('code')||404);if(!errorMap[code])code=500;
-document.title=`${code} — ${errorMap[code][0]} | Explore Majaku`;
-document.getElementById('eyebrow').textContent=code>=500?'THE DEEP IS A LITTLE BUSY':'A LITTLE DETOUR';
-document.getElementById('headline').textContent=errorMap[code][0];document.getElementById('message').textContent=errorMap[code][1];
-const digits=document.getElementById('digits');digits.setAttribute('aria-label',String(code));
-digits.innerHTML=String(code).split('').map((d,i)=>`<span class="digit" data-digit="${d}" aria-label="${d}" style="--i:${i}">${d}</span>`).join('');
-document.getElementById('retry').onclick=()=>location.reload();
-const clock=document.getElementById('clock');function tick(){clock.textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'})}tick();setInterval(tick,30000);
-const tank=document.getElementById('tankCanvas'),ctx=tank.getContext('2d');let W=0,H=0,D=1,time=0,waterY=.58,gravity=.5,tilt=false,shake=0,wavePower=0,paused=false,dragged=null,ripples=[],bubbles=[],fish=[],digitsState=[];
-const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function resize(){const r=tank.getBoundingClientRect();D=Math.min(devicePixelRatio||1,2);W=r.width;H=r.height;tank.width=Math.max(1,Math.round(W*D));tank.height=Math.max(1,Math.round(H*D));ctx.setTransform(D,0,0,D,0,0);seedLife();if(!digitsState.length)seedDigits();else requestAnimationFrame(()=>digitsState.forEach(g=>{const r=g.el.getBoundingClientRect(),sr=document.getElementById('stage').getBoundingClientRect();g.homeX=r.left+r.width/2-sr.left;g.homeY=r.top+r.height/2-sr.top;g.x=g.homeX;g.y=g.homeY;g.vx=g.vy=0}))}addEventListener('resize',resize);
-function seedLife(){bubbles=Array.from({length:24},(_,i)=>({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*3,v:.2+Math.random()*.7,p:Math.random()*6}));fish=Array.from({length:4},(_,i)=>({x:Math.random()*W,y:H*(.54+Math.random()*.34),s:.55+Math.random()*.65,v:(.22+Math.random()*.5)*(i%2?1:-1),p:Math.random()*6}))}
-function seedDigits(){digitsState=[...digits.querySelectorAll('.digit')].map((el,i)=>({el,x:0,y:0,vx:0,vy:0,homeX:0,homeY:0,drag:false,phase:i*1.8,angle:0}));requestAnimationFrame(()=>digitsState.forEach(g=>{const r=g.el.getBoundingClientRect(),s=document.getElementById('stage').getBoundingClientRect();g.homeX=r.left+r.width/2-s.left;g.homeY=r.top+r.height/2-s.top;g.x=g.homeX;g.y=g.homeY}))}
-function ripple(x,y,p=1){ripples.push({x,y,r:2,a:.65,p});if(ripples.length>36)ripples.shift()}
-function drawPlant(x,base,scale,phase){ctx.save();ctx.translate(x,base);ctx.scale(scale,scale);for(let k=0;k<4;k++){ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-16+Math.sin(time+phase+k)*8,-35,-12+Math.sin(time*.8+phase+k)*13,-75-k*5,Math.sin(time+phase+k)*17,-104-k*7);ctx.quadraticCurveTo(16,-72+k*2,4,-36);ctx.quadraticCurveTo(1,-12,0,0);const gr=ctx.createLinearGradient(0,-100,0,0);gr.addColorStop(0,'rgba(101,190,155,.8)');gr.addColorStop(1,'rgba(25,91,91,.9)');ctx.fillStyle=gr;ctx.fill();ctx.strokeStyle='rgba(176,229,191,.22)';ctx.lineWidth=1;ctx.stroke()}ctx.restore()}
-function drawFish(f){ctx.save();ctx.translate(f.x,f.y);ctx.scale(Math.sign(f.v),1);ctx.globalAlpha=.75;const s=f.s;ctx.fillStyle='#a8d9d5';ctx.beginPath();ctx.ellipse(0,0,15*s,7*s,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.moveTo(-13*s,0);ctx.lineTo(-24*s,-8*s);ctx.lineTo(-24*s,8*s);ctx.closePath();ctx.fillStyle='#78bdbd';ctx.fill();ctx.fillStyle='#092b38';ctx.beginPath();ctx.arc(9*s,-2*s,1.4*s,0,Math.PI*2);ctx.fill();ctx.restore()}
-function drawCrab(x,y,s){ctx.save();ctx.translate(x,y);ctx.scale(s,s);ctx.fillStyle='#b96c59';ctx.beginPath();ctx.ellipse(0,0,17,9,0,0,Math.PI*2);ctx.fill();for(let i=-1;i<=1;i+=2){ctx.strokeStyle='#d58a70';ctx.lineWidth=2;for(let k=0;k<3;k++){ctx.beginPath();ctx.moveTo(i*10,3);ctx.lineTo(i*(17+k*4),10+k*3);ctx.stroke()}ctx.beginPath();ctx.arc(i*22,-7,5,0,Math.PI*2);ctx.fillStyle='#c47b62';ctx.fill()}ctx.fillStyle='#fff1d6';ctx.beginPath();ctx.arc(-6,-4,1.6,0,Math.PI*2);ctx.arc(6,-4,1.6,0,Math.PI*2);ctx.fill();ctx.restore()}
-function drawRock(x,y,rx,ry){const g=ctx.createLinearGradient(x-rx,y-ry,x+rx,y+ry);g.addColorStop(0,'#78939a');g.addColorStop(.4,'#344f5b');g.addColorStop(1,'#142e3a');ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(x-rx,y);ctx.quadraticCurveTo(x-rx*.8,y-ry*1.4,x-rx*.2,y-ry);ctx.quadraticCurveTo(x+rx*.8,y-ry*1.3,x+rx,y);ctx.quadraticCurveTo(x+rx*.4,y+ry*.45,x-rx,y);ctx.fill()}
-function drawWater(){const y=H*waterY;let gr=ctx.createLinearGradient(0,y,0,H);gr.addColorStop(0,'rgba(105,206,210,.12)');gr.addColorStop(.12,'rgba(36,128,149,.2)');gr.addColorStop(1,'rgba(3,24,35,.94)');ctx.fillStyle=gr;ctx.fillRect(0,y,W,H-y);
-ctx.save();ctx.beginPath();for(let x=0;x<=W+5;x+=5){const yy=y+Math.sin(x*.018+time*1.25)*3+Math.sin(x*.043-time*.8)*1.5; x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.lineTo(W,H);ctx.lineTo(0,H);ctx.closePath();ctx.clip();
-for(let i=0;i<12;i++){ctx.beginPath();const yy=y+12+i*19+Math.sin(time*.5+i)*5;for(let x=0;x<=W;x+=9){const py=yy+Math.sin(x*.026+time+i)*2.2;x===0?ctx.moveTo(x,py):ctx.lineTo(x,py)}ctx.strokeStyle=`rgba(156,231,224,${.035+(i%3)*.015})`;ctx.lineWidth=1;ctx.stroke()}
-drawPlant(W*.08,H*.94,1.1,1);drawPlant(W*.88,H*.96,.92,3);drawPlant(W*.18,H*.98,.7,4);drawPlant(W*.76,H*.98,.72,2);
-drawRock(W*.32,H*.96,40,22);drawRock(W*.67,H*.97,54,28);drawRock(W*.52,H*.99,25,16);
-ctx.fillStyle='rgba(16,43,49,.95)';ctx.beginPath();ctx.ellipse(W*.5,H*1.03,W*.7,H*.07,0,0,Math.PI*2);ctx.fill();
-fish.forEach(f=>{f.x+=f.v;if(f.x<-40)f.x=W+40;if(f.x>W+40)f.x=-40;f.y+=Math.sin(time+f.p)*.13;drawFish(f)});
-drawCrab(W*.24,H*.925,.72);drawCrab(W*.79,H*.94,.55);
-bubbles.forEach(b=>{b.y-=b.v;if(b.y<y+5){b.y=H*.96;b.x=Math.random()*W}ctx.beginPath();ctx.arc(b.x+Math.sin(time+b.p)*3,b.y,b.r,0,Math.PI*2);ctx.fillStyle='rgba(192,245,245,.14)';ctx.fill();ctx.strokeStyle='rgba(215,255,255,.25)';ctx.lineWidth=.7;ctx.stroke()});
-ctx.restore();
-ctx.beginPath();for(let x=0;x<=W+5;x+=4){const yy=y+Math.sin(x*.018+time*1.25)*3+Math.sin(x*.043-time*.8)*1.5;x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.strokeStyle='rgba(210,255,250,.5)';ctx.lineWidth=1.3;ctx.shadowColor='#9be9e6';ctx.shadowBlur=9;ctx.stroke();ctx.shadowBlur=0;
-ripples=ripples.filter(r=>r.a>.012);ripples.forEach(r=>{ctx.beginPath();ctx.ellipse(r.x,r.y,r.r*1.7,r.r*.45,0,0,Math.PI*2);ctx.strokeStyle=`rgba(208,255,251,${r.a})`;ctx.lineWidth=1.1;ctx.stroke();r.r+=1.5*r.p;r.a*=.978});
-}
-function animate(){if(!reduced)time+=.016;if(shake>0)shake*=.9;
-digitsState.forEach(g=>{if(!g.drag){g.vy+=gravity*.055;g.vx*=.992;g.vy*=.992;g.x+=g.vx;g.y+=g.vy;const maxX=Math.max(40,W-40),minX=40,minY=55,maxY=H-25;if(g.x<minX){g.x=minX;g.vx=Math.abs(g.vx)*.55}if(g.x>maxX){g.x=maxX;g.vx=-Math.abs(g.vx)*.55}if(g.y<minY){g.y=minY;g.vy=Math.abs(g.vy)*.55}if(g.y>maxY){g.y=maxY;g.vy=-Math.abs(g.vy)*.58}const bob=Math.sin(time*1.4+g.phase)*1.4;g.el.style.transform=`translate(${g.x-g.homeX}px,${g.y-g.homeY+bob}px) rotate(${g.vx*.22}deg)`}});
-ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(Math.sin(time*38)*shake,Math.cos(time*31)*shake);const bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'rgba(9,49,62,.14)');bg.addColorStop(1,'rgba(1,12,20,.22)');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);drawWater();ctx.restore();requestAnimationFrame(animate)}
-resize();animate();
-digitsState.forEach(g=>{g.el.addEventListener('pointerdown',e=>{g.drag=true;g.el.setPointerCapture(e.pointerId);g.lastX=e.clientX;g.lastY=e.clientY;g.vx=g.vy=0;g.el.style.zIndex=9;ripple(e.clientX-tank.getBoundingClientRect().left,e.clientY-tank.getBoundingClientRect().top,.7)});g.el.addEventListener('pointermove',e=>{if(!g.drag)return;const dx=e.clientX-g.lastX,dy=e.clientY-g.lastY;g.x+=dx;g.y+=dy;g.vx=dx;g.vy=dy;g.lastX=e.clientX;g.lastY=e.clientY;g.el.style.transform=`translate(${g.x-g.homeX}px,${g.y-g.homeY}px) rotate(${dx*.3}deg) scale(1.035)`;const r=tank.getBoundingClientRect();ripple(e.clientX-r.left,e.clientY-r.top,.28)});const up=()=>{if(!g.drag)return;g.drag=false;g.vx*=1.5;g.vy*=1.5;g.el.style.zIndex='';ripple(g.x,g.y,1.4)};g.el.addEventListener('pointerup',up);g.el.addEventListener('pointercancel',up)});
-document.getElementById('wave').onclick=()=>{const r=tank.getBoundingClientRect();for(let i=0;i<5;i++)ripple(r.width*(.2+i*.15),r.height*waterY,1.5+i*.2);wavePower=1};
-document.getElementById('shake').onclick=()=>{shake=9;document.getElementById('stage').animate([{transform:'rotate(0)'},{transform:'rotate(-1deg)'},{transform:'rotate(1deg)'},{transform:'rotate(0)'}],{duration:500,easing:'ease-out'})};
-document.getElementById('tilt').onclick=e=>{tilt=!tilt;e.currentTarget.classList.toggle('active',tilt);document.getElementById('stage').style.transform=tilt?'perspective(900px) rotateX(4deg) rotateY(-3deg)':'none'};
-document.getElementById('toss').onclick=()=>{if(!digitsState.length)return;const g=digitsState[Math.floor(Math.random()*digitsState.length)];g.vx=(Math.random()-.5)*13;g.vy=-10-Math.random()*5;const r=tank.getBoundingClientRect();ripple(r.width*.5,r.height*waterY,2)};
-document.getElementById('waterLevel').oninput=e=>{waterY=Number(e.target.value)/100;document.getElementById('waterValue').textContent=e.target.value+'%'};
-document.getElementById('gravity').oninput=e=>{gravity=Number(e.target.value)/100;document.getElementById('gravityValue').textContent=e.target.value+'%'};
-})();
-</script>
-</body></html>
+  <canvas id="ocean" aria-hidden="true"></canvas><div class="grain" aria-hidden="true"></div><div class="waterline" aria-hidden="true"></div>
+  <header class="topbar"><a class="brand" href="index.php">EXPLORE <span>MAJAKU</span></a><div class="status"><i class="pulse"></i><span>Somewhere beneath the surface</span></div></header>
+  <main class="scene">
+    <section class="hero" aria-live="polite">
+      <p class="eyebrow" id="eyebrow">A LITTLE DETOUR</p>
+      <div class="error-number" id="errorNumber" aria-label="404"><span>4</span><span>0</span><span>4</span></div>
+      <h1 class="headline" id="headline">Halaman ini tenggelam.</h1>
+      <p class="message" id="message">Sepertinya halaman yang kamu cari terbawa arus. Tenang, kita bisa kembali ke permukaan.</p>
+      <div class="actions"><a class="btn primary" href="index.php">Kembali ke Beranda</a><button class="btn" type="button" id="retryButton">Coba Lagi</button></div>
+    </section>
+  </main>
+  <p class="hint"><b>Drag</b> the numbers · throw them · watch the water</p>
+  <aside class="glass-panel" aria-label="Kontrol efek halaman error">
+    <div class="panel-head"><span class="panel-title">Water controls</span><span class="panel-tag">LIVE PHYSICS</span></div>
+    <div class="control-row"><span>Water movement</span><button class="switch" id="waterToggle" type="button" aria-label="Aktifkan atau nonaktifkan gerakan air" aria-pressed="true"></button></div>
+    <div class="control-row"><span>Floating numbers</span><button class="switch" id="floatToggle" type="button" aria-label="Aktifkan atau nonaktifkan angka mengambang" aria-pressed="true"></button></div>
+    <div class="panel-foot"><span>EXPLORE MAJAKU</span><span id="clock">—</span></div>
+  </aside>
+  <script>
+  (()=>{
+    'use strict';
+    const errors={
+      400:['Bad request','Permintaanmu tidak terbaca. Coba periksa kembali alamat atau data yang dikirim.'],
+      402:['Pembayaran diperlukan.','Halaman ini memerlukan proses pembayaran yang belum dapat diselesaikan.'],
+      406:['Format respons tidak cocok.','Server tidak dapat menyediakan format respons yang diminta.'],
+      407:['Perlu autentikasi proxy.','Permintaan membutuhkan autentikasi melalui proxy.'],
+      409:['Ada konflik permintaan.','Data yang diminta bertentangan dengan kondisi saat ini. Muat ulang halaman lalu coba lagi.'],
+      411:['Panjang permintaan belum tersedia.','Server membutuhkan informasi panjang konten pada permintaan ini.'],
+      412:['Prasyarat tidak terpenuhi.','Kondisi yang diperlukan untuk memproses permintaan ini belum terpenuhi.'],
+      416:['Rentang tidak tersedia.','Bagian data yang diminta tidak tersedia untuk saat ini.'],
+      417:['Harapan tidak terpenuhi.','Server tidak dapat memenuhi persyaratan permintaan ini.'],
+      418:['Teko sedang beristirahat.','Permintaan ini tidak dapat diproses oleh server.'],
+      421:['Arah permintaan keliru.','Permintaan diarahkan ke server yang tidak dapat memberikan respons.'],
+      401:['Perlu masuk terlebih dahulu.','Kamu perlu login untuk membuka halaman ini. Setelah masuk, coba akses kembali.'],
+      403:['Akses ini tertutup.','Kamu belum memiliki izin untuk membuka halaman ini. Mari kembali ke tempat yang aman.'],
+      404:['Halaman ini tenggelam.','Sepertinya halaman yang kamu cari terbawa arus. Tenang, kita bisa kembali ke permukaan.'],
+      405:['Jalur ini tidak tersedia.','Metode permintaan ini tidak didukung oleh halaman tujuan. Coba kembali ke beranda.'],
+      408:['Arus terlalu lama.','Permintaan membutuhkan waktu terlalu lama untuk diproses. Silakan coba beberapa saat lagi.'],
+      410:['Halaman ini sudah berlayar.','Konten yang kamu cari sudah tidak tersedia di sini.'],
+      413:['Muatan terlalu besar.','Data yang dikirim melebihi batas yang dapat diterima server.'],
+      414:['Alamat terlalu panjang.','Alamat yang diminta terlalu panjang untuk diproses.'],
+      415:['Format belum cocok.','Server tidak dapat memproses format data yang dikirim.'],
+      422:['Data belum dapat diproses.','Ada bagian dari permintaan yang belum dapat dipahami oleh sistem.'],
+      423:['Sumber daya terkunci.','Sumber daya yang diminta sedang terkunci.'],
+      424:['Permintaan terkait gagal.','Permintaan ini tidak dapat diselesaikan karena proses terkait gagal.'],
+      425:['Permintaan terlalu dini.','Server belum siap memproses permintaan ini. Coba lagi sebentar lagi.'],
+      426:['Perlu peningkatan protokol.','Koneksi perlu menggunakan protokol yang berbeda untuk melanjutkan.'],
+      428:['Prasyarat perlu dikirim.','Server membutuhkan informasi prasyarat sebelum memproses permintaan.'],
+      429:['Terlalu banyak gelombang.','Terlalu banyak permintaan masuk dalam waktu singkat. Beri server jeda sebentar, lalu coba lagi.'],
+      431:['Header permintaan terlalu besar.','Informasi permintaan terlalu besar untuk diproses.'],
+      451:['Halaman tidak dapat ditampilkan.','Akses ke sumber daya ini dibatasi berdasarkan ketentuan yang berlaku.'],
+      500:['Ada gelombang di server.','Server mengalami kendala saat memproses permintaanmu. Silakan coba lagi sebentar lagi.'],
+      501:['Fitur belum tersedia.','Server belum mendukung fungsi yang diminta. Kamu bisa kembali ke beranda.'],
+      502:['Sinyal dari hulu terputus.','Server menerima respons yang tidak valid dari layanan lain. Coba lagi dalam beberapa saat.'],
+      503:['Server sedang beristirahat.','Explore Majaku sedang sibuk atau sementara tidak tersedia. Tunggu sebentar sebelum mencoba lagi.'],
+      504:['Waktu tunggu habis.','Server terlalu lama menunggu respons. Periksa kembali beberapa saat lagi.'],
+      505:['Versi HTTP belum didukung.','Server tidak mendukung versi protokol HTTP yang digunakan.'],
+      506:['Negosiasi konten bermasalah.','Terjadi konfigurasi internal saat server memilih representasi konten.'],
+      507:['Ruang penyimpanan penuh.','Server tidak memiliki ruang yang cukup untuk menyelesaikan permintaan ini.'],
+      508:['Arus berputar terlalu lama.','Server menghentikan permintaan karena terjadi perulangan proses.'],
+      510:['Ekstensi belum terpenuhi.','Server membutuhkan ekstensi permintaan tambahan untuk melanjutkan.'],
+      511:['Perlu autentikasi jaringan.','Jaringan yang digunakan memerlukan autentikasi sebelum halaman dapat dibuka.']
+    };
+    const params=new URLSearchParams(location.search);let code=Number(params.get('code')||'404');if(!errors[code])code=500;
+    document.title=`${code} — ${errors[code][0]} | Explore Majaku`;
+    document.getElementById('errorNumber').setAttribute('aria-label',String(code));
+    document.getElementById('errorNumber').innerHTML=String(code).split('').map(n=>`<span>${n}</span>`).join('');
+    document.getElementById('headline').textContent=errors[code][0];
+    document.getElementById('message').textContent=errors[code][1];
+    document.getElementById('eyebrow').textContent=code>=500?'THE DEEP IS A LITTLE BUSY':'A LITTLE DETOUR';
+    document.getElementById('retryButton').addEventListener('click',()=>location.reload());
+    const clock=document.getElementById('clock');const tick=()=>clock.textContent=new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});tick();setInterval(tick,30000);
+    const canvas=document.getElementById('ocean'),ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,t=0,water=true,floating=true,pointer=null, ripples=[];
+    const resize=()=>{dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0)};addEventListener('resize',resize,{passive:true});resize();
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function ripple(x,y,power=1){ripples.push({x,y,r:3,a:.5,power});if(ripples.length>24)ripples.shift()}
+    function wave(yBase,amp,freq,speed,alpha,color){ctx.beginPath();ctx.moveTo(0,h);for(let x=0;x<=w+8;x+=8){const y=yBase+Math.sin(x*freq+t*speed)*amp+Math.sin(x*freq*.47-t*speed*.72)*amp*.42;ctx.lineTo(x,y)}ctx.lineTo(w,h);ctx.closePath();ctx.fillStyle=color.replace('ALPHA',alpha);ctx.fill()}
+    function drawWater(){const horizon=h*.59;let grad=ctx.createLinearGradient(0,horizon,0,h);grad.addColorStop(0,'rgba(49,159,174,.02)');grad.addColorStop(.35,'rgba(42,143,165,.13)');grad.addColorStop(1,'rgba(2,26,45,.7)');ctx.fillStyle=grad;ctx.fillRect(0,horizon,w,h-horizon);
+      if(water){wave(h*.69,8,.009,.75,.10,'rgba(117,231,224,ALPHA)');wave(h*.77,12,.014,-.55,.08,'rgba(76,183,204,ALPHA)');wave(h*.87,15,.019,.42,.09,'rgba(96,206,212,ALPHA)');
+        ctx.save();ctx.globalAlpha=.18;for(let i=0;i<13;i++){const y=horizon+((i*31+t*9)%(h-horizon));ctx.strokeStyle=i%2?'#a3f2ed':'#67c5d5';ctx.lineWidth=.6;ctx.beginPath();for(let x=0;x<w;x+=12){const yy=y+Math.sin(x*.018+t*.9+i)*2.2; x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy)}ctx.stroke()}ctx.restore();}
+      ripples=ripples.filter(r=>r.a>.012);for(const r of ripples){ctx.beginPath();ctx.ellipse(r.x,r.y,r.r*1.7,r.r*.42,0,0,Math.PI*2);ctx.strokeStyle=`rgba(171,247,238,${r.a})`;ctx.lineWidth=1.2;ctx.stroke();r.r+=1.8*r.power;r.a*=.972}
+    }
+    const glyphs=[...document.querySelectorAll('#errorNumber span')].map((el,i)=>({el,x:0,y:0,vx:0,vy:0,base:0,phase:i*1.7,drag:false,px:0,py:0,scale:1}));
+    function layoutGlyphs(){const rect=document.getElementById('errorNumber').getBoundingClientRect();glyphs.forEach((g,i)=>{const r=g.el.getBoundingClientRect();g.x=r.left+r.width/2;g.y=r.top+r.height/2;g.base=g.y})}requestAnimationFrame(layoutGlyphs);addEventListener('resize',layoutGlyphs);
+    glyphs.forEach(g=>{g.el.addEventListener('pointerdown',e=>{g.drag=true;g.el.setPointerCapture(e.pointerId);g.px=e.clientX;g.py=e.clientY;g.vx=g.vy=0;ripple(e.clientX,e.clientY,.7)});g.el.addEventListener('pointermove',e=>{if(!g.drag)return;const dx=e.clientX-g.px,dy=e.clientY-g.py;g.x+=dx;g.y+=dy;g.vx=dx;g.vy=dy;g.px=e.clientX;g.py=e.clientY;g.el.style.transform=`translate3d(${g.x-(g.homeX||g.x)}px,${g.y-(g.homeY||g.y)}px,30px) rotateY(${dx*.5}deg) rotateX(${-dy*.35}deg)`;ripple(e.clientX,e.clientY,.32)});const release=()=>{if(g.drag){g.drag=false;g.vx*=1.35;g.vy*=1.35;ripple(g.x,g.y,1.4)}};g.el.addEventListener('pointerup',release);g.el.addEventListener('pointercancel',release)});
+    function animate(){if(!reduced)t+=.016;ctx.clearRect(0,0,w,h);const bg=ctx.createRadialGradient(w*.5,h*.26,10,w*.5,h*.5,Math.max(w,h)*.78);bg.addColorStop(0,'rgba(37,111,128,.12)');bg.addColorStop(1,'rgba(0,8,19,.18)');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);drawWater();
+      glyphs.forEach((g,i)=>{if(!g.homeX){const r=g.el.getBoundingClientRect();g.homeX=r.left+r.width/2;g.homeY=r.top+r.height/2;g.x=g.homeX;g.y=g.homeY}if(!g.drag&&floating&&!reduced){g.vy+=(g.y>h*.72?-.018:.006);g.vx*=.985;g.vy*=.986;g.x+=g.vx;g.y+=g.vy;const bob=Math.sin(t*1.3+g.phase)*4;const dx=g.x-g.homeX,dy=g.y-g.homeY+bob;g.el.style.transform=`translate3d(${dx}px,${dy}px,${Math.sin(t+g.phase)*14}px) rotateY(${Math.sin(t*.7+g.phase)*5+g.vx*.35}deg) rotateX(${Math.cos(t*.8+g.phase)*3-g.vy*.25}deg)`;if(Math.abs(dx)>w*.17){g.vx+=(g.homeX-g.x)*.0015}if(Math.abs(dy)>h*.14){g.vy+=(g.homeY-g.y)*.0015}}});
+      // Subtle reflected light streaks on the water surface.
+      ctx.save();ctx.globalCompositeOperation='screen';for(let i=0;i<7;i++){const x=((i*193+t*13)%(w+160))-80;const y=h*.73+Math.sin(t*.6+i)*h*.035;const glow=ctx.createRadialGradient(x,y,0,x,y,90);glow.addColorStop(0,'rgba(163,255,239,.10)');glow.addColorStop(1,'rgba(163,255,239,0)');ctx.fillStyle=glow;ctx.fillRect(x-90,y-45,180,90)}ctx.restore();
+      requestAnimationFrame(animate)}animate();
+    function toggle(id,fn){const b=document.getElementById(id);b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));fn(on)})}toggle('waterToggle',v=>water=v);toggle('floatToggle',v=>floating=v);
+    canvas.addEventListener('pointerdown',e=>{pointer={x:e.clientX,y:e.clientY};ripple(e.clientX,e.clientY,.7)});canvas.addEventListener('pointermove',e=>{if(pointer){ripple(e.clientX,e.clientY,.18);pointer={x:e.clientX,y:e.clientY}}});addEventListener('pointerup',()=>pointer=null);
+  })();
+  </script>
+</body>
+</html>
