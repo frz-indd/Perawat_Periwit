@@ -401,7 +401,7 @@ async function loadUsers(page=1,search=userQuery){
   tbody.innerHTML=data.length?data.map(x=>{
    const online=Number(x.row.is_online)===1 || x.row.is_online===true || x.row.is_online==='1';
    const last=x.row.last_seen?new Date(String(x.row.last_seen).replace(' ','T')+'+07:00'):null;
-   const lastText=last&&!Number.isNaN(last.getTime())?new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',hour12:false}).format(last):'';
+   const lastText=last&&!Number.isNaN(last.getTime())?new Intl.DateTimeFormat('id-ID',{weekday:'long',hour:'2-digit',minute:'2-digit',hour12:false}).format(last):'';
    const status=online
     ? '<span class="user-presence user-presence--online" aria-label="Online"><i></i><span>online</span></span>'
     : '<span class="user-presence user-presence--offline" aria-label="Offline"><i></i></span>';
