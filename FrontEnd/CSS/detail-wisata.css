@@ -93,8 +93,8 @@ body.halaman-detail .hero-wisata {
 }
 
 .hero-wisata {
-    position: sticky;
-    top: var(--site-navbar-height, calc(83 * var(--u)));
+    position: relative;
+    top: auto;
     z-index: 1;
     /* The body already reserves space for the fixed navbar. Keep the hero
        directly after it in document flow, then pin it below the navbar. */
@@ -1758,8 +1758,8 @@ svg.ikon-fas {
     }
 
     .hero-wisata {
-        position: sticky;
-        top: var(--site-navbar-height, 72px);
+        position: relative;
+        top: auto;
         z-index: 1;
         margin: 0;
         padding-bottom: 0;
