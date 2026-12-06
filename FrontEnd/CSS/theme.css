@@ -29,30 +29,13 @@
     --hijau-tombol: var(--theme-green);
 }
 
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
-}
-
 html {
     scroll-behavior: smooth;
-    max-width: 100%;
-    overflow-x: clip;
 }
 
 body {
-    max-width: 100%;
-    overflow-x: clip;
     color: var(--theme-ink);
     font-family: var(--font-main);
-}
-
-img,
-picture,
-video,
-canvas {
-    max-width: 100%;
 }
 
 button,

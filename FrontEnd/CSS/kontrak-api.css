@@ -84,7 +84,6 @@ h1 {
 
 .endpoint-heading {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
@@ -133,20 +132,4 @@ h1 {
     margin: 10px 0 0;
     color: #587168;
     line-height: 1.5;
-}
-
-@media (max-width: 600px) {
-    .api-page {
-        width: min(100% - 24px, 960px);
-        padding: 20px 0 40px;
-    }
-
-    .page-header {
-        padding: 24px 0 18px;
-    }
-
-    .endpoint-card,
-    .base-url {
-        padding: 14px;
-    }
 }
