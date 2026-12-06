@@ -13,6 +13,29 @@ body.home-page.site-navbar-page {
     padding-top: 0 !important;
 }
 
+@keyframes dropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.category-dropdown[open] > .category-menu,
+.category-dropdown[open] > .category-nav {
+    animation: dropdownFadeIn 0.18s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .category-dropdown[open] > .category-menu,
+    .category-dropdown[open] > .category-nav {
+        animation: none;
+    }
+}
+
 body.site-navbar-page .ep-navbar {
     position: fixed !important;
     inset: 0 0 auto;

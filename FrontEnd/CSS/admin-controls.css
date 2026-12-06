@@ -61,3 +61,26 @@
 /* Ikon silang bawaan input pencarian selalu hitam. */
 input[type="search"]::-webkit-search-cancel-button{ -webkit-appearance:searchfield-cancel-button; filter:grayscale(1) brightness(0); opacity:1; cursor:pointer; }
 input[type="search"]::-ms-clear{color:#000;}
+
+@keyframes adminDropdownFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.admin-custom-select.is-open > .admin-custom-select__menu,
+.admin-custom-select.is-open > [role="listbox"] {
+    animation: adminDropdownFadeIn 0.18s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-custom-select.is-open > .admin-custom-select__menu,
+    .admin-custom-select.is-open > [role="listbox"] {
+        animation: none;
+    }
+}
