@@ -9,6 +9,10 @@ body.site-navbar-page {
     padding-top: var(--site-navbar-height) !important;
 }
 
+body.home-page.site-navbar-page {
+    padding-top: 0 !important;
+}
+
 body.site-navbar-page .ep-navbar {
     position: fixed !important;
     inset: 0 0 auto;
