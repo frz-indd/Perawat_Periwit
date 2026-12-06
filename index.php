@@ -56,8 +56,8 @@ $destinasiLain = array_slice($wisata, 4, 4);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS Beranda -->
-    <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-fix-3">
-    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=nav-solid-green-8">
+    <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-fix-4">
+    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=nav-solid-green-9">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=navbar-profile-category-fix-20261201">
 </head>
 
