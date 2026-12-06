@@ -89,3 +89,10 @@
 .admin-resource-page .admin-sidebar__bottom > a.admin-nav__item:not(.is-active) > .admin-shared-profile-svg path {
     fill: none !important;
 }
+
+/* Safeguard responsif global untuk halaman admin */
+html,
+body.admin-resource-page {
+    max-width: 100%;
+    overflow-x: clip;
+}
