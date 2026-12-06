@@ -55,6 +55,72 @@ summary:focus-visible {
     outline-offset: 3px;
 }
 
+/* Global smooth scrolling, fade-in, dan hover animation */
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+main,
+.main-content,
+.hero,
+.hero-wisata,
+.destination-card,
+.benefit-card,
+.info-card {
+    animation: pageFadeIn 0.35s ease-out both;
+}
+
+a,
+button,
+.destination-card,
+.benefit-card,
+.info-card {
+    transition: transform 0.22s ease, box-shadow 0.22s ease, opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.destination-card:hover,
+.benefit-card:hover,
+.info-card:hover {
+    transform: translateY(-4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    main,
+    .main-content,
+    .hero,
+    .hero-wisata,
+    .destination-card,
+    .benefit-card,
+    .info-card {
+        animation: none;
+    }
+
+    a,
+    button,
+    .destination-card,
+    .benefit-card,
+    .info-card {
+        transition: none;
+    }
+
+    .destination-card:hover,
+    .benefit-card:hover,
+    .info-card:hover {
+        transform: none;
+    }
+}
+
 .navbar,
 .site-header,
 .detail-header,

@@ -89,3 +89,54 @@
 .admin-resource-page .admin-sidebar__bottom > a.admin-nav__item:not(.is-active) > .admin-shared-profile-svg path {
     fill: none !important;
 }
+
+/* Global smooth scrolling, fade-in, dan hover animation untuk admin */
+html,
+body.admin-resource-page {
+    max-width: 100%;
+    overflow-x: clip;
+    scroll-behavior: smooth;
+}
+
+@keyframes adminFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.admin-resource-page main,
+.admin-resource-page .admin-content,
+.admin-resource-page .admin-card {
+    animation: adminFadeIn 0.3s ease-out both;
+}
+
+.admin-resource-page a,
+.admin-resource-page button,
+.admin-resource-page .admin-nav__item,
+.admin-resource-page .admin-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    .admin-resource-page main,
+    .admin-resource-page .admin-content,
+    .admin-resource-page .admin-card {
+        animation: none;
+    }
+
+    .admin-resource-page a,
+    .admin-resource-page button,
+    .admin-resource-page .admin-nav__item,
+    .admin-resource-page .admin-card {
+        transition: none;
+    }
+}
