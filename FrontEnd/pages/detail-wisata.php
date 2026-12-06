@@ -516,7 +516,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
 
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-reference-layout-64">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-reference-layout-65">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=profile-navbar-match-20261201">
     <style>
         /* Match the profile page navbar rules on this page after shared theme styles. */
