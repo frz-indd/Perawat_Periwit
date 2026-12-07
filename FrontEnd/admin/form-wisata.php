@@ -137,7 +137,7 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
     </div>
     <script>window.adminWisataConfig = <?= json_encode($pageConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
     <script src="../Js/admin-form-wisata.js?v=20261201-v21-weekend-price-sync"></script>
-    <script src="../Js/admin-username.js?v=20261201-username-dynamic"></script>
+    <script src="../Js/admin-username.js?v=20261207-profile-photo-topbar"></script>
 <script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>
 </html>

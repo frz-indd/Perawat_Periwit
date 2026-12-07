@@ -499,7 +499,7 @@ document.getElementById('sidebarCollapse').onclick=()=>document.body.classList.t
 document.getElementById('mobileMenuButton').onclick=()=>document.body.classList.toggle('mobile-sidebar-open');
 document.getElementById('sidebarBackdrop').onclick=()=>document.body.classList.remove('mobile-sidebar-open');
 start();</script>
-<script src="../Js/admin-username.js?v=20261201-username-dynamic"></script>
+<script src="../Js/admin-username.js?v=20261207-profile-photo-topbar"></script>
 <script src="../Js/admin-custom-dropdowns.js?v=20261124-real-arrow-fix-v3"></script>
 <script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body></html>
