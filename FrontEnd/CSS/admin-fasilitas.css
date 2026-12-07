@@ -6,11 +6,11 @@
 
 /* Header atas disamakan dengan halaman Admin Dashboard */
 .facility-topbar {
-    position: absolute;
+    position: fixed;
     z-index: 15;
     top: 0;
     right: 0;
-    left: 0;
+    left: var(--admin-sidebar-width, 254px);
     height: var(--facility-topbar-h);
     display: flex;
     align-items: center;
@@ -18,7 +18,9 @@
     padding: 0 58px 0 24px;
     background: #fff;
     box-shadow: 0 2px 5px rgba(0,0,0,.2);
+    transition: left .18s ease;
 }
+.sidebar-collapsed .facility-topbar { left: 74px; }
 .facility-topbar .admin-user-indicator {
     display: inline-flex;
     align-items: center;
