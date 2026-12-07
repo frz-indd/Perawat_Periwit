@@ -7,91 +7,78 @@ if (isset($_GET['action']) && $_GET['action'] === 'reset') {
     header('Content-Type: application/json; charset=utf-8');
     $raw = file_get_contents('php://input');
     $body = json_decode((string)$raw, true) ?: $_POST;
-    $email = trim((string)($body['email'] ?? ($_GET['email'] ?? '')));
+    $username = trim((string)($body['username'] ?? ''));
     $newPassword = (string)($body['new_password'] ?? '');
     $confirmPassword = (string)($body['confirm_password'] ?? '');
 
-    if (strlen($newPassword) < 8) {
-        http_response_code(422);
-        echo json_encode(['status' => 'validation_error', 'message' => 'Password baru wajib diisi dan memenuhi syarat']);
+    $error = static function (int $code, string $message, string $field = ''): void {
+        http_response_code($code);
+        $payload = ['status' => 'validation_error', 'message' => $message];
+        if ($field !== '') $payload['errors'] = [$field => $message];
+        echo json_encode($payload, JSON_UNESCAPED_UNICODE);
         exit;
-    }
-    if ($newPassword !== $confirmPassword) {
-        http_response_code(422);
-        echo json_encode(['status' => 'validation_error', 'message' => 'Konfirmasi password tidak cocok']);
-        exit;
-    }
+    };
+
+    if ($username === '') $error(422, 'Username wajib diisi', 'username');
+    if (mb_strlen($username) > 100) $error(422, 'Username tidak valid', 'username');
+    if ($newPassword === '') $error(422, 'Password baru wajib diisi', 'new_password');
+    if (mb_strlen($newPassword) > 255) $error(422, 'Password baru maksimal 255 karakter', 'new_password');
+
+    $kurang = [];
+    if (mb_strlen($newPassword) < 8) $kurang[] = 'Minimal 8 karakter';
+    if (preg_match('/\p{Lu}/u', $newPassword) !== 1) $kurang[] = '1 huruf besar';
+    if (preg_match('/\p{Ll}/u', $newPassword) !== 1) $kurang[] = '1 huruf kecil';
+    if (preg_match('/[0-9]/', $newPassword) !== 1) $kurang[] = '1 angka';
+    if (preg_match('/[^\p{L}\p{N}\s]/u', $newPassword) !== 1) $kurang[] = '1 simbol';
+    if ($kurang) $error(422, implode(', ', $kurang), 'new_password');
+    if ($confirmPassword === '') $error(422, 'Konfirmasi password wajib diisi', 'confirm_password');
+    if (!hash_equals($newPassword, $confirmPassword)) $error(422, 'Konfirmasi password tidak sesuai', 'confirm_password');
 
     try {
         require_once __DIR__ . '/../../Backend/database/koneksi.php';
-        if (isset($conn) && $conn instanceof mysqli) {
-            $conn->set_charset('utf8mb4');
-
-            $admin = null;
-            $username = trim((string)($body['username'] ?? ''));
-            if ($email !== '' && $username !== '') {
-                // Pastikan identifier reset dan username berasal dari baris admin yang sama.
-                $stmt = $conn->prepare('SELECT Id_admin, Username FROM `admin` WHERE LOWER(Username) = LOWER(?) AND (LOWER(Username) = LOWER(?) OR (Email IS NOT NULL AND LOWER(Email) = LOWER(?))) LIMIT 1');
-                if ($stmt) {
-                    $stmt->bind_param('sss', $username, $email, $email);
-                    $stmt->execute();
-                    $admin = $stmt->get_result()->fetch_assoc();
-                    $stmt->close();
-                }
-            }
-
-            if ($admin) {
-                $adminId = (int)$admin['Id_admin'];
-                $newHash = password_hash($newPassword, PASSWORD_BCRYPT);
-
-                $up = $conn->prepare('UPDATE `admin` SET Password = ? WHERE Id_admin = ?');
-                if ($up) {
-                    $up->bind_param('si', $newHash, $adminId);
-                    $up->execute();
-                    $up->close();
-                }
-
-                http_response_code(200);
-                echo json_encode(['status' => 'success', 'message' => 'Password baru anda berhasil disimpan, silahkan login kembali']);
-                exit;
-            }
+        if (!isset($conn) || !($conn instanceof mysqli)) {
+            http_response_code(503);
+            echo json_encode(['status' => 'server_error', 'message' => 'Koneksi database tidak tersedia']);
+            exit;
         }
-    } catch (Throwable $e) {}
+        $conn->set_charset('utf8mb4');
 
-    http_response_code(422);
-    echo json_encode(['status' => 'validation_error', 'message' => 'Password baru anda gagal disimpan, silahkan coba lagi']);
-    exit;
+        // Username harus ditemukan pada tabel admin; tidak menerima username buatan.
+        $stmt = $conn->prepare('SELECT Id_admin FROM `admin` WHERE LOWER(Username) = LOWER(?) LIMIT 1');
+        if (!$stmt) throw new RuntimeException('Gagal menyiapkan verifikasi username admin');
+        $stmt->bind_param('s', $username);
+        $stmt->execute();
+        $admin = $stmt->get_result()->fetch_assoc();
+        $stmt->close();
+
+        if (!$admin) $error(422, 'Username tidak terdaftar pada akun admin', 'username');
+
+        $adminId = (int)$admin['Id_admin'];
+        $hash = password_hash($newPassword, PASSWORD_BCRYPT);
+        if ($hash === false) throw new RuntimeException('Gagal membuat hash password');
+
+        $update = $conn->prepare('UPDATE `admin` SET Password = ? WHERE Id_admin = ?');
+        if (!$update) throw new RuntimeException('Gagal menyiapkan pembaruan password');
+        $update->bind_param('si', $hash, $adminId);
+        $update->execute();
+        if ($update->affected_rows < 0) throw new RuntimeException('Gagal memperbarui password admin');
+        $update->close();
+
+        http_response_code(200);
+        echo json_encode(['status' => 'success', 'message' => 'Password baru berhasil disimpan. Silakan login kembali.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    } catch (Throwable $e) {
+        error_log('Admin reset password error: ' . $e->getMessage());
+        http_response_code(500);
+        echo json_encode(['status' => 'server_error', 'message' => 'Password gagal diperbarui. Silakan coba lagi.'], JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }
 
 $reset = 'admin-ubah_password.php?action=reset';
 $login = 'login-admin.php';
 $lupa = 'admin-lupa_password.php';
-$e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
-$resetIdentifier = trim((string)($_GET['email'] ?? ''));
-$resetUsername = '';
-if ($resetIdentifier !== '') {
-    try {
-        require_once __DIR__ . '/../../Backend/database/koneksi.php';
-        if (isset($conn) && $conn instanceof mysqli) {
-            $conn->set_charset('utf8mb4');
-            $lookup = $conn->prepare('SELECT Username FROM `admin` WHERE LOWER(Username) = LOWER(?) OR (Email IS NOT NULL AND LOWER(Email) = LOWER(?)) LIMIT 1');
-            if ($lookup) {
-                $lookup->bind_param('ss', $resetIdentifier, $resetIdentifier);
-                $lookup->execute();
-                $found = $lookup->get_result()->fetch_assoc();
-                $resetUsername = trim((string)($found['Username'] ?? ''));
-                $lookup->close();
-            }
-        }
-    } catch (Throwable $e) {
-        $resetUsername = '';
-    }
-}
-
-if ($resetIdentifier === '') {
-    header('Location: ' . $lupa);
-    exit;
-}
+$e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 
 function mata(string $id): void
 {
@@ -155,8 +142,8 @@ function mata(string $id): void
       <div class="ub-grup ub-grup--username">
         <label class="ub-label" for="admin_username">Username</label>
         <input class="ub-input" type="text" id="admin_username" name="username"
-               value="<?= $e($resetUsername) ?>" readonly autocomplete="username"
-               placeholder="Username admin dari database">
+               placeholder="Masukkan username terdaftar" autocomplete="username"
+               autocapitalize="off" spellcheck="false" maxlength="100" aria-describedby="error-username">
         <p class="ub-error" id="error-username" role="alert" hidden></p>
       </div>
 
@@ -164,14 +151,10 @@ function mata(string $id): void
         <label class="ub-label" for="password_baru">Password Baru</label>
         <div class="ub-kolom">
           <input class="ub-input" type="password" id="password_baru" placeholder="Masukkan Password Baru"
-                 autocomplete="new-password" aria-describedby="error-baru syarat-password">
+                 autocomplete="new-password" aria-describedby="error-baru">
           <?php mata('password_baru'); ?>
         </div>
         <p class="ub-error" id="error-baru" role="alert" hidden></p>
-        <div class="ub-syarat" id="syarat-password">
-          <p class="ub-syarat__judul">Syarat Password</p>
-          <p class="ub-syarat__isi">Password minimal 8 karakter</p>
-        </div>
       </div>
 
       <div class="ub-grup ub-grup--konfirmasi">
