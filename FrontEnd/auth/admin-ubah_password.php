@@ -88,6 +88,11 @@ if ($resetIdentifier !== '') {
     }
 }
 
+if ($resetIdentifier === '') {
+    header('Location: ' . $lupa);
+    exit;
+}
+
 function mata(string $id): void
 {
     echo '<button type="button" class="ub-mata" aria-label="Tampilkan password" aria-pressed="false" data-target="' . $id . '">'
