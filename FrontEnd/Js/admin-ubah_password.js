@@ -14,7 +14,7 @@
   var form = $('form-password'), stInvalid = $('state-tidak-valid'), btn = $('btn-simpan');
   var ok = $('modal-sukses'), fail = $('modal-gagal');
   var aksiOk = $('aksi-ok'), aksiCoba = $('aksi-coba');
-  var pw = $('password_baru'), cf = $('konfirmasi_password');
+  var pw = $('password_baru'), cf = $('konfirmasi_password'), usernameField = $('admin_username');
   var field = { baru: [pw, $('error-baru')], konf: [cf, $('error-konfirmasi')] };
   var siap = { baru: false, konf: false };
   var timer, srv = '', busy = false, token = '';
@@ -155,6 +155,7 @@
 
     post(form.getAttribute('data-api-url'), {
       email: email,
+      username: usernameField ? usernameField.value.trim() : '',
       new_password: pw.value,
       confirm_password: cf.value
     }).then(function (r) {
@@ -181,6 +182,10 @@
   var email = new URLSearchParams(location.search).get('email') || '';
   if (!email) {
     try { email = sessionStorage.getItem('admin_reset_email') || ''; } catch (e) {}
+  }
+  if (!email || !usernameField || !usernameField.value.trim()) {
+    tidakValid(JUDUL_GAGAL_VERIFIKASI, 'Username admin tidak dapat diverifikasi dari database. Silakan minta tautan reset baru.');
+    return;
   }
   form.hidden = false;
   pw.focus();

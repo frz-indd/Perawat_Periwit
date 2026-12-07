@@ -62,7 +62,7 @@ try {
                 SELECT f.link_foto
                 FROM foto_wisata AS f
                 WHERE f.id_wisata = w.id_wisata
-                ORDER BY f.Id_foto
+                ORDER BY f.Id_foto DESC
                 LIMIT 1
             ) AS gambar,
             w.deskripsi, w.alamat, w.domisili,

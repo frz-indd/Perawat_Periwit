@@ -1476,3 +1476,24 @@ body.admin-resource-facilities .facility-table thead th * {
     text-align: center !important;
     vertical-align: middle !important;
 }
+
+/* Perbaikan navbar khusus halaman Fasilitas Admin. Ancestor yang dianimasikan
+   memakai transform dan dapat menggeser containing block elemen fixed. */
+body.admin-resource-facilities .admin-main,
+body.admin-resource-facilities .admin-content {
+    animation: none !important;
+    transform: none !important;
+}
+body.admin-resource-facilities .facility-topbar {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: var(--admin-sidebar-width, 254px) !important;
+    width: auto !important;
+    height: var(--facility-topbar-h, 68px) !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+body.admin-resource-facilities.sidebar-collapsed .facility-topbar {
+    left: 74px !important;
+}
