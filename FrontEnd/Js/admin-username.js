@@ -48,6 +48,29 @@
 
             const profileDisplayName = document.getElementById('profileDisplayName');
             if (profileDisplayName) profileDisplayName.textContent = username;
+
+            const imageUrl = String(payload && payload.data && payload.data.image_url || '').trim();
+            if (imageUrl) {
+                document.querySelectorAll('.admin-topbar__profile-link, .form-topbar-admin').forEach(function (container) {
+                    const svg = container.querySelector('.admin-shared-profile-svg');
+                    const existingImg = container.querySelector('img.admin-profile-avatar-img');
+                    if (existingImg) {
+                        existingImg.src = imageUrl;
+                    } else if (!container.querySelector('#adminNavbarProfilePhoto')) {
+                        const img = document.createElement('img');
+                        img.className = 'admin-profile-avatar-img';
+                        img.src = imageUrl;
+                        img.alt = 'Foto profil admin';
+                        img.style.cssText = 'width:30px;height:30px;border-radius:50%;object-fit:cover;flex-shrink:0;';
+                        if (svg) {
+                            svg.style.display = 'none';
+                            svg.insertAdjacentElement('afterend', img);
+                        } else {
+                            container.prepend(img);
+                        }
+                    }
+                });
+            }
         } catch (error) {
             // Do not block the admin page if profile data cannot be reached.
         }
