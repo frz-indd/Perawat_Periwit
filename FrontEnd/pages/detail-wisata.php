@@ -64,7 +64,7 @@ require_once __DIR__ . '/../../Backend/database/koneksi.php';
 require_once __DIR__ . '/../../Backend/database/wisata_repository.php';
 
 function fetchTourismExtra(mysqli $conn, string $tourismId): array {
-    $diinginkan = ['parkir_motor', 'parkir_mobil', 'harga_tiket_weekend', 'hari_operasional', 'jam_operasional', 'hari_buka', 'hari'];
+    $diinginkan = ['harga_parkir', 'parkir_motor', 'parkir_mobil', 'harga_tiket_weekend', 'hari_operasional', 'jam_operasional', 'hari_buka', 'hari'];
     try {
         $kolomAda = [];
         $hasil = $conn->query('SHOW COLUMNS FROM wisata');
@@ -405,6 +405,9 @@ if (!empty($extra['parkir_motor'])) {
 }
 if (!empty($extra['parkir_mobil'])) {
     $parkir[] = 'Rp ' . number_format((int) $extra['parkir_mobil'], 0, ',', '.') . '/Mobil';
+}
+if ($parkir === [] && isset($extra['harga_parkir']) && (float) $extra['harga_parkir'] > 0) {
+    $parkir[] = 'Rp ' . number_format((float) $extra['harga_parkir'], 0, ',', '.');
 }
 
 $namaWisata   = (string) $tourism['nama_wisata'];
