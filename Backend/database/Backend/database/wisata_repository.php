@@ -106,7 +106,7 @@ function fetchTourismRows(?mysqli $connection, array $filters = []): array
                     SELECT f.link_foto
                     FROM foto_wisata AS f
                     WHERE f.id_wisata = w.id_wisata
-                    ORDER BY f.Id_foto
+                    ORDER BY f.Id_foto DESC
                     LIMIT 1
                 ) AS gambar,
                 (
@@ -217,7 +217,7 @@ function fetchUserTourismFavorites(?mysqli $connection, int $userId): array
                     SELECT foto.link_foto
                     FROM foto_wisata AS foto
                     WHERE foto.id_wisata = w.id_wisata
-                    ORDER BY foto.Id_foto
+                    ORDER BY foto.Id_foto DESC
                     LIMIT 1
                 ) AS gambar
          FROM favorit AS favorite

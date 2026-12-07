@@ -6,11 +6,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'forgot') {
     header('Content-Type: application/json; charset=utf-8');
     $raw = file_get_contents('php://input');
     $body = json_decode((string)$raw, true) ?: $_POST;
-    $email = trim((string)($body['email'] ?? ''));
+    $email = trim((string)($body['email'] ?? $body['username'] ?? ''));
+    $email = mb_substr($email, 0, 255, 'UTF-8');
 
-    if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+    if ($email === '') {
         http_response_code(422);
-        echo json_encode(['status' => 'validation_error', 'message' => 'Email tidak valid/tidak terdaftar']);
+        echo json_encode(['status' => 'validation_error', 'message' => 'Username admin wajib diisi']);
         exit;
     }
 
@@ -30,11 +31,13 @@ if (isset($_GET['action']) && $_GET['action'] === 'forgot') {
 
             if (!$adminRow) {
                 http_response_code(404);
-                echo json_encode(['status' => 'not_found', 'message' => 'Email atau username tidak terdaftar']);
+                echo json_encode(['status' => 'not_found', 'message' => 'Username admin tidak terdaftar']);
                 exit;
             }
 
-            $adminIdentifier = !empty($adminRow['Email']) ? $adminRow['Email'] : $adminRow['Username'];
+            $adminIdentifier = (!empty($adminRow['Email']) && filter_var((string)$adminRow['Email'], FILTER_VALIDATE_EMAIL))
+                ? $adminRow['Email']
+                : $adminRow['Username'];
             http_response_code(200);
             echo json_encode([
                 'status' => 'success',
@@ -75,17 +78,17 @@ $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
         <path d="M12 14L60 50L108 14" stroke-width="9"/>
       </svg>
       <h1 class="lp-judul">Lupa Password?</h1>
-      <p class="lp-sub">Masukkan alamat email yang terdaftar untuk menerima tautan reset password.</p>
+      <p class="lp-sub">Masukkan username admin yang sudah terdaftar untuk memverifikasi akun.</p>
 
       <div class="lp-grup">
-        <label class="lp-label" for="email">Alamat Email</label>
-        <input class="lp-input" type="email" id="email" name="email" placeholder="Masukkan email anda"
-               autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"
+        <label class="lp-label" for="email">Username Admin</label>
+        <input class="lp-input" type="text" id="email" name="email" placeholder="Masukkan username admin"
+               autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="255"
                aria-describedby="error-email">
         <p class="lp-error" id="error-email" role="alert" hidden></p>
       </div>
 
-      <button type="submit" class="lp-btn lp-btn--utama" id="btn-kirim">Kirim Tautan Reset</button>
+      <button type="submit" class="lp-btn lp-btn--utama" id="btn-kirim">Verifikasi Username</button>
       <a class="lp-btn lp-btn--kembali" href="<?= $e($login) ?>">
         <svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M27 11H2M11 2L2 11l9 9"/></svg>
         <span>Kembali ke login</span>

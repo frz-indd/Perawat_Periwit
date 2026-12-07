@@ -1,7 +1,6 @@
 (function () {
-  var PESAN_EMAIL = 'Email tidak valid/tidak terdaftar';
+  var PESAN_EMAIL = 'Username admin wajib diisi dan harus terdaftar';
   var PESAN_LIMIT = 'Terlalu banyak permintaan, coba beberapa saat lagi';
-  var POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   var $ = function (id) { return document.getElementById(id); };
   var form = $('form-lupa'), input = $('email'), err = $('error-email'), btn = $('btn-kirim');
@@ -27,7 +26,7 @@
 
   function formatSalah() {
     var v = input.value.trim();
-    return !v || v.length > 254 || !POLA_EMAIL.test(v);
+    return !v || v.length > 255;
   }
 
   function pesan(paksa) {
