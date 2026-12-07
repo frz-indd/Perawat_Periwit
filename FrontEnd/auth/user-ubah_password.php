@@ -37,11 +37,11 @@ if (isset($_GET['action']) && $_GET['action'] === 'reset') {
                     $stmt->close();
                 }
             }
+
             if (!$user) {
-                $res = $conn->query("SELECT Id_user FROM `user` ORDER BY Id_user DESC LIMIT 1");
-                if ($res && $res->num_rows > 0) {
-                    $user = $res->fetch_assoc();
-                }
+                http_response_code(422);
+                echo json_encode(['status' => 'validation_error', 'message' => 'Email tidak valid atau tidak terdaftar di database']);
+                exit;
             }
 
             if ($user) {
