@@ -34,6 +34,21 @@ function ensureWeekendPriceColumn(mysqli $conn): array {
     }
     return $columns;
 }
+function ensureParkingPriceColumn(mysqli $conn): array {
+    $columns = destinationColumns($conn);
+    if (!isset($columns['harga_parkir'])) {
+        try {
+            $conn->query("ALTER TABLE wisata ADD COLUMN harga_parkir DECIMAL(10,2) UNSIGNED NOT NULL DEFAULT 0.00 AFTER harga_tiket");
+        } catch (Throwable $e) {
+            $columns = destinationColumns($conn);
+            if (!isset($columns['harga_parkir'])) {
+                throw new RuntimeException('Kolom harga parkir belum tersedia. Jalankan migrasi Backend/database/destination_parking_price_migration.sql atau berikan izin ALTER pada user database.', 0, $e);
+            }
+        }
+        $columns = destinationColumns($conn);
+    }
+    return $columns;
+}
 function executeDestinationWrite(mysqli $conn, string $sql, string $types, array $values): mysqli_stmt {
     $stmt = $conn->prepare($sql);
     if ($types !== '') {
@@ -100,6 +115,13 @@ try {
             error_log('admin_destinations weekend migration on GET: '.$migrationError->getMessage());
         }
     }
+    if (!in_array('harga_parkir', $availableColumns, true)) {
+        try {
+            $availableColumns = array_keys(ensureParkingPriceColumn($conn));
+        } catch (Throwable $migrationError) {
+            error_log('admin_destinations parking migration on GET: '.$migrationError->getMessage());
+        }
+    }
     $hasColumn = static function (string $column) use ($availableColumns): bool {
         return in_array($column, $availableColumns, true);
     };
@@ -122,7 +144,7 @@ try {
     respond(['status'=>'success','total'=>$total,'total_data'=>$total,'total_page'=>(int)ceil($total/$limit),'current_page'=>$page,'per_page'=>$limit,'data'=>$data]);
  }
  if($method==='POST') {
-    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingPrice=(float)($_POST['parking_price']??0); $maps=trim((string)($_POST['maps_url']??'')); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
+    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingRaw=trim((string)($_POST['parking_price']??'')); if($parkingRaw!=='' && (!is_numeric($parkingRaw)||(float)$parkingRaw<0)) respond(['status'=>'error','message'=>'Harga tiket parkir tidak valid.'],400); $parkingPrice=(float)($parkingRaw!==''?$parkingRaw:0); $maps=trim((string)($_POST['maps_url']??'')); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
     $latitudeRaw=trim((string)($_POST['latitude']??'')); $longitudeRaw=trim((string)($_POST['longitude']??''));
     if($name===''||$region===''||$cat<1) respond(['status'=>'error','message'=>'Nama wisata, wilayah, dan kategori wajib diisi.'],400);
     $duplicate=$conn->prepare('SELECT id_wisata FROM wisata WHERE LOWER(nama_wisata)=LOWER(?) AND aktif=1'); $duplicate->bind_param('s',$name); $duplicate->execute(); $duplicateRow=$duplicate->get_result()->fetch_assoc(); if($duplicateRow) respond(['status'=>'error','message'=>'Nama wisata sudah terdaftar. Gunakan nama destinasi wisata yang berbeda.'],409);
@@ -135,6 +157,7 @@ try {
     // Kolom hasil migrasi bersifat opsional pada instalasi lama. Susun INSERT
     // hanya dari kolom yang benar-benar tersedia agar tambah wisata tidak gagal.
     $columns = ensureWeekendPriceColumn($conn);
+    $columns = ensureParkingPriceColumn($conn);
     $photo = uploadPhoto($conn,$id);
     $conn->begin_transaction();
     $insertFields = ['id_wisata','id_kategori','nama_wisata','deskripsi','domisili','harga_tiket','Maps_Wisata','aktif'];
@@ -155,7 +178,7 @@ try {
  }
  if($method==='PUT') {
     $id=trim((string)($_GET['id']??'')); if($id==='') respond(['status'=>'error','message'=>'ID wisata tidak valid.'],400);
-    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingPrice=(float)($_POST['parking_price']??0); $maps=trim((string)($_POST['maps_url']??'')); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
+    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingRaw=trim((string)($_POST['parking_price']??'')); if($parkingRaw!=='' && (!is_numeric($parkingRaw)||(float)$parkingRaw<0)) respond(['status'=>'error','message'=>'Harga tiket parkir tidak valid.'],400); $parkingPrice=(float)($parkingRaw!==''?$parkingRaw:0); $maps=trim((string)($_POST['maps_url']??'')); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
     $latitudeRaw=trim((string)($_POST['latitude']??'')); $longitudeRaw=trim((string)($_POST['longitude']??''));
     if($name===''||$region===''||$cat<1) respond(['status'=>'error','message'=>'Nama wisata, wilayah, dan kategori wajib diisi.'],400);
     $duplicate=$conn->prepare('SELECT id_wisata FROM wisata WHERE LOWER(nama_wisata)=LOWER(?) AND aktif=1 AND id_wisata<>?'); $duplicate->bind_param('ss',$name,$id); $duplicate->execute(); if($duplicate->get_result()->fetch_assoc()) respond(['status'=>'error','message'=>'Nama wisata sudah terdaftar. Gunakan nama destinasi wisata yang berbeda.'],409);
@@ -165,6 +188,7 @@ try {
     $openTime = $openTime !== '' ? $openTime : null; $closeTime = $closeTime !== '' ? $closeTime : null;
     // UPDATE juga kompatibel dengan database yang belum menjalankan seluruh migrasi.
     $columns = ensureWeekendPriceColumn($conn);
+    $columns = ensureParkingPriceColumn($conn);
     $sets = ['nama_wisata=?','deskripsi=?','domisili=?','id_kategori=?','harga_tiket=?','Maps_Wisata=?'];
     $values = [$name,$description,$region,$cat,$price,$maps];
     $types = 'sssids';
