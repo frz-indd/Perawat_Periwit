@@ -336,11 +336,13 @@ function e(string $value): string
                 const imageUrl = String(profile.image_url || '').trim();
                 if (!imageUrl) {
                     photo.hidden = true;
+                    photo.style.display = 'none';
                     fallback.hidden = false;
+                    fallback.style.display = '';
                     return;
                 }
-                photo.onload = function () { photo.hidden = false; fallback.hidden = true; };
-                photo.onerror = function () { photo.hidden = true; fallback.hidden = false; };
+                photo.onload = function () { photo.hidden = false; photo.style.display = ''; fallback.hidden = true; fallback.style.display = 'none'; };
+                photo.onerror = function () { photo.hidden = true; photo.style.display = 'none'; fallback.hidden = false; fallback.style.display = ''; };
                 const cacheBustedImageUrl = /^(data:|blob:)/i.test(imageUrl)
                     ? imageUrl
                     : imageUrl + (imageUrl.indexOf('?') >= 0 ? '&' : '?') + 'v=' + Date.now();
