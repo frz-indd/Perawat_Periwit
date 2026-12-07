@@ -11,14 +11,76 @@ if (isset($_GET['action']) && $_GET['action'] === 'reset') {
     $newPassword = (string)($body['new_password'] ?? '');
     $confirmPassword = (string)($body['confirm_password'] ?? '');
 
-    if (strlen($newPassword) < 8) {
+    if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
         http_response_code(422);
-        echo json_encode(['status' => 'validation_error', 'message' => 'Password baru wajib diisi dan memenuhi syarat']);
+        echo json_encode([
+            'status' => 'validation_error',
+            'errors' => ['email' => 'Email wajib diisi dan harus berupa format email yang valid'],
+            'message' => 'Email wajib diisi dan harus berupa format email yang valid'
+        ]);
+        exit;
+    }
+
+    if ($newPassword === '') {
+        http_response_code(422);
+        echo json_encode([
+            'status' => 'validation_error',
+            'errors' => ['new_password' => 'Password baru wajib diisi'],
+            'message' => 'Password baru wajib diisi'
+        ]);
+        exit;
+    }
+    if (mb_strlen($newPassword) > 255) {
+        http_response_code(422);
+        echo json_encode([
+            'status' => 'validation_error',
+            'errors' => ['new_password' => 'Password baru maksimal 255 karakter'],
+            'message' => 'Password baru maksimal 255 karakter'
+        ]);
+        exit;
+    }
+    $kurang = [];
+    if (mb_strlen($newPassword) < 8) {
+        $kurang[] = 'Minimal 8 karakter';
+    }
+    if (preg_match('/\p{Lu}/u', $newPassword) !== 1) {
+        $kurang[] = '1 huruf besar';
+    }
+    if (preg_match('/\p{Ll}/u', $newPassword) !== 1) {
+        $kurang[] = '1 huruf kecil';
+    }
+    if (preg_match('/[0-9]/', $newPassword) !== 1) {
+        $kurang[] = '1 angka';
+    }
+    if (preg_match('/[^\p{L}\p{N}\s]/u', $newPassword) !== 1) {
+        $kurang[] = '1 simbol';
+    }
+    if ($kurang) {
+        $msg = implode(', ', $kurang);
+        http_response_code(422);
+        echo json_encode([
+            'status' => 'validation_error',
+            'errors' => ['new_password' => $msg],
+            'message' => $msg
+        ]);
+        exit;
+    }
+    if ($confirmPassword === '') {
+        http_response_code(422);
+        echo json_encode([
+            'status' => 'validation_error',
+            'errors' => ['confirm_password' => 'Konfirmasi password wajib diisi'],
+            'message' => 'Konfirmasi password wajib diisi'
+        ]);
         exit;
     }
     if ($newPassword !== $confirmPassword) {
         http_response_code(422);
-        echo json_encode(['status' => 'validation_error', 'message' => 'Konfirmasi password tidak cocok']);
+        echo json_encode([
+            'status' => 'validation_error',
+            'errors' => ['confirm_password' => 'Konfirmasi password tidak sesuai'],
+            'message' => 'Konfirmasi password tidak sesuai'
+        ]);
         exit;
     }
 
@@ -28,19 +90,21 @@ if (isset($_GET['action']) && $_GET['action'] === 'reset') {
             $conn->set_charset('utf8mb4');
 
             $user = null;
-            if ($email !== '') {
-                $stmt = $conn->prepare('SELECT Id_user FROM `user` WHERE LOWER(Email) = LOWER(?) OR LOWER(Nama_user) = LOWER(?) LIMIT 1');
-                if ($stmt) {
-                    $stmt->bind_param('ss', $email, $email);
-                    $stmt->execute();
-                    $user = $stmt->get_result()->fetch_assoc();
-                    $stmt->close();
-                }
+            $stmt = $conn->prepare('SELECT Id_user FROM `user` WHERE LOWER(Email) = LOWER(?) LIMIT 1');
+            if ($stmt) {
+                $stmt->bind_param('s', $email);
+                $stmt->execute();
+                $user = $stmt->get_result()->fetch_assoc();
+                $stmt->close();
             }
 
             if (!$user) {
                 http_response_code(422);
-                echo json_encode(['status' => 'validation_error', 'message' => 'Email tidak valid atau tidak terdaftar di database']);
+                echo json_encode([
+                    'status' => 'validation_error',
+                    'errors' => ['email' => 'Email tidak valid atau tidak terdaftar di database'],
+                    'message' => 'Email tidak valid atau tidak terdaftar di database'
+                ]);
                 exit;
             }
 
@@ -129,18 +193,22 @@ function mata(string $id): void
         </svg>
       </h1>
 
+      <div class="ub-grup">
+        <label class="ub-label" for="email">Email</label>
+        <div class="ub-kolom">
+          <input class="ub-input" type="email" id="email" name="email" placeholder="Masukkan email terdaftar"
+                 autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="254"
+                 aria-describedby="error-email">
+        </div>
+        <p class="ub-error" id="error-email" role="alert" hidden></p>
+      </div>
+
       <div class="ub-grup ub-grup--baru">
         <label class="ub-label" for="password_baru">Password Baru</label>
         <div class="ub-kolom">
           <input class="ub-input" type="password" id="password_baru" placeholder="Masukkan Password Baru"
                  autocomplete="new-password" aria-describedby="error-baru syarat-password">
           <?php mata('password_baru'); ?>
-        </div>
-        <p class="ub-error" id="error-baru" role="alert" hidden></p>
-        <div class="ub-syarat" id="syarat-password">
-          <p class="ub-syarat__judul">Syarat Password</p>
-          <p class="ub-syarat__isi">Password minimal 8 karakter</p>
-        </div>
       </div>
 
       <div class="ub-grup ub-grup--konfirmasi">

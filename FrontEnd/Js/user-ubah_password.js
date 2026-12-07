@@ -2,9 +2,12 @@
   var KEY = 'user_reset_token';
   var MIN_KARAKTER = 8;
   var MAKS_BYTE = 72;
-  var PESAN_BARU = 'Password baru wajib diisi dan memenuhi syarat';
-  var PESAN_MAKS = 'Password baru maksimal 72 byte';
-  var PESAN_KONF = 'Konfirmasi password tidak cocok';
+  var PESAN_EMAIL = 'Email wajib diisi dengan format yang valid';
+  var POLA_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var PESAN_BARU_KOSONG = 'Password baru wajib diisi';
+  var PESAN_MAKS = 'Password baru maksimal 255 karakter';
+  var PESAN_KONF_KOSONG = 'Konfirmasi password wajib diisi';
+  var PESAN_KONF = 'Konfirmasi password tidak sesuai';
   var JUDUL_KEDALUWARSA = 'Tautan Reset Kadaluarsa';
   var INFO_KEDALUWARSA = 'Maaf, tautan reset password sudah tidak berlaku atau telah melewati batas waktu penggunaan.';
   var JUDUL_GAGAL_VERIFIKASI = 'Tautan Belum Dapat Diverifikasi';
@@ -14,10 +17,10 @@
   var form = $('form-password'), stInvalid = $('state-tidak-valid'), btn = $('btn-simpan');
   var ok = $('modal-sukses'), fail = $('modal-gagal');
   var aksiOk = $('aksi-ok'), aksiCoba = $('aksi-coba');
-  var pw = $('password_baru'), cf = $('konfirmasi_password');
-  var field = { baru: [pw, $('error-baru')], konf: [cf, $('error-konfirmasi')] };
-  var siap = { baru: false, konf: false };
-  var timer, srv = '', busy = false, token = '';
+  var emailInput = $('email'), pw = $('password_baru'), cf = $('konfirmasi_password');
+  var field = { email: [emailInput, $('error-email')], baru: [pw, $('error-baru')], konf: [cf, $('error-konfirmasi')] };
+  var siap = { email: false, baru: false, konf: false };
+  var timer, srv = '', srvEmail = '', busy = false, token = '';
 
   function simpanToken(v) {
     try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) {}
@@ -57,15 +60,33 @@
     return new TextEncoder().encode(s).length;
   }
 
+  function kekuranganPassword(p) {
+    var k = [];
+    if (Array.from(p).length < MIN_KARAKTER) k.push('Minimal 8 karakter');
+    if (!/\p{Lu}/u.test(p)) k.push('1 huruf besar');
+    if (!/\p{Ll}/u.test(p)) k.push('1 huruf kecil');
+    if (!/[0-9]/.test(p)) k.push('1 angka');
+    if (!/[^\p{L}\p{N}\s]/u.test(p)) k.push('1 simbol');
+    return k;
+  }
+
   function galat(paksa) {
-    var g = {}, b = pw.value, k = cf.value;
+    var g = {}, em = emailInput.value.trim(), b = pw.value, k = cf.value;
 
-    if (!b) { if (paksa) g.baru = PESAN_BARU; }
-    else if (Array.from(b).length < MIN_KARAKTER) g.baru = PESAN_BARU;
-    else if (bytes(b) > MAKS_BYTE) g.baru = PESAN_MAKS;
-    else if (srv) g.baru = srv;
+    if (!em) { if (paksa) g.email = PESAN_EMAIL; }
+    else if (em.length > 254 || !POLA_EMAIL.test(em)) g.email = PESAN_EMAIL;
+    else if (srvEmail) g.email = srvEmail;
 
-    if (k !== b && (k || paksa)) g.konf = PESAN_KONF;
+    if (!b) { if (paksa) g.baru = PESAN_BARU_KOSONG; }
+    else if (Array.from(b).length > 255) g.baru = PESAN_MAKS;
+    else {
+      var kurang = kekuranganPassword(b);
+      if (kurang.length) g.baru = kurang.join(', ');
+      else if (srv) g.baru = srv;
+    }
+
+    if (!k) { if (paksa) g.konf = PESAN_KONF_KOSONG; }
+    else if (k !== b) g.konf = PESAN_KONF;
     return g;
   }
 
@@ -81,6 +102,7 @@
   }
 
   function tandai() {
+    siap.email = !!emailInput.value.trim();
     siap.baru = !!pw.value;
     siap.konf = !!cf.value;
     render(false);
@@ -95,15 +117,18 @@
   function tutupGagal() {
     fail.hidden = true;
     form.removeAttribute('inert');
-    if (!field.baru[1].hidden) pw.focus();
+    if (!field.email[1].hidden) emailInput.focus();
+    else if (!field.baru[1].hidden) pw.focus();
     else if (!field.konf[1].hidden) cf.focus();
-    else pw.focus();
+    else emailInput.focus();
   }
 
-  [pw, cf].forEach(function (el) {
+  [emailInput, pw, cf].forEach(function (el) {
     el.addEventListener('input', function () {
       clearTimeout(timer);
+      if (el === emailInput) srvEmail = '';
       if (el === pw) srv = '';
+      siap.email = siap.email && el !== emailInput;
       siap.baru = siap.baru && el !== pw;
       siap.konf = false;
       render(false);
@@ -142,7 +167,8 @@
     if (busy) return;
     clearTimeout(timer);
     srv = '';
-    siap.baru = siap.konf = true;
+    srvEmail = '';
+    siap.email = siap.baru = siap.konf = true;
 
     if (Object.keys(galat(true)).length) {
       render(true);
@@ -154,7 +180,7 @@
     btn.disabled = true;
 
     post(form.getAttribute('data-api-url'), {
-      email: email,
+      email: emailInput.value.trim(),
       new_password: pw.value,
       confirm_password: cf.value
     }).then(function (r) {
@@ -167,7 +193,8 @@
         return;
       }
       if (r && r.status === 422) {
-        srv = (r.data.errors && r.data.errors.new_password) || r.data.message || '';
+        srvEmail = (r.data.errors && r.data.errors.email) || '';
+        srv = (r.data.errors && r.data.errors.new_password) || (!srvEmail ? (r.data.message || '') : '');
       }
       render(true);
       buka(fail, aksiCoba);
@@ -182,7 +209,10 @@
   if (!email) {
     try { email = sessionStorage.getItem('user_reset_email') || ''; } catch (e) {}
   }
+  if (email) {
+    emailInput.value = email;
+  }
   form.hidden = false;
-  pw.focus();
+  (email ? pw : emailInput).focus();
 })();
 

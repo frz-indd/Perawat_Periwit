@@ -2,7 +2,7 @@
 $conn = null;
 
 try {
-    $localConfigPath = __DIR__ . '/database.local.php';
+    $localConfigPath = __DIR__ . '../database.local.php';
     $localConfig = [];
 
     if (is_file($localConfigPath)) {
