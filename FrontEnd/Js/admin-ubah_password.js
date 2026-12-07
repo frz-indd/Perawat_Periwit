@@ -1,192 +1,174 @@
 (function () {
-  var KEY = 'admin_reset_token';
-  var MIN_KARAKTER = 8;
-  var MAKS_BYTE = 72;
-  var PESAN_BARU = 'Password baru wajib diisi dan memenuhi syarat';
-  var PESAN_MAKS = 'Password baru maksimal 72 byte';
-  var PESAN_KONF = 'Konfirmasi password tidak cocok';
-  var JUDUL_KEDALUWARSA = 'Tautan Reset Kadaluarsa';
-  var INFO_KEDALUWARSA = 'Maaf, tautan reset password sudah tidak berlaku atau telah melewati batas waktu penggunaan.';
-  var JUDUL_GAGAL_VERIFIKASI = 'Tautan Belum Dapat Diverifikasi';
-  var INFO_GAGAL_VERIFIKASI = 'Periksa koneksi internet lalu muat ulang halaman, atau minta tautan reset baru.';
-
+  'use strict';
+  var MIN = 8, MAX = 255;
   var $ = function (id) { return document.getElementById(id); };
-  var form = $('form-password'), stInvalid = $('state-tidak-valid'), btn = $('btn-simpan');
+  var form = $('form-password'), btn = $('btn-simpan');
+  var username = $('admin_username'), pw = $('password_baru'), cf = $('konfirmasi_password');
   var ok = $('modal-sukses'), fail = $('modal-gagal');
   var aksiOk = $('aksi-ok'), aksiCoba = $('aksi-coba');
-  var pw = $('password_baru'), cf = $('konfirmasi_password'), usernameField = $('admin_username');
-  var field = { baru: [pw, $('error-baru')], konf: [cf, $('error-konfirmasi')] };
-  var siap = { baru: false, konf: false };
-  var timer, srv = '', busy = false, token = '';
+  var field = {
+    username: [username, $('error-username')],
+    baru: [pw, $('error-baru')],
+    konf: [cf, $('error-konfirmasi')]
+  };
+  var siap = { username: false, baru: false, konf: false };
+  var busy = false, timer = null, serverError = '';
 
-  function simpanToken(v) {
-    try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) {}
-  }
-
-  function post(url, body) {
+  function request(url, body) {
     return fetch(url, {
-      method: 'POST',
-      credentials: 'same-origin',
+      method: 'POST', credentials: 'same-origin',
       headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify(body)
-    })
-      .then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
-          return { ok: r.ok, status: r.status, data: d || {} };
-        });
-      })
-      .catch(function () { return null; });
+    }).then(function (response) {
+      return response.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: response.ok, status: response.status, data: data || {} };
+      });
+    }).catch(function () { return null; });
   }
 
-  function ditolak(r) {
-    return !!r && (r.data.status === 'invalid_token' || [401, 403, 404, 410].indexOf(r.status) > -1);
+  function passwordRules(value) {
+    var errors = [];
+    if (Array.from(value).length < MIN) errors.push('Minimal 8 karakter');
+    if (!/\p{Lu}/u.test(value)) errors.push('1 huruf besar');
+    if (!/\p{Ll}/u.test(value)) errors.push('1 huruf kecil');
+    if (!/[0-9]/.test(value)) errors.push('1 angka');
+    if (!/[^\p{L}\p{N}\s]/u.test(value)) errors.push('1 simbol');
+    return errors;
   }
 
-  function tidakValid(judul, pesan) {
-    if (!pesan) { token = ''; simpanToken(''); }
-    form.hidden = true;
-    fail.hidden = true;
-    ok.hidden = true;
-    $('judul-tidak-valid').textContent = judul || JUDUL_KEDALUWARSA;
-    $('info-tidak-valid').textContent = pesan || INFO_KEDALUWARSA;
-    stInvalid.hidden = false;
-    $('aksi-minta-baru').focus();
+  function validate(force) {
+    var errors = {}, u = username.value.trim(), p = pw.value, c = cf.value;
+    if (!u) { if (force) errors.username = 'Username wajib diisi'; }
+    else if (u.length > 100) errors.username = 'Username tidak valid';
+    if (!p) { if (force) errors.baru = 'Password baru wajib diisi'; }
+    else if (Array.from(p).length > MAX) errors.baru = 'Password baru maksimal 255 karakter';
+    else {
+      var rules = passwordRules(p);
+      if (rules.length) errors.baru = rules.join(', ');
+      else if (serverError) errors.baru = serverError;
+    }
+    if (!c) { if (force) errors.konf = 'Konfirmasi password wajib diisi'; }
+    else if (c !== p) errors.konf = 'Konfirmasi password tidak sesuai';
+    return errors;
   }
 
-  function bytes(s) {
-    return new TextEncoder().encode(s).length;
-  }
-
-  function galat(paksa) {
-    var g = {}, b = pw.value, k = cf.value;
-
-    if (!b) { if (paksa) g.baru = PESAN_BARU; }
-    else if (Array.from(b).length < MIN_KARAKTER) g.baru = PESAN_BARU;
-    else if (bytes(b) > MAKS_BYTE) g.baru = PESAN_MAKS;
-    else if (srv) g.baru = srv;
-
-    if (k !== b && (k || paksa)) g.konf = PESAN_KONF;
-    return g;
-  }
-
-  function render(paksa) {
-    var g = galat(paksa);
-    Object.keys(field).forEach(function (n) {
-      var m = paksa || siap[n] ? g[n] || '' : '';
-      field[n][1].textContent = m;
-      field[n][1].hidden = !m;
-      if (m) field[n][0].setAttribute('aria-invalid', 'true');
-      else field[n][0].removeAttribute('aria-invalid');
+  function render(force) {
+    var errors = validate(force);
+    Object.keys(field).forEach(function (key) {
+      var message = (force || siap[key]) ? (errors[key] || '') : '';
+      field[key][1].textContent = message;
+      field[key][1].hidden = !message;
+      if (message) field[key][0].setAttribute('aria-invalid', 'true');
+      else field[key][0].removeAttribute('aria-invalid');
     });
   }
 
-  function tandai() {
-    siap.baru = !!pw.value;
-    siap.konf = !!cf.value;
-    render(false);
-  }
-
-  function buka(modal, fokus) {
+  function showModal(modal, focusTarget) {
     form.setAttribute('inert', '');
     modal.hidden = false;
-    fokus.focus();
+    focusTarget.focus();
   }
-
-  function tutupGagal() {
+  function closeFailure() {
     fail.hidden = true;
     form.removeAttribute('inert');
-    if (!field.baru[1].hidden) pw.focus();
+    if (!field.username[1].hidden) username.focus();
+    else if (!field.baru[1].hidden) pw.focus();
     else if (!field.konf[1].hidden) cf.focus();
-    else pw.focus();
+    else username.focus();
   }
 
-  [pw, cf].forEach(function (el) {
-    el.addEventListener('input', function () {
+  [username, pw, cf].forEach(function (element) {
+    element.addEventListener('input', function () {
       clearTimeout(timer);
-      if (el === pw) srv = '';
-      siap.baru = siap.baru && el !== pw;
+      if (element === pw) serverError = '';
+      siap.username = siap.username && element !== username;
+      siap.baru = siap.baru && element !== pw;
       siap.konf = false;
       render(false);
-      timer = setTimeout(tandai, 600);
+      timer = setTimeout(function () {
+        siap.username = !!username.value.trim();
+        siap.baru = !!pw.value;
+        siap.konf = !!cf.value;
+        render(false);
+      }, 600);
     });
-    el.addEventListener('blur', function () {
+    element.addEventListener('blur', function () {
       clearTimeout(timer);
-      if (el.value) tandai();
+      if (element.value) {
+        siap.username = !!username.value.trim();
+        siap.baru = !!pw.value;
+        siap.konf = !!cf.value;
+        render(false);
+      }
     });
   });
 
-  Array.prototype.forEach.call(document.querySelectorAll('.ub-mata'), function (b) {
-    b.addEventListener('click', function () {
-      var el = $(b.getAttribute('data-target')), lihat = el.type === 'password';
-      el.type = lihat ? 'text' : 'password';
-      b.setAttribute('aria-pressed', lihat);
-      b.setAttribute('aria-label', lihat ? 'Sembunyikan password' : 'Tampilkan password');
-      el.focus();
+  Array.prototype.forEach.call(document.querySelectorAll('.ub-mata'), function (button) {
+    button.addEventListener('click', function () {
+      var input = $(button.getAttribute('data-target'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      button.setAttribute('aria-pressed', String(show));
+      button.setAttribute('aria-label', show ? 'Sembunyikan password' : 'Tampilkan password');
+      input.focus();
     });
   });
 
-  aksiCoba.addEventListener('click', tutupGagal);
-
-  document.addEventListener('keydown', function (e) {
-    var aktif = !fail.hidden ? fail : !ok.hidden ? ok : null;
-    if (!aktif) return;
-    if (e.key === 'Escape' && aktif === fail) { tutupGagal(); return; }
-    if (e.key === 'Tab') {
-      e.preventDefault();
-      (aktif === fail ? aksiCoba : aksiOk).focus();
+  aksiCoba.addEventListener('click', closeFailure);
+  document.addEventListener('keydown', function (event) {
+    if (!fail.hidden && event.key === 'Escape') { closeFailure(); return; }
+    if (event.key === 'Tab' && (!fail.hidden || !ok.hidden)) {
+      event.preventDefault();
+      (!fail.hidden ? aksiCoba : aksiOk).focus();
     }
   });
 
-  form.addEventListener('submit', function (e) {
-    e.preventDefault();
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
     if (busy) return;
     clearTimeout(timer);
-    srv = '';
-    siap.baru = siap.konf = true;
-
-    if (Object.keys(galat(true)).length) {
+    serverError = '';
+    siap.username = siap.baru = siap.konf = true;
+    if (Object.keys(validate(true)).length) {
       render(true);
-      buka(fail, aksiCoba);
+      showModal(fail, aksiCoba);
       return;
     }
 
     busy = true;
     btn.disabled = true;
-
-    post(form.getAttribute('data-api-url'), {
-      email: email,
-      username: usernameField ? usernameField.value.trim() : '',
+    request(form.getAttribute('data-api-url'), {
+      username: username.value.trim(),
       new_password: pw.value,
       confirm_password: cf.value
-    }).then(function (r) {
+    }).then(function (result) {
       busy = false;
       btn.disabled = false;
-
-      if (r && r.ok) {
-        try { sessionStorage.removeItem('admin_reset_email'); } catch (e) {}
-        buka(ok, aksiOk);
+      if (result && result.ok && result.data.status === 'success') {
+        showModal(ok, aksiOk);
         return;
       }
-      if (r && r.status === 422) {
-        srv = (r.data.errors && r.data.errors.new_password) || r.data.message || '';
+      if (result && result.data && result.data.errors) {
+        if (result.data.errors.username) {
+          field.username[1].textContent = result.data.errors.username;
+          field.username[1].hidden = false;
+        }
+        serverError = result.data.errors.new_password || '';
+      } else if (result && result.status === 422) {
+        serverError = result.data.message || '';
       }
       render(true);
-      buka(fail, aksiCoba);
+      if (result && result.data && result.data.errors && result.data.errors.username) {
+        field.username[1].textContent = result.data.errors.username;
+        field.username[1].hidden = false;
+      }
+      showModal(fail, aksiCoba);
     });
   });
 
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) location.reload();
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) window.location.reload();
   });
-
-  var email = new URLSearchParams(location.search).get('email') || '';
-  if (!email) {
-    try { email = sessionStorage.getItem('admin_reset_email') || ''; } catch (e) {}
-  }
-  if (!email || !usernameField || !usernameField.value.trim()) {
-    tidakValid(JUDUL_GAGAL_VERIFIKASI, 'Username admin tidak dapat diverifikasi dari database. Silakan minta tautan reset baru.');
-    return;
-  }
   form.hidden = false;
-  pw.focus();
+  username.focus();
 })();
