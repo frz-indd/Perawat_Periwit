@@ -1693,6 +1693,7 @@ body.site-navbar-page .navbar-container,
 body.about-page .main-nav,
 body.halaman-detail .detail-header .detail-nav,
 body.home-page .navbar-container {
+    box-sizing: border-box;
     width: 100%;
     max-width: none;
     min-height: var(--site-header-height);

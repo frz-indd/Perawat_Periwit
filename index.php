@@ -57,25 +57,24 @@ $destinasiLain = array_slice($wisata, 4, 4);
 
     <!-- CSS Beranda -->
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-fix-4">
-    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=nav-fixed-20261207">
-    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-fixed-20261207">
+    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=nav-fixed-20261207-3">
+    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-fixed-20261207-3">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=navbar-profile-category-fix-20261201">
 </head>
 
 <body class="home-page site-navbar-page">
 
     <!-- HEADER -->
-    <header class="navbar ep-navbar site-navbar">
-        <div class="navbar-container ep-navbar__inner">
-
-            <a href="index.php" class="navbar-logo ep-logo">
-                Explore Majaku
-            </a>
-
-            <nav class="navbar-menu ep-menu" aria-label="Menu utama">
-                <a href="index.php" class="active ep-menu__beranda" aria-current="page">Beranda</a>
+    <header class="ep-navbar site-navbar">
+        <div class="ep-navbar__inner">
+            <a class="ep-logo" href="index.php">Explore Majaku</a>
+            <nav class="ep-menu" aria-label="Menu utama">
+                <a class="ep-menu__beranda" href="index.php" aria-current="page">Beranda</a>
                 <details name="site-category-menu" class="category-dropdown ep-menu__kategori">
-                    <summary><span>Kategori</span><span class="ep-menu__panah" aria-hidden="true"></span></summary>
+                    <summary>
+                        <span>Kategori</span>
+                        <span class="ep-menu__panah" aria-hidden="true"></span>
+                    </summary>
                     <div class="category-menu">
                         <a href="FrontEnd/pages/kategori.php?kategori=alam">Wisata Alam &amp; pegunungan</a>
                         <a href="FrontEnd/pages/kategori.php?kategori=air-curug">Wisata Air &amp; Curug</a>
@@ -83,33 +82,20 @@ $destinasiLain = array_slice($wisata, 4, 4);
                         <a href="FrontEnd/pages/kategori.php?kategori=sejarah-budaya">Wisata Sejarah &amp; Budaya</a>
                     </div>
                 </details>
-                <a href="FrontEnd/pages/tentang.php" class="ep-menu__tentang">Tentang</a>
+                <a class="ep-menu__tentang" href="FrontEnd/pages/tentang.php">Tentang</a>
             </nav>
-
-            <div class="navbar-icons ep-aksi">
-
-                <a href="<?= $isLoggedIn ? 'FrontEnd/pages/profil.php' : 'FrontEnd/auth/Login.php' ?>"
-                   class="profile-icon ep-ikon ep-ikon--profil<?= $isLoggedIn ? fotoNavbarClass() : '' ?>"
-                   aria-label="<?= $isLoggedIn ? 'Profil' : 'Login' ?>">
-                    <?php if ($isLoggedIn && fotoNavbarUrl() !== ''): ?>
+            <div class="ep-aksi">
+                <a class="ep-ikon ep-ikon--profil<?= $isLoggedIn ? fotoNavbarClass() : '' ?>" href="<?= $isLoggedIn ? 'FrontEnd/pages/profil.php' : 'FrontEnd/auth/Login.php' ?>" aria-label="<?= $isLoggedIn ? 'Profil' : 'Login' ?>">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="20" cy="20" r="18.2"/>
+                        <circle cx="20" cy="16.2" r="5.8"/>
+                        <path d="M9 33.5C9.7 29.2 12.2 26 15.2 25.2C17 26.6 23 26.6 24.8 25.2C27.8 26 30.3 29.2 31 33.5"/>
+                    </svg>
+                    <?php if ($isLoggedIn): ?>
                         <?= fotoNavbarMarkup() ?>
-                    <?php else: ?>
-                        <svg class="profile-outline-icon" viewBox="0 0 40 40" aria-hidden="true">
-                            <circle cx="20" cy="20" r="17"></circle>
-                            <circle cx="20" cy="15" r="5"></circle>
-                            <path d="M9 31c1.7-5 5.5-7.5 11-7.5S29.3 26 31 31"></path>
-                        </svg>
                     <?php endif; ?>
                 </a>
-
-                <?php if (!$isLoggedIn): ?>
-                    <a href="FrontEnd/auth/Login.php" class="login-button">
-                        Login
-                    </a>
-                <?php endif; ?>
-
             </div>
-
         </div>
     </header>
 

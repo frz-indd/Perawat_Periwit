@@ -39,7 +39,6 @@ require_once __DIR__ . '/navbar-profile-session.php';
                 <a class="ep-menu__tentang" href="tentang.php" aria-current="page">Tentang</a>
             </nav>
             <div class="ep-aksi">
-                <a class="ep-ikon ep-ikon--cari" href="../../search" aria-label="Cari wisata">
                     <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
                         <circle cx="17" cy="17" r="11.5"/>
                         <path d="M25.5 25.5L36 36"/>
