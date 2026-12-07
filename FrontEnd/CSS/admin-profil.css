@@ -99,3 +99,33 @@ body.sidebar-collapsed.admin-resource-profile .profil-topbar{left:78px}
     max-height: 26px;
     display: block;
 }
+
+/* Perbaikan navbar khusus Profil Admin: hentikan transform animasi ancestor
+   agar position:fixed pada topbar tetap dihitung terhadap viewport. */
+body.admin-resource-profile .admin-main,
+body.admin-resource-profile .admin-content {
+    animation: none !important;
+    transform: none !important;
+}
+body.admin-resource-profile .profil-topbar {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: var(--admin-sidebar-width, 254px) !important;
+    width: auto !important;
+    height: 82px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+body.admin-resource-profile.sidebar-collapsed .profil-topbar {
+    left: 78px !important;
+}
+@media (max-width: 767px) {
+    body.admin-resource-profile .profil-topbar {
+        position: relative !important;
+        left: auto !important;
+        right: auto !important;
+        width: auto !important;
+        height: 60px !important;
+    }
+}

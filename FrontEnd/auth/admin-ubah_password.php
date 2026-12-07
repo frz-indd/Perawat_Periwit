@@ -28,19 +28,15 @@ if (isset($_GET['action']) && $_GET['action'] === 'reset') {
             $conn->set_charset('utf8mb4');
 
             $admin = null;
-            if ($email !== '') {
-                $stmt = $conn->prepare('SELECT Id_admin, Username FROM `admin` WHERE LOWER(Username) = LOWER(?) OR (Email IS NOT NULL AND LOWER(Email) = LOWER(?)) LIMIT 1');
+            $username = trim((string)($body['username'] ?? ''));
+            if ($email !== '' && $username !== '') {
+                // Pastikan identifier reset dan username berasal dari baris admin yang sama.
+                $stmt = $conn->prepare('SELECT Id_admin, Username FROM `admin` WHERE LOWER(Username) = LOWER(?) AND (LOWER(Username) = LOWER(?) OR (Email IS NOT NULL AND LOWER(Email) = LOWER(?))) LIMIT 1');
                 if ($stmt) {
-                    $stmt->bind_param('ss', $email, $email);
+                    $stmt->bind_param('sss', $username, $email, $email);
                     $stmt->execute();
                     $admin = $stmt->get_result()->fetch_assoc();
                     $stmt->close();
-                }
-            }
-            if (!$admin) {
-                $res = $conn->query("SELECT Id_admin, Username FROM `admin` ORDER BY Id_admin ASC LIMIT 1");
-                if ($res && $res->num_rows > 0) {
-                    $admin = $res->fetch_assoc();
                 }
             }
 
@@ -71,6 +67,26 @@ $reset = 'admin-ubah_password.php?action=reset';
 $login = 'login-admin.php';
 $lupa = 'admin-lupa_password.php';
 $e = fn($s) => htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
+$resetIdentifier = trim((string)($_GET['email'] ?? ''));
+$resetUsername = '';
+if ($resetIdentifier !== '') {
+    try {
+        require_once __DIR__ . '/../../Backend/database/koneksi.php';
+        if (isset($conn) && $conn instanceof mysqli) {
+            $conn->set_charset('utf8mb4');
+            $lookup = $conn->prepare('SELECT Username FROM `admin` WHERE LOWER(Username) = LOWER(?) OR (Email IS NOT NULL AND LOWER(Email) = LOWER(?)) LIMIT 1');
+            if ($lookup) {
+                $lookup->bind_param('ss', $resetIdentifier, $resetIdentifier);
+                $lookup->execute();
+                $found = $lookup->get_result()->fetch_assoc();
+                $resetUsername = trim((string)($found['Username'] ?? ''));
+                $lookup->close();
+            }
+        }
+    } catch (Throwable $e) {
+        $resetUsername = '';
+    }
+}
 
 function mata(string $id): void
 {
@@ -130,6 +146,14 @@ function mata(string $id): void
           </g>
         </svg>
       </h1>
+
+      <div class="ub-grup ub-grup--username">
+        <label class="ub-label" for="admin_username">Username</label>
+        <input class="ub-input" type="text" id="admin_username" name="username"
+               value="<?= $e($resetUsername) ?>" readonly autocomplete="username"
+               placeholder="Username admin dari database">
+        <p class="ub-error" id="error-username" role="alert" hidden></p>
+      </div>
 
       <div class="ub-grup ub-grup--baru">
         <label class="ub-label" for="password_baru">Password Baru</label>
