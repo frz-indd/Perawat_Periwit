@@ -1,26 +1,24 @@
 /* Halaman Fasilitas Wisata — mengikuti layout referensi admin Explore MajaKu */
 :root {
-    --facility-topbar-h: 82px;
+    --facility-topbar-h: 68px;
     --facility-green: #176f60;
 }
 
-/* Header atas disamakan dengan halaman Kategori */
+/* Header atas disamakan dengan halaman Admin Dashboard */
 .facility-topbar {
-    position: fixed;
+    position: absolute;
     z-index: 15;
     top: 0;
     right: 0;
-    left: var(--admin-sidebar-width, 254px);
+    left: 0;
     height: var(--facility-topbar-h);
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    padding: 0 clamp(18px, 3vw, 48px);
+    padding: 0 58px 0 24px;
     background: #fff;
-    box-shadow: 0 2px 4px rgba(0,0,0,.2);
-    transition: left .18s ease;
+    box-shadow: 0 2px 5px rgba(0,0,0,.2);
 }
-.sidebar-collapsed .facility-topbar { left: 74px; }
 .facility-topbar .admin-user-indicator {
     display: inline-flex;
     align-items: center;
@@ -33,6 +31,7 @@
 .facility-topbar .admin-user-indicator i { font-size: clamp(26px, 3vw, 40px); line-height: 1; }
 
 body.admin-wisata-page.admin-resource-page.admin-resource-facilities .admin-main {
+    position: relative;
     min-height: 100vh;
     margin-left: var(--admin-sidebar-width, 254px);
     padding: calc(var(--facility-topbar-h) + clamp(38px, 4.2vw, 62px)) 28px 38px clamp(28px, 3.2vw, 48px) !important;
