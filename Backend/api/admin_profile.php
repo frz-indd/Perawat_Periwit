@@ -19,6 +19,9 @@ if ($adminId === false || $adminId < 1) {
     $respond(403, ['status' => 'forbidden', 'message' => 'Identitas admin pada token tidak valid.']);
 }
 $method = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+if ($method === 'POST' && strtoupper((string)($_POST['_method'] ?? '')) === 'PUT') {
+    $method = 'PUT';
+}
 if (!in_array($method, ['GET', 'PUT'], true)) {
     header('Allow: GET, PUT');
     $respond(405, ['status' => 'method_not_allowed', 'message' => 'Gunakan GET atau PUT.']);
