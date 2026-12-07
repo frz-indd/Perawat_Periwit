@@ -6,12 +6,12 @@
 
 /* Header atas disamakan dengan halaman Admin Dashboard */
 .facility-topbar {
-    position: fixed;
-    z-index: 15;
-    top: 0;
-    right: 0;
-    left: var(--admin-sidebar-width, 254px);
-    height: var(--facility-topbar-h);
+    position: fixed !important;
+    z-index: 15 !important;
+    top: 0 !important;
+    right: 0 !important;
+    left: var(--admin-sidebar-width, 254px) !important;
+    height: var(--facility-topbar-h) !important;
     display: flex;
     align-items: center;
     justify-content: flex-end;
@@ -20,7 +20,7 @@
     box-shadow: 0 2px 5px rgba(0,0,0,.2);
     transition: left .18s ease;
 }
-.sidebar-collapsed .facility-topbar { left: 74px; }
+.sidebar-collapsed .facility-topbar { left: 74px !important; }
 .facility-topbar .admin-user-indicator {
     display: inline-flex;
     align-items: center;
