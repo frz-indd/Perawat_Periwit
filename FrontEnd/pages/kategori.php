@@ -161,8 +161,8 @@ function compactReviewCount(int $count): string
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/kategori.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-2">
+    <link rel="stylesheet" href="../CSS/theme.css?v=mobile-navbar-layout-1">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-navbar-layout-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body class="category-page site-navbar-page" data-category="<?= escapeHtml($categoryKey); ?>">

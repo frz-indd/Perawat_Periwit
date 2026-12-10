@@ -1343,7 +1343,7 @@ body.halaman-detail .hero-wisata {
     body.halaman-profil {
         height: auto !important;
         min-height: 100vh;
-        padding-top: var(--compact-header-height);
+        padding-top: 0 !important;
         overflow: visible !important;
     }
 
@@ -1728,7 +1728,14 @@ body.site-navbar-page, body.about-page, body.halaman-detail,
 body.halaman-profil, body.halaman-edit-profil, body.halaman-edit-password,
 body.home-page {
     font-size: 16px;
-    padding-top: var(--site-header-height);
+}
+
+@media (min-width: 901px) {
+    body.site-navbar-page, body.about-page, body.halaman-detail,
+    body.halaman-profil, body.halaman-edit-profil, body.halaman-edit-password,
+    body.home-page {
+        padding-top: var(--site-header-height);
+    }
 }
 
 /* Ikon filter dibuat custom mengikuti Figma: tiga garis horizontal

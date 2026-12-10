@@ -572,10 +572,6 @@ body.home-page .main-content {
         --site-gutter: 16px;
     }
 
-    body.site-navbar-page:not(.home-page) {
-        padding-top: var(--site-navbar-height) !important;
-    }
-
     body.site-navbar-page .ep-navbar__inner {
         padding-inline: 14px;
     }

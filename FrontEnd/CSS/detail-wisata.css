@@ -71,6 +71,10 @@ body.halaman-detail {
     font-family: "Poppins", Arial, sans-serif;
 }
 
+body.halaman-detail img {
+    max-width: 100%;
+}
+
 .halaman-detail h1,
 .halaman-detail h2,
 .halaman-detail h3,
@@ -3208,6 +3212,11 @@ body.halaman-detail.site-navbar-page #hero-wisata .tombol-favorit:hover {
 
 body.halaman-detail .blok[aria-labelledby="judul-info"] > .blok__sub {
     margin-bottom: clamp(18px, 2vw, 28px);
+}
+
+html[data-theme="dark"] body.halaman-detail.site-navbar-page .ulasan {
+    background: transparent !important;
+    box-shadow: none !important;
 }
 
 html[data-theme="dark"] body.halaman-detail .ulasan__komentar {

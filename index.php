@@ -59,9 +59,9 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
     <!-- CSS Beranda -->
     <script src="FrontEnd/Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-cards-glow-2">
-    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-mobile-home-gap-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-wide-grid-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=mobile-navbar-layout-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=mobile-navbar-layout-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-search-focus-1">
     <link rel="stylesheet" href="FrontEnd/CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 

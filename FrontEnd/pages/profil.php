@@ -259,9 +259,9 @@ if ($fotoProfil !== '') {
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
-    <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/profil.css?v=47">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-2">
+    <link rel="stylesheet" href="../CSS/theme.css?v=mobile-navbar-layout-1">
+    <link rel="stylesheet" href="../CSS/profil.css?v=mobile-layout-1">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-navbar-layout-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body class="halaman-profil site-navbar-page">
@@ -377,16 +377,14 @@ if ($fotoProfil !== '') {
                         <span class="menu-profil__theme-switch-thumb"></span>
                     </span>
                 </button>
-                <div class="menu-profil__item">
-                    <a class="menu-profil__ikon" href="edit-password.php" aria-label="Ubah Password" title="Ubah Password">
-                        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            <rect x="6.45" y="19.6" width="27.1" height="17.5" rx="3.8"/>
-                            <path d="M11.2 19.6V11.7A8.8 8.8 0 0 1 28.8 11.7V19.6"/>
-                            <path d="M20 25.3V31.4"/>
-                        </svg>
-                    </a>
+                <a class="menu-profil__item menu-profil__item--password" href="edit-password.php">
+                    <svg class="menu-profil__ikon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="6.45" y="19.6" width="27.1" height="17.5" rx="3.8"/>
+                        <path d="M11.2 19.6V11.7A8.8 8.8 0 0 1 28.8 11.7V19.6"/>
+                        <path d="M20 25.3V31.4"/>
+                    </svg>
                     <span>Ubah Password</span>
-                </div>
+                </a>
                 <form class="menu-profil__item menu-profil__item--logout" id="logout-form" method="post" action="../../Backend/api/logout.php" data-api-url="../../Backend/api/logout.php">
                     <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
                     <button type="button" class="menu-profil__logout-icon logout-trigger" aria-label="Logout" aria-haspopup="dialog" aria-controls="logout-dialog">
@@ -394,7 +392,7 @@ if ($fotoProfil !== '') {
                             <path d="M3.5 19.4 17.7 5.5V13.2H35.8Q36.6 13.2 36.6 14V24.3Q36.6 25.1 35.8 25.1H17.7V33.8Z"/>
                         </svg>
                     </button>
-                    <span class="menu-profil__logout-label">Logout</span>
+                    <button type="button" class="menu-profil__logout-label logout-trigger">Logout</button>
                 </form>
             </nav>
         </aside>
@@ -589,16 +587,20 @@ if ($fotoProfil !== '') {
 
         (function () {
             var logoutForm = document.getElementById('logout-form');
-            var logoutTrigger = document.querySelector('#logout-form .logout-trigger');
+            var logoutTriggers = document.querySelectorAll('#logout-form .logout-trigger');
             var logoutDialog = document.getElementById('logout-dialog');
             var logoutConfirm = document.getElementById('logout-confirm');
             var logoutCancel = document.getElementById('logout-cancel');
+            var activeLogoutTrigger = null;
 
-            if (!logoutForm || !logoutTrigger || !logoutDialog || !logoutConfirm || !logoutCancel) return;
+            if (!logoutForm || logoutTriggers.length === 0 || !logoutDialog || !logoutConfirm || !logoutCancel) return;
 
-            logoutTrigger.addEventListener('click', function (event) {
-                event.preventDefault();
-                if (!logoutDialog.open) logoutDialog.showModal();
+            logoutTriggers.forEach(function (logoutTrigger) {
+                logoutTrigger.addEventListener('click', function (event) {
+                    event.preventDefault();
+                    activeLogoutTrigger = logoutTrigger;
+                    if (!logoutDialog.open) logoutDialog.showModal();
+                });
             });
 
             logoutCancel.addEventListener('click', function () {
@@ -610,7 +612,7 @@ if ($fotoProfil !== '') {
             });
 
             logoutDialog.addEventListener('close', function () {
-                logoutTrigger.focus();
+                if (activeLogoutTrigger) activeLogoutTrigger.focus();
             });
 
             logoutConfirm.addEventListener('click', function () {
