@@ -260,7 +260,7 @@ if ($fotoProfil !== '') {
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=profile-scroll-fix-1">
     <link rel="stylesheet" href="../CSS/theme.css?v=profile-card-layout-3">
-    <link rel="stylesheet" href="../CSS/profil.css?v=profile-delete-check-animation-1">
+    <link rel="stylesheet" href="../CSS/profil.css?v=profile-mobile-menu-stack-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>

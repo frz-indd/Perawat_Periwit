@@ -331,9 +331,14 @@ html[data-theme="dark"] body.category-page .destination-grid .destination-card {
 
 html[data-theme="dark"] body.category-page .destination-grid .destination-card .card-content h3,
 html[data-theme="dark"] body.category-page .destination-grid .destination-card .rating small,
-html[data-theme="dark"] body.category-page .destination-grid .destination-card .location,
-html[data-theme="dark"] body.category-page .destination-grid .destination-card .distance {
+html[data-theme="dark"] body.category-page .destination-grid .destination-card .location {
     color: var(--theme-ink) !important;
+}
+
+html[data-theme="dark"] body.category-page .destination-grid .destination-card .distance {
+    border-color: rgba(105, 197, 165, 0.32) !important;
+    background: rgba(105, 197, 165, 0.12) !important;
+    color: var(--theme-green) !important;
 }
 
 html[data-theme="dark"] body.category-page .category-content h2,

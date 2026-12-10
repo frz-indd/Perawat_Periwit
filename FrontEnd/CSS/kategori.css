@@ -70,7 +70,7 @@ body.category-page[data-category="sejarah-budaya"] {
 .category-page .category-content h2 { margin: 0 0 14px; color: var(--category-accent); font: 700 clamp(27px, 2.65vw, 38px)/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
 
 /* Destination cards */
-body.category-page .destination-grid { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 38px 32px; align-items: start; }
+body.category-page .destination-grid { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 body.category-page .destination-grid .destination-card {
     min-width: 0;
     min-height: 0;
@@ -79,10 +79,10 @@ body.category-page .destination-grid .destination-card {
     flex-direction: column;
     overflow: hidden;
     border: 1px solid #e4ebe7;
-    border-radius: 16px;
+    border-radius: 18px;
     background: #ffffff;
     color: #1e2925;
-    box-shadow: 0 5px 16px rgba(34, 62, 49, 0.08);
+    box-shadow: 0 8px 24px rgba(22, 55, 44, 0.09);
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 body.category-page .destination-grid .destination-card:hover,
@@ -95,17 +95,19 @@ body.category-page .destination-grid .destination-card:focus-visible {
 }
 body.category-page .destination-grid .destination-card:focus-visible { outline: 3px solid var(--category-accent); outline-offset: 3px; }
 .category-page .destination-image { width: 100%; height: auto; aspect-ratio: 8 / 5; display: block; object-fit: cover; }
-.category-page .destination-card .card-content h3 { margin: 0 0 4px; font: 700 20px/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
-.category-page .rating { display: flex; align-items: center; gap: 8px; margin: 0 0 7px; white-space: nowrap; }
-.category-page .rating .stars { color: #ffb000; font: 700 17px/1 var(--font-main, "Poppins", sans-serif); letter-spacing: 1px; }
-.category-page .rating small { color: #111; font: 13px/1.2 var(--font-mono, monospace); }
-.category-page .location { display: flex; align-items: flex-start; gap: 9px; margin: 5px 0 0; font-size: 13px; line-height: 1.5; }
-.category-page .map-pin-icon { width: 20px; height: 22px; flex: 0 0 20px; margin-top: 1px; }
+.category-page .card-content { display: flex; min-height: 132px; flex: 1; flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 14px 14px; }
+.category-page .destination-card .card-content h3 { margin: 0; font: 600 16px/1.3 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
+.category-page .rating { display: flex; align-items: center; gap: 8px; margin: 0; white-space: nowrap; }
+.category-page .rating .stars { color: #f6c65b; font: 700 12px/1 var(--font-main, "Poppins", sans-serif); letter-spacing: 0; }
+.category-page .rating .review,
+.category-page .rating small { color: var(--theme-muted, #68746f); font: 10px/1.2 var(--font-mono, monospace); }
+.category-page .location { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 11px; line-height: 1.35; }
+.category-page .map-pin-icon { width: 18px; height: 20px; flex: 0 0 18px; margin-top: 1px; }
 .category-page .map-pin-ground { fill: #21d35b; }
 .category-page .map-pin-ground-right { fill: #00a94f; }
 .category-page .map-pin-body { fill: #ff3028; }
 .category-page .map-pin-hole { fill: #fff; }
-.category-page .distance { position: absolute; right: 12px; bottom: 7px; color: #111; font: 12px/1.2 var(--font-main, "Poppins", sans-serif); }
+.category-page .distance { position: static; display: inline-flex; align-items: center; width: fit-content; margin-top: auto; padding: 5px 8px; border: 1px solid rgba(22, 109, 92, 0.2); border-radius: 999px; background: #edf5f1; color: #166d5c; font: 10px/1.2 var(--font-main, "Poppins", sans-serif); }
 
 /* Empty search state shown in the supplied reference */
 .category-page .empty-state { width: 100%; min-height: 380px; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; margin: 46px auto 0; padding: 10px 16px 0; text-align: center; }
@@ -118,9 +120,9 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
 .category-page .empty-state__button:hover { background: var(--category-green-dark); color: #fff; }
 .category-page .visually-hidden { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 
-@media (max-width: 1000px) {
+@media (max-width: 900px) {
     .category-page .category-content { width: 100%; max-width: none; padding-inline: clamp(20px, 3vw, 40px); }
-    body.category-page .destination-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; }
+    body.category-page .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
     .category-page .hero-copy { left: 7%; }
 }
 @media (max-width: 700px) {
@@ -136,14 +138,7 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
     .category-page .filter-button { width: 54px; height: 54px; flex-basis: 54px; border-radius: 15px; }
     .category-page .filter-button__icon { width: 54px; height: 54px; }
     .category-page .category-content h2 { margin-bottom: 14px; font-size: 25px; }
-    body.category-page .destination-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
-    .category-page .card-content { min-height: 124px; padding: 8px 9px 30px; }
-    .category-page .destination-card .card-content h3 { font-size: 16px; }
-    .category-page .rating { gap: 4px; }
-    .category-page .rating .stars { font-size: 13px; }
-    .category-page .rating small { font-size: 10px; }
-    .category-page .location { gap: 5px; font-size: 10px; }
-    .category-page .distance { right: 8px; font-size: 10px; }
+    body.category-page .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
     .category-page .empty-state { min-height: 330px; margin-top: 24px; }
     .category-page .empty-state__icon { width: 84px; height: 84px; }
     .category-page .empty-state__icon i { font-size: 66px; }
@@ -152,6 +147,20 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
     .category-page .empty-state p { font-size: 13px; }
     .category-page .empty-state__button { min-height: 46px; font-size: 19px; }
     .category-page .desktop-break { display: none; }
+}
+
+@media (max-width: 640px) {
+    body.category-page .destination-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 480px) {
+    .category-page .card-content { min-height: 122px; padding: 10px 9px 32px; }
+    .category-page .destination-card .card-content h3 { font-size: 16px; }
+    .category-page .rating .stars { font-size: 12px; }
+    .category-page .rating .review,
+    .category-page .rating small { font-size: 10px; }
+    .category-page .location { gap: 5px; font-size: 10px; }
+    .category-page .map-pin-icon { width: 21px; height: 25px; flex-basis: 21px; }
 }
 /* FINAL OVERRIDE: halaman kategori harus memakai seluruh lebar viewport.
    Sebelumnya theme.css membatasi main ke --page-content-width (1182px),
@@ -174,6 +183,15 @@ body.category-page > main > .category-content {
     width: 100%;
     max-width: none;
     margin-inline: 0;
+}
+
+@media (min-width: 901px) {
+    body.site-navbar-page.category-page > main > .category-content {
+        width: min(1280px, calc(100% - 80px)) !important;
+        max-width: 1280px !important;
+        margin-inline: auto !important;
+        padding-inline: 0;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

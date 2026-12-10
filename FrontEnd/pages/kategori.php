@@ -160,10 +160,10 @@ function compactReviewCount(int $count): string
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Kaushan+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
-    <link rel="stylesheet" href="../CSS/kategori.css?v=category-responsive-3">
+    <link rel="stylesheet" href="../CSS/kategori.css?v=category-home-card-layout-2">
     <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
+    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-8">
 </head>
 <body class="category-page site-navbar-page" data-category="<?= escapeHtml($categoryKey); ?>">
     <header class="ep-navbar site-navbar">
@@ -248,8 +248,12 @@ function compactReviewCount(int $count): string
                             <div class="card-content">
                                 <h3><?= escapeHtml($destination['nama_wisata']); ?></h3>
                                 <div class="rating">
-                                    <span class="stars" aria-label="Rating <?= $destination['rating'] === null ? 'belum tersedia' : number_format($destination['rating'], 1, ',', '.') . ' dari 5'; ?>">★ ★ ★</span>
-                                    <small>(<?= compactReviewCount((int) $destination['jumlah_ulasan']); ?> ulasan)</small>
+                                    <?php if ($destination['rating'] !== null): ?>
+                                        <span class="stars" aria-label="Rating <?= number_format($destination['rating'], 1, ',', '.'); ?> dari 5">★ <?= number_format($destination['rating'], 1, ',', '.'); ?>/5</span>
+                                        <span class="review">(<?= compactReviewCount((int) $destination['jumlah_ulasan']); ?> ulasan)</span>
+                                    <?php else: ?>
+                                        <span class="review">Belum ada ulasan</span>
+                                    <?php endif; ?>
                                 </div>
                                 <p class="location">
                                     <svg class="map-pin-icon" viewBox="0 0 40 44" aria-hidden="true">
