@@ -37,7 +37,7 @@ if ($isLoggedIn && isset($conn) && $conn instanceof mysqli) {
 $wisata = $conn !== null ? fetchTourismRows($conn) : [];
 $destinasiUtama = array_slice($wisata, 0, 4);
 $destinasiLain = array_slice($wisata, 4, 4);
-$destinasiPilihan = array_slice($wisata, 0, 5);
+$destinasiPilihan = $wisata;
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -380,7 +380,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
         }
     </script>
 
-<script src="FrontEnd/Js/home-carousel.js?v=home-carousel-slide-2"></script>
+<script src="FrontEnd/Js/home-carousel.js?v=home-carousel-slide-3"></script>
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>
