@@ -70,6 +70,11 @@ body.category-page[data-category="sejarah-budaya"] {
 .category-page .category-content h2 { margin: 0 0 14px; color: var(--category-accent); font: 700 clamp(27px, 2.65vw, 38px)/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
 
 /* Destination cards */
+@keyframes categoryCardFadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
 body.category-page .destination-grid { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
 body.category-page .destination-grid .destination-card {
     min-width: 0;
@@ -83,6 +88,7 @@ body.category-page .destination-grid .destination-card {
     background: #ffffff;
     color: #1e2925;
     box-shadow: 0 8px 24px rgba(22, 55, 44, 0.09);
+    animation: categoryCardFadeIn 0.35s ease-out both;
     transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
 }
 body.category-page .destination-grid .destination-card:hover,

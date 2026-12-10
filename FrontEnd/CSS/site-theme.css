@@ -329,6 +329,12 @@ html[data-theme="dark"] body.category-page .destination-grid .destination-card {
     color: var(--theme-ink) !important;
 }
 
+html[data-theme="dark"] body.category-page .destination-grid .destination-card:hover,
+html[data-theme="dark"] body.category-page .destination-grid .destination-card:focus-visible {
+    border-color: var(--category-accent) !important;
+    box-shadow: 0 0 0 1px var(--category-glow), 0 14px 30px var(--category-glow), 0 0 26px var(--category-glow) !important;
+}
+
 html[data-theme="dark"] body.category-page .destination-grid .destination-card .card-content h3,
 html[data-theme="dark"] body.category-page .destination-grid .destination-card .rating small,
 html[data-theme="dark"] body.category-page .destination-grid .destination-card .location {
