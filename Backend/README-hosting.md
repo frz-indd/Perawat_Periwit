@@ -30,7 +30,7 @@ Pastikan URL callback yang didaftarkan pada Google Cloud sama persis dengan URL 
 1. Aktifkan **Places API (New)** dan billing pada project Google Cloud.
 2. Sediakan `GOOGLE_MAPS_API_KEY` sebagai environment variable server. Batasi key ke Places API dan, jika hosting mendukungnya, ke IP server. Jangan masukkan key ke HTML, JavaScript, atau repositori.
 3. Setelah migrasi dijalankan, admin dapat mengisi Google Place ID pada form destinasi. Place ID saja tidak mengaktifkan integrasi; key dan API harus tersedia.
-4. Rating dan maksimal lima sampel ulasan diambil langsung ketika halaman detail dibuka. Respons Google tidak disimpan atau di-cache oleh aplikasi, dan nilainya ditampilkan terpisah dari ulasan manual situs. Permintaan detail ulasan dapat memiliki biaya lebih tinggi; pantau penggunaan dan batas anggaran di Google Cloud.
+4. Hanya rating dan jumlah penilaian yang diminta ketika halaman detail dibuka. Komentar Google Maps tidak diambil. Respons Google tidak disimpan atau di-cache oleh aplikasi, dan rating ditampilkan terpisah dari ulasan manual situs.
 
 Jika Place ID atau konfigurasi API belum tersedia, halaman detail menampilkan status bahwa data Google belum tersedia.
 

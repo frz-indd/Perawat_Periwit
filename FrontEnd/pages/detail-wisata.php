@@ -531,7 +531,6 @@ $googlePlaceDetails = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
         'status' => 'not_requested',
         'rating' => null,
         'review_count' => null,
-        'reviews' => [],
         'maps_uri' => null,
     ];
 $googleMapsUrl = $googlePlaceDetails['maps_uri'] ?? ($bisaMaps ? $mapsUrl : '');
@@ -556,7 +555,7 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
 
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=google-maps-reviews-4">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=google-maps-rating-5">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
     <style>
         /* Match the profile page navbar rules on this page after shared theme styles. */
@@ -1212,8 +1211,8 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
             <div class="google-maps-panel">
                 <header class="google-maps__header">
                     <div>
-                        <h2 class="blok__judul" id="judul-ulasan-google">ULASAN GOOGLE MAPS</h2>
-                        <p class="blok__sub">Rating dan sampel ulasan Google ditampilkan terpisah dari ulasan Explore Majaku.</p>
+                        <h2 class="blok__judul" id="judul-ulasan-google">RATING GOOGLE MAPS</h2>
+                        <p class="blok__sub">Rating Google Maps ditampilkan terpisah dari rating Explore Majaku.</p>
                     </div>
                     <?php if ($googleMapsUrl !== ''): ?>
                         <a class="google-maps__link" href="<?= e($googleMapsUrl) ?>" target="_blank" rel="noopener noreferrer">
@@ -1236,44 +1235,12 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
                             <?php endif; ?>
                             <span>
                                 <?= $googlePlaceDetails['review_count'] !== null
-                                    ? 'Dari ' . e(number_format($googlePlaceDetails['review_count'], 0, ',', '.')) . ' ulasan Google'
-                                    : 'Jumlah ulasan Google belum tersedia' ?>
+                                    ? 'Dari ' . e(number_format($googlePlaceDetails['review_count'], 0, ',', '.')) . ' penilaian Google Maps'
+                                    : 'Jumlah penilaian Google Maps belum tersedia' ?>
                             </span>
                         </div>
                         <span class="google-maps__attribution">Google Maps</span>
                     </div>
-
-                    <?php if ($googlePlaceDetails['reviews'] !== []): ?>
-                        <div class="google-maps__reviews">
-                            <?php foreach ($googlePlaceDetails['reviews'] as $googleReview): ?>
-                                <article class="google-review">
-                                    <header class="google-review__header">
-                                        <div class="google-review__author">
-                                            <?php if ($googleReview['author_uri'] !== ''): ?>
-                                                <a href="<?= e($googleReview['author_uri']) ?>" target="_blank" rel="noopener noreferrer">
-                                                    <?= e($googleReview['author_name']) ?>
-                                                </a>
-                                            <?php else: ?>
-                                                <strong><?= e($googleReview['author_name']) ?></strong>
-                                            <?php endif; ?>
-                                            <?php if ($googleReview['published'] !== ''): ?>
-                                                <span><?= e($googleReview['published']) ?></span>
-                                            <?php endif; ?>
-                                        </div>
-                                        <span class="google-review__rating">
-                                            <span class="bintang bintang--kecil" role="img" aria-label="<?= e(formatRating($googleReview['rating'])) ?> dari 5 bintang">
-                                                <?= bintangHtml($googleReview['rating'], true) ?>
-                                            </span>
-                                            <span><?= e(formatRating($googleReview['rating'])) ?>/5</span>
-                                        </span>
-                                    </header>
-                                    <p><?= $googleReview['text'] !== '' ? e($googleReview['text']) : 'Ulasan ini tidak menyertakan teks.' ?></p>
-                                </article>
-                            <?php endforeach; ?>
-                        </div>
-                    <?php else: ?>
-                        <p class="google-maps__empty">Belum ada sampel ulasan tertulis dari Google Maps.</p>
-                    <?php endif; ?>
                 <?php else: ?>
                     <p class="google-maps__empty"><?= e($googleStatusText) ?></p>
                 <?php endif; ?>

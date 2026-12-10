@@ -7,7 +7,6 @@ function fetchGooglePlaceDetails(?string $placeId): array
         'status' => 'unavailable',
         'rating' => null,
         'review_count' => null,
-        'reviews' => [],
         'maps_uri' => null,
     ];
 
@@ -47,7 +46,7 @@ function fetchGooglePlaceDetails(?string $placeId): array
         CURLOPT_FOLLOWLOCATION => false,
         CURLOPT_HTTPHEADER => [
             'X-Goog-Api-Key: ' . trim($apiKey),
-            'X-Goog-FieldMask: rating,userRatingCount,reviews,googleMapsUri',
+            'X-Goog-FieldMask: rating,userRatingCount,googleMapsUri',
             'Accept: application/json',
         ],
     ]);
@@ -88,44 +87,6 @@ function fetchGooglePlaceDetails(?string $placeId): array
         if ($scheme === 'https') {
             $result['maps_uri'] = $mapsUri;
         }
-    }
-
-    foreach (array_slice(is_array($place['reviews'] ?? null) ? $place['reviews'] : [], 0, 5) as $review) {
-        if (!is_array($review)) {
-            continue;
-        }
-
-        $reviewRating = $review['rating'] ?? null;
-        if (!is_numeric($reviewRating) || (float) $reviewRating < 1 || (float) $reviewRating > 5) {
-            continue;
-        }
-
-        $text = $review['text']['text'] ?? '';
-        $author = $review['authorAttribution'] ?? [];
-        $authorName = is_array($author) && is_string($author['displayName'] ?? null)
-            ? trim($author['displayName'])
-            : '';
-        $authorUri = is_array($author) && is_string($author['uri'] ?? null)
-            ? $author['uri']
-            : '';
-        if ($authorUri !== '' && filter_var($authorUri, FILTER_VALIDATE_URL)) {
-            $scheme = strtolower((string) parse_url($authorUri, PHP_URL_SCHEME));
-            if ($scheme !== 'https') {
-                $authorUri = '';
-            }
-        } else {
-            $authorUri = '';
-        }
-
-        $result['reviews'][] = [
-            'rating' => (float) $reviewRating,
-            'text' => is_string($text) ? trim($text) : '',
-            'author_name' => $authorName !== '' ? $authorName : 'Pengguna Google',
-            'author_uri' => $authorUri,
-            'published' => is_string($review['relativePublishTimeDescription'] ?? null)
-                ? trim($review['relativePublishTimeDescription'])
-                : '',
-        ];
     }
 
     $result['status'] = 'loaded';
