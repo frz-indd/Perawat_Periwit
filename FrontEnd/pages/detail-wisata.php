@@ -522,7 +522,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=profile-scroll-fix-1">
     <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-delete-check-animation-1">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-hero-favorite-align-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
     <style>

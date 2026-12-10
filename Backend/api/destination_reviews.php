@@ -237,5 +237,5 @@ try {
         try { $conn->rollback(); } catch (Throwable $ignored) {}
     }
     error_log("Destination review error: " . $exception->getMessage());
-    $respond(500, ["status" => "server_error", "message" => "Gagal menyimpan ulasan."]);
+    $respond(500, ["status" => "server_error", "message" => "Gagal memproses ulasan."]);
 }

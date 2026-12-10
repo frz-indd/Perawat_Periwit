@@ -13,9 +13,12 @@ Backend/
 
 1. Buat database MySQL/MariaDB dan user database melalui panel hosting, lalu berikan user tersebut akses ke database.
 2. Impor `database/eksplormajaku_export.sql` untuk instalasi baru. Untuk database yang sudah berisi data, jangan impor ulang dump ini karena dump membuat ulang tabel.
-3. Untuk database lama, jalankan migration yang diperlukan satu kali: `database/phone_login_migration.sql` bila kolom `No_telepon` belum ada; `database/phone_only_registration_migration.sql` bila kolom itu sudah ada tetapi `Email` masih `NOT NULL`; dan `database/google_place_id_migration.sql` untuk menambahkan Place ID Google Maps.
-4. Salin `database/database.local.example.php` menjadi `database/database.local.php`, lalu isi host, port, nama database, user, dan password dari panel hosting.
-5. Upload `database/database.local.php` secara terpisah. File ini diabaikan Git dan akses web langsung ke file konfigurasi maupun file SQL diblokir oleh `.htaccess`.
+3. Setelah impor dump, jalankan `database/user_preference_migration.sql` dan `database/user_onboarding_migration.sql`. Keduanya diperlukan untuk onboarding pengguna baru; tabel onboarding juga diperlukan agar pendaftaran manual dan Google tidak gagal.
+4. Jalankan `database/google_oauth.sql` jika tabel `user_oauth_account` belum ada atau kolom `user.Password` belum memperbolehkan `NULL`.
+5. Untuk database lama, jalankan migration tambahan yang diperlukan satu kali: `database/phone_login_migration.sql` bila kolom `No_telepon` belum ada; `database/phone_only_registration_migration.sql` bila kolom itu sudah ada tetapi `Email` masih `NOT NULL`; dan `database/google_place_id_migration.sql` untuk menambahkan Place ID Google Maps.
+6. File onboarding memakai `USE eksplormajaku;`. Jika nama database berbeda, ubah nama database pada baris tersebut sebelum menjalankan migration.
+7. Salin `database/database.local.example.php` menjadi `database/database.local.php`, lalu isi host, port, nama database, user, dan password dari panel hosting.
+8. Upload `database/database.local.php` secara terpisah. File ini diabaikan Git dan akses web langsung ke file konfigurasi maupun file SQL diblokir oleh `.htaccess`.
 
 Jika hosting mendukung environment variables PHP, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASS` dapat dipakai sebagai pengganti nilai dari file konfigurasi. Environment variables akan lebih diprioritaskan.
 

@@ -3120,7 +3120,7 @@ body.halaman-detail.site-navbar-page #hero-wisata .hero-wisata__shade {
 
 body.halaman-detail.site-navbar-page #hero-wisata .ringkasan {
     position: absolute;
-    inset: auto auto clamp(28px, 8vh, 80px) clamp(24px, 6vw, 88px);
+    inset: 50% auto auto clamp(24px, 6vw, 88px);
     z-index: 2;
     display: flex;
     width: min(1176px, calc(100% - clamp(48px, 12vw, 176px)));
@@ -3130,7 +3130,7 @@ body.halaman-detail.site-navbar-page #hero-wisata .ringkasan {
     align-items: flex-start;
     gap: 18px;
     margin: 0;
-    transform: none;
+    transform: translateY(-50%);
     color: #fff;
     text-align: left;
 }
@@ -3183,7 +3183,9 @@ body.halaman-detail.site-navbar-page #hero-wisata .ringkasan__lokasi svg {
 
 body.halaman-detail.site-navbar-page #hero-wisata .ringkasan__aksi {
     position: static;
-    width: auto;
+    display: flex;
+    justify-content: flex-start;
+    width: 100%;
     margin: 0;
 }
 
@@ -3214,7 +3216,7 @@ body.halaman-detail.site-navbar-page #hero-wisata .tombol-favorit:hover {
     }
 
     body.halaman-detail.site-navbar-page #hero-wisata .ringkasan {
-        inset: auto 22px 30px;
+        inset: 50% 22px auto;
         width: auto;
         gap: 14px;
     }
@@ -3222,12 +3224,15 @@ body.halaman-detail.site-navbar-page #hero-wisata .tombol-favorit:hover {
     body.halaman-detail.site-navbar-page #hero-wisata .ringkasan h1 {
         font-size: clamp(32px, 8vw, 48px);
     }
+
+    body.halaman-detail.site-navbar-page #hero-wisata .ringkasan__aksi {
+        justify-content: flex-end;
+    }
 }
 
 @media (max-width: 560px) {
     body.halaman-detail.site-navbar-page #hero-wisata .ringkasan {
         inset-inline: 18px;
-        bottom: 24px;
     }
 
     body.halaman-detail.site-navbar-page #hero-wisata .ringkasan__rating {
