@@ -136,7 +136,7 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
     .category-page .filter-button { width: 54px; height: 54px; flex-basis: 54px; border-radius: 15px; }
     .category-page .filter-button__icon { width: 54px; height: 54px; }
     .category-page .category-content h2 { margin-bottom: 14px; font-size: 25px; }
-    body.category-page .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+    body.category-page .destination-grid { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     .category-page .card-content { min-height: 124px; padding: 8px 9px 30px; }
     .category-page .destination-card .card-content h3 { font-size: 16px; }
     .category-page .rating { gap: 4px; }
@@ -153,10 +153,6 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
     .category-page .empty-state__button { min-height: 46px; font-size: 19px; }
     .category-page .desktop-break { display: none; }
 }
-@media (max-width: 380px) {
-    body.category-page .destination-grid { grid-template-columns: 1fr; }
-}
-
 /* FINAL OVERRIDE: halaman kategori harus memakai seluruh lebar viewport.
    Sebelumnya theme.css membatasi main ke --page-content-width (1182px),
    sehingga width:100% pada banner dan konten hanya mengikuti wrapper sempit itu. */

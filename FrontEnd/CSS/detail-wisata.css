@@ -1362,7 +1362,7 @@ body.halaman-detail:not(.admin-auth-page) .ulasan {
     margin-bottom: 14px;
 }
 
-.popup--hapus-sukses .popup__ikon--sampah svg {
+.popup--hapus-sukses .popup__ikon--berhasil svg {
     width: 58px;
     height: 58px;
 }
@@ -1428,6 +1428,34 @@ body.halaman-detail:not(.admin-auth-page) .ulasan {
 .popup__ikon--sampah svg {
     width: 33px;
     height: 39px;
+}
+
+.popup__ikon--berhasil {
+    background: #c9d6ce;
+    color: var(--hijau-tua);
+}
+
+.popup__ikon--berhasil svg {
+    width: 58px;
+    height: 58px;
+    overflow: visible;
+}
+
+.popup__centang {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 56;
+    stroke-dashoffset: 56;
+    animation: popup-check-draw 1.5s ease-in-out infinite;
+}
+
+@keyframes popup-check-draw {
+    0%, 12% { stroke-dashoffset: 56; opacity: 0.25; }
+    55%, 88% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 56; opacity: 0.25; }
 }
 
 .popup .popup__judul {
@@ -2430,9 +2458,9 @@ body.halaman-detail:not(.admin-auth-page) .ulasan {
         height: 58px;
     }
 
-    .popup--hapus-sukses .popup__ikon--sampah svg {
-        width: 52px;
-        height: 52px;
+    .popup--hapus-sukses .popup__ikon--berhasil svg {
+        width: 56px;
+        height: 56px;
     }
 
     .popup--hapus-konfirmasi .popup__judul {
@@ -2513,9 +2541,17 @@ body.halaman-detail:not(.admin-auth-page) .ulasan {
         height: 32px;
     }
 
-    .popup__ikon--sampah svg {
-        width: 30px;
-        height: 36px;
+    .popup__ikon--berhasil svg {
+        width: 52px;
+        height: 52px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .popup__centang {
+            animation: none;
+            stroke-dashoffset: 0;
+            opacity: 1;
+        }
     }
 
     .popup .popup__judul {

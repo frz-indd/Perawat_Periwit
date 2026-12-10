@@ -1013,7 +1013,7 @@ body.halaman-profil .avatar .avatar__foto {
     margin-bottom: 14px;
 }
 
-.popup--hapus-sukses .popup__ikon--sampah svg {
+.popup--hapus-sukses .popup__ikon--berhasil svg {
     width: 58px;
     height: 58px;
 }
@@ -1064,6 +1064,34 @@ body.halaman-profil .avatar .avatar__foto {
 .popup__ikon--sampah svg {
     width: 36px;
     height: 36px;
+}
+
+.popup__ikon--berhasil {
+    background: #c9d6ce;
+    color: var(--hijau-popup);
+}
+
+.popup__ikon--berhasil svg {
+    width: 58px;
+    height: 58px;
+    overflow: visible;
+}
+
+.popup__centang {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 56;
+    stroke-dashoffset: 56;
+    animation: popup-check-draw 1.5s ease-in-out infinite;
+}
+
+@keyframes popup-check-draw {
+    0%, 12% { stroke-dashoffset: 56; opacity: 0.25; }
+    55%, 88% { stroke-dashoffset: 0; opacity: 1; }
+    100% { stroke-dashoffset: 56; opacity: 0.25; }
 }
 
 .popup .popup__judul {
@@ -1450,9 +1478,16 @@ body.halaman-profil .avatar .avatar__foto {
     }
 
     .hapus {
-        padding: 7px;
+        padding: 6px;
         border-radius: 50%;
         background: rgba(255, 255, 255, 0.92);
+    }
+
+    .hapus-form {
+        top: 12px;
+        right: 12px;
+        width: 44px;
+        height: 44px;
     }
 
     .kosong {
@@ -1550,7 +1585,7 @@ body.halaman-profil .avatar .avatar__foto {
 
     .popup--hapus-konfirmasi .popup__judul { font-size: 19px; }
     .popup--hapus-sukses .popup__ikon { width: 80px; height: 80px; }
-    .popup--hapus-sukses .popup__ikon--sampah svg { width: 52px; height: 52px; }
+    .popup--hapus-sukses .popup__ikon--berhasil svg { width: 56px; height: 56px; }
     .popup--hapus-sukses .popup__judul { font-size: 20px; }
 
     .popup--hapus-konfirmasi .popup__isi { font-size: 14px; }
@@ -1575,7 +1610,16 @@ body.halaman-profil .avatar .avatar__foto {
         margin-bottom: 12px;
     }
 
-    .popup__ikon--sampah svg {
+    .popup__ikon--berhasil svg {
+        width: 52px;
+        height: 52px;
+    }
+
+    .popup__centang {
+        animation-duration: 1.5s;
+    }
+
+    .hapus svg {
         width: 32px;
         height: 32px;
     }
@@ -1586,6 +1630,14 @@ body.halaman-profil .avatar .avatar__foto {
 
     .popup .popup__judul--tanya {
         font-size: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .popup__centang {
+        animation: none;
+        stroke-dashoffset: 0;
+        opacity: 1;
     }
 
     .popup .popup__isi {

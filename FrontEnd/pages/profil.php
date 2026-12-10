@@ -260,7 +260,7 @@ if ($fotoProfil !== '') {
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="../CSS/profil.css?v=profile-actions-mobile-2">
+    <link rel="stylesheet" href="../CSS/profil.css?v=profile-delete-check-animation-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
@@ -492,8 +492,10 @@ if ($fotoProfil !== '') {
     </dialog>
 
     <dialog class="popup popup--hapus-sukses" id="popup-terhapus" aria-labelledby="popup-terhapus-judul" aria-describedby="popup-terhapus-isi">
-        <div class="popup__ikon popup__ikon--sampah" aria-hidden="true">
-            <svg viewBox="0 0 34 34"><use href="#i-sampah"/></svg>
+        <div class="popup__ikon popup__ikon--berhasil" aria-hidden="true">
+            <svg viewBox="0 0 64 64">
+                <path class="popup__centang" d="M14 33.5 26.5 46 50.5 18"/>
+            </svg>
         </div>
         <h2 class="popup__judul popup__judul--hijau" id="popup-terhapus-judul">Berhasil di Hapus!</h2>
         <p class="popup__isi" id="popup-terhapus-isi">Wisata favorit mu berhasil<br>dihapus dari destinasi favorit</p>
