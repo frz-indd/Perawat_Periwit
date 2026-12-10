@@ -327,7 +327,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../CSS/edit-profil.css?v=edit-content-raised-3">
   <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-  <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
+  <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
 </head>
 <body class="halaman-edit-profil site-navbar-page">
 

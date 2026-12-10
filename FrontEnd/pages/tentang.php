@@ -15,7 +15,7 @@ require_once __DIR__ . '/navbar-profile-session.php';
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="../CSS/tentang.css?v=responsive-layout-55">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
 </head>
 <body class="about-page halaman-tentang site-navbar-page">
 

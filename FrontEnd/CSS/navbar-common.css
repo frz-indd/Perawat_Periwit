@@ -940,3 +940,30 @@ body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="katego
     opacity: 1;
     box-shadow: 0 0 8px var(--category-menu-glow);
 }
+
+body.site-navbar-page .ep-menu > a[aria-current="page"],
+body.site-navbar-page .ep-menu > a.active,
+body.site-navbar-page .ep-menu > .category-dropdown[aria-current="page"] > summary,
+body.site-navbar-page .ep-menu > .category-dropdown > summary[aria-current="page"] {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    padding: 6px 14px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: rgba(0, 0, 0, 0.1) !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: #166c5c !important;
+    -webkit-text-fill-color: #166c5c !important;
+    text-decoration: none !important;
+}
+
+body.site-navbar-page .ep-menu > a[aria-current="page"]::before,
+body.site-navbar-page .ep-menu > a[aria-current="page"]::after,
+body.site-navbar-page .ep-menu > a.active::before,
+body.site-navbar-page .ep-menu > a.active::after {
+    content: none !important;
+    display: none !important;
+}

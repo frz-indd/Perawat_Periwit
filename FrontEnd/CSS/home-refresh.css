@@ -45,30 +45,6 @@ body.home-page .ep-menu > .category-dropdown:hover > summary {
     color: var(--home-green);
 }
 
-body.home-page .ep-navbar .ep-menu > a[aria-current="page"],
-body.home-page .ep-navbar .ep-menu > a.active {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-    min-height: 36px !important;
-    padding: 6px 14px !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    background: rgba(0, 0, 0, 0.1) !important;
-    box-shadow: none !important;
-    color: var(--home-green) !important;
-    -webkit-text-fill-color: var(--home-green) !important;
-    text-decoration: none !important;
-}
-
-body.home-page .ep-navbar .ep-menu > a[aria-current="page"]::before,
-body.home-page .ep-navbar .ep-menu > a[aria-current="page"]::after,
-body.home-page .ep-navbar .ep-menu > a.active::before,
-body.home-page .ep-navbar .ep-menu > a.active::after {
-    content: none !important;
-    display: none !important;
-}
-
 body.home-page .ep-aksi {
     gap: 12px;
 }
