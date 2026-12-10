@@ -86,9 +86,15 @@ button,
 }
 
 .destination-card:hover,
+.destination-card:focus-visible,
 .benefit-card:hover,
+.benefit-card:focus-visible,
 .info-card:hover {
     transform: translateY(-4px);
+    box-shadow:
+        var(--theme-shadow),
+        0 0 0 1px rgba(22, 109, 92, 0.14),
+        0 0 22px rgba(22, 109, 92, 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,7 +121,9 @@ button,
     }
 
     .destination-card:hover,
+    .destination-card:focus-visible,
     .benefit-card:hover,
+    .benefit-card:focus-visible,
     .info-card:hover {
         transform: none;
     }

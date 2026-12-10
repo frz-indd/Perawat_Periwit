@@ -368,10 +368,14 @@ body {
         box-shadow 0.2s ease;
 }
 
-.destination-card:hover {
+.destination-card:hover,
+.destination-card:focus-visible {
     color: #000000;
-    transform: translateY(-3px);
-    box-shadow: 0 6px 10px rgba(0, 0, 0, 0.22);
+    transform: translateY(-5px);
+    box-shadow:
+        0 12px 24px rgba(22, 109, 92, 0.16),
+        0 0 0 1px rgba(22, 109, 92, 0.16),
+        0 0 22px rgba(22, 109, 92, 0.14);
 }
 
 

@@ -57,11 +57,11 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS Beranda -->
-    <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-fix-4">
-    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-cards-glow-2">
+    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=light-home-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=light-home-glow-2">
 </head>
 
 <body class="home-page site-navbar-page">

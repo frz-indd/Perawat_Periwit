@@ -518,7 +518,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
-    <link rel="stylesheet" href="../CSS/theme.css?v=public-light-1">
+    <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-reference-layout-65">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
     <style>

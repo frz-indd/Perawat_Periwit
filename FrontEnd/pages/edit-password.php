@@ -180,7 +180,7 @@ header('Cache-Control: no-store');
   <link rel="stylesheet" href="../CSS/edit-profil.css?v=edit-content-raised-3">
   <link rel="stylesheet" href="../CSS/edit-password.css?v=20261032">
   <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
-  <link rel="stylesheet" href="../CSS/theme.css?v=public-light-1">
+  <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
 </head>
 <body class="halaman-edit-profil halaman-edit-password site-navbar-page">
 

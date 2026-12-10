@@ -397,10 +397,14 @@ body {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.destination-card:hover {
+.destination-card:hover,
+.destination-card:focus-visible {
     color: #000000;
-    transform: translateY(-4px);
-    box-shadow: 0 7px 14px rgba(0, 0, 0, 0.17);
+    transform: translateY(-5px);
+    box-shadow:
+        0 12px 24px rgba(22, 109, 92, 0.16),
+        0 0 0 1px rgba(22, 109, 92, 0.16),
+        0 0 22px rgba(22, 109, 92, 0.14);
 }
 
 .destination-card[hidden] {
@@ -1460,4 +1464,11 @@ body.site-public-page.site-navbar-page .distance { right:9px !important; bottom:
 }
 @media (max-width: 991px) {
   body.site-navbar-page main.search-layout { width: 100% !important; max-width: none !important; margin: 0 !important; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .destination-card:hover,
+  .destination-card:focus-visible {
+    transform: none;
+  }
 }

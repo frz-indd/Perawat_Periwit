@@ -360,9 +360,14 @@ body.home-page .destination-card {
     color: var(--home-ink);
 }
 
-body.home-page .destination-card:hover {
+body.home-page .destination-card:hover,
+body.home-page .destination-card:focus-visible {
     color: var(--home-ink);
-    transform: translateY(-3px);
+    transform: translateY(-5px);
+    box-shadow:
+        0 12px 28px rgba(22, 109, 92, 0.16),
+        0 0 0 1px rgba(22, 109, 92, 0.16),
+        0 0 24px rgba(22, 109, 92, 0.14);
 }
 
 body.home-page .destination-card > img {
@@ -580,5 +585,10 @@ body.home-page .nearby-section {
         animation-duration: 0.01ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
+    }
+
+    body.home-page .destination-card:hover,
+    body.home-page .destination-card:focus-visible {
+        transform: none;
     }
 }
