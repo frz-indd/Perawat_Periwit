@@ -61,7 +61,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-navbar-active-pill-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-no-dots-1">
 </head>
 
 <body class="home-page site-navbar-page">
@@ -139,19 +139,6 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
                     </article>
                 <?php endforeach; ?>
             </div>
-            <?php if (count($destinasiPilihan) > 1): ?>
-                <div class="home-carousel__dots" aria-label="Pilih destinasi unggulan">
-                    <?php foreach ($destinasiPilihan as $index => $destination): ?>
-                        <button
-                            class="home-carousel__dot"
-                            type="button"
-                            data-carousel-indicator="<?= $index; ?>"
-                            aria-label="Tampilkan <?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>"
-                            aria-current="<?= $index === 0 ? 'true' : 'false'; ?>"
-                        ></button>
-                    <?php endforeach; ?>
-                </div>
-            <?php endif; ?>
         </section>
         <?php else: ?>
             <div class="hero-overlay"></div>
@@ -392,7 +379,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
         }
     </script>
 
-<script src="FrontEnd/Js/home-carousel.js?v=dark-home-1"></script>
+<script src="FrontEnd/Js/home-carousel.js?v=home-carousel-auto-2"></script>
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>

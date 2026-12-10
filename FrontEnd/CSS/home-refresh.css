@@ -285,51 +285,6 @@ body.home-page .home-carousel__link:hover {
     color: #fff;
 }
 
-body.home-page .home-carousel__dots {
-    position: absolute;
-    right: clamp(20px, 5vw, 72px);
-    bottom: clamp(20px, 4vh, 36px);
-    z-index: 2;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    max-width: calc(100% - 40px);
-    flex-wrap: wrap;
-    gap: 8px;
-}
-
-body.home-page .home-carousel__dot {
-    display: grid;
-    width: 28px;
-    height: 28px;
-    flex: 0 0 28px;
-    padding: 0;
-    border: 0;
-    place-items: center;
-    border-radius: 50%;
-    background: transparent;
-    cursor: pointer;
-}
-
-body.home-page .home-carousel__dot::before {
-    width: 8px;
-    height: 8px;
-    border-radius: 99px;
-    background: rgba(255, 255, 255, 0.75);
-    content: "";
-    transition: width 0.2s ease, background-color 0.2s ease;
-}
-
-body.home-page .home-carousel__dot:focus-visible {
-    outline: 2px solid #ffffff;
-    outline-offset: 2px;
-}
-
-body.home-page .home-carousel__dot[aria-current="true"]::before {
-    width: 24px;
-    background: #ffffff;
-}
-
 body.home-page .main-content {
     width: min(966px, calc(100% - 48px));
     max-width: none;
@@ -601,13 +556,6 @@ body.home-page .nearby-section {
         font-size: 13px;
     }
 
-    body.home-page .home-carousel__dots {
-        right: max(16px, env(safe-area-inset-right));
-        bottom: max(16px, env(safe-area-inset-bottom));
-        gap: 10px;
-        max-width: calc(100% - 32px);
-    }
-
     body.home-page .home-carousel__shade {
         background: linear-gradient(180deg, rgba(4, 9, 6, 0.54), rgba(4, 9, 6, 0.16) 38%, rgba(4, 9, 6, 0.82));
     }
@@ -705,9 +653,6 @@ body.home-page .nearby-section {
         font-size: clamp(20px, 3.5vw, 30px);
     }
 
-    body.home-page .home-carousel__dots {
-        bottom: 14px;
-    }
 }
 
 @media (prefers-reduced-motion: reduce) {
