@@ -23,6 +23,10 @@ $kategoriDipilih = is_array($_GET['kategori'] ?? null) ? $_GET['kategori'] : [];
 $jarakDipilih = is_array($_GET['distance'] ?? null)
     ? array_values(array_filter($_GET['distance'], 'is_string'))
     : [];
+$jarakDipilih = array_map(
+    static fn (string $range): string => $range === '20-30' ? 'over-20' : $range,
+    $jarakDipilih
+);
 
 $budgetMin = isset($_GET['min']) && $_GET['min'] !== ''
     ? max(0, (int) $_GET['min']) : 0;
@@ -178,7 +182,7 @@ function formatJumlahUlasan($jumlah)
 
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=results-cards-glow-1">
+    <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=results-distance-over-20-1">
 </head>
 
 <body class="site-public-page site-navbar-page">
@@ -273,7 +277,7 @@ function formatJumlahUlasan($jumlah)
                     '0-5' => '5 Km',
                     '5-10' => '5 - 10 Km',
                     '10-20' => '10 - 20 Km',
-                    '20-30' => '20 - 30 Km'
+                    'over-20' => 'Lebih dari 20 Km'
                 ] as $distanceValue => $distanceLabel): ?>
                     <label class="filter-option">
                         <input type="checkbox" name="distance[]" value="<?= $distanceValue ?>"
@@ -531,6 +535,18 @@ function formatJumlahUlasan($jumlah)
     const searchValidation = document.getElementById('searchValidation');
     const selectedDistanceRanges = <?= json_encode($jarakDipilih, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
 
+    function distanceMatchesRange(distance, range) {
+        if (range === 'over-20' || range === '20-30') {
+            return distance > 20;
+        }
+
+        const [minimum, maximum] = range.split('-').map(Number);
+        return Number.isFinite(minimum) &&
+            Number.isFinite(maximum) &&
+            distance >= minimum &&
+            distance <= maximum;
+    }
+
     function updateSearchValidation() {
         const isInvalid = Array.from(searchInput.value.trim()).length === 1;
         searchValidation.hidden = !isInvalid;
@@ -785,10 +801,8 @@ function formatJumlahUlasan($jumlah)
         let visibleCount = 0;
         cards.forEach(card => {
             const distance = Number(card.querySelector('.distance')?.dataset.distanceKm);
-            const matches = !Number.isFinite(distance) || selectedDistanceRanges.some(range => {
-                const [minimum, maximum] = range.split('-').map(Number);
-                return Number.isFinite(distance) && distance >= minimum && distance <= maximum;
-            });
+            const matches = !Number.isFinite(distance) ||
+                selectedDistanceRanges.some(range => distanceMatchesRange(distance, range));
             card.hidden = !matches;
             if (matches) {
                 visibleCount++;
