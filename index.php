@@ -39,10 +39,13 @@ $userPreference = null;
 $preferenceCategories = [];
 $preferenceStorageReady = false;
 $preferenceSetupWarning = "";
+$isNewRegistration = $isLoggedIn && !empty($_SESSION["show_preference_modal"]);
 
 if ($isLoggedIn) {
     if (!$conn instanceof mysqli) {
-        $preferenceSetupWarning = "Preferensi wisata tidak dapat dimuat karena koneksi database tidak tersedia.";
+        if ($isNewRegistration) {
+            $preferenceSetupWarning = "Preferensi wisata tidak dapat dimuat karena koneksi database tidak tersedia.";
+        }
     } else {
         $preferenceTable = $conn->query(
             "SELECT 1
@@ -76,15 +79,19 @@ if ($isLoggedIn) {
             }
             $preferenceStatement->close();
 
-            if ($userPreference === null) {
+            if ($userPreference !== null) {
+                unset($_SESSION["show_preference_modal"]);
+            } elseif ($isNewRegistration) {
                 $preferenceCategories = fetchActiveCategories($conn);
                 if ($preferenceCategories === []) {
                     $preferenceSetupWarning = "Belum ada kategori wisata aktif untuk mengatur preferensi.";
                 }
             }
         } else {
-            error_log("User preference migration is not applied.");
-            $preferenceSetupWarning = "Pertanyaan preferensi belum dapat ditampilkan. Jalankan migrasi preferensi pengguna terlebih dahulu.";
+            if ($isNewRegistration) {
+                error_log("User preference migration is not applied.");
+                $preferenceSetupWarning = "Pertanyaan preferensi belum dapat ditampilkan. Jalankan migrasi preferensi pengguna terlebih dahulu.";
+            }
         }
     }
 }
@@ -95,7 +102,7 @@ $recommendedDestinations = $userPreference !== null && $conn instanceof mysqli
 $destinasiUtama = array_slice($recommendedDestinations, 0, 4);
 $destinasiLain = array_slice($wisata, 4, 4);
 $destinasiPilihan = $wisata;
-$showPreferenceModal = $isLoggedIn &&
+$showPreferenceModal = $isNewRegistration &&
     $preferenceStorageReady &&
     $userPreference === null &&
     $preferenceCategories !== [];

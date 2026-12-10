@@ -93,6 +93,7 @@ try {
     $statement->bind_param("iis", $userId, $categoryId, $travelPurpose);
     $statement->execute();
     $statement->close();
+    unset($_SESSION["show_preference_modal"]);
 
     echo json_encode([
         "status" => "success",
