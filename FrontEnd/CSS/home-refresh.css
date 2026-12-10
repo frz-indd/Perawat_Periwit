@@ -750,7 +750,7 @@ body.home-page .nearby-section {
     }
 
     body.home-page .ep-navbar__inner > .ep-logo {
-        font-size: 23px;
+        font-size: clamp(20px, 5.4vw, 26px);
     }
 
     body.home-page .ep-aksi {
@@ -862,6 +862,12 @@ body.home-page .nearby-section {
 
     body.home-page .nearby-section {
         margin-top: 34px;
+    }
+}
+
+@media (max-width: 390px) {
+    body.home-page .ep-navbar__inner > .ep-logo {
+        font-size: 19px;
     }
 }
 

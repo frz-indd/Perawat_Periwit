@@ -10,6 +10,59 @@ $respond = static function (int $code, array $data): void {
     exit;
 };
 
+$syncRatingSummary = static function (mysqli $conn, string $destinationId): array {
+    $averageQuery = $conn->prepare(
+        "SELECT ROUND(AVG(rating), 2), COUNT(*)
+         FROM ulasan WHERE Id_wisata = ?"
+    );
+    $averageQuery->bind_param("s", $destinationId);
+    $averageQuery->execute();
+    $averageQuery->bind_result($averageRating, $reviewCount);
+    $averageQuery->fetch();
+    $averageQuery->close();
+
+    $availableColumns = [];
+    $columnResult = $conn->query("SHOW COLUMNS FROM `wisata`");
+    while ($column = $columnResult->fetch_assoc()) {
+        $availableColumns[] = $column["Field"];
+    }
+
+    $ratingColumn = in_array("rata_rata_rating", $availableColumns, true)
+        ? "rata_rata_rating"
+        : (in_array("average_rating", $availableColumns, true) ? "average_rating" : null);
+    $hasReviewCount = in_array("jumlah_ulasan", $availableColumns, true);
+
+    if ($ratingColumn !== null && $hasReviewCount) {
+        $update = $conn->prepare(
+            "UPDATE wisata
+             SET `$ratingColumn` = ?, jumlah_ulasan = ?
+             WHERE id_wisata = ?"
+        );
+        $update->bind_param("dis", $averageRating, $reviewCount, $destinationId);
+        $update->execute();
+        $update->close();
+    } elseif ($ratingColumn !== null) {
+        $update = $conn->prepare(
+            "UPDATE wisata SET `$ratingColumn` = ? WHERE id_wisata = ?"
+        );
+        $update->bind_param("ds", $averageRating, $destinationId);
+        $update->execute();
+        $update->close();
+    } elseif ($hasReviewCount) {
+        $update = $conn->prepare(
+            "UPDATE wisata SET jumlah_ulasan = ? WHERE id_wisata = ?"
+        );
+        $update->bind_param("is", $reviewCount, $destinationId);
+        $update->execute();
+        $update->close();
+    }
+
+    return [
+        "average_rating" => $averageRating === null ? null : (float) $averageRating,
+        "review_count" => (int) $reviewCount
+    ];
+};
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_set_cookie_params([
         "lifetime" => 0,
@@ -49,28 +102,35 @@ if (!is_array($input) || json_last_error() !== JSON_ERROR_NONE) {
     $respond(400, ["status" => "invalid_json", "message" => "Body harus berupa JSON yang valid."]);
 }
 
-$rating = $input["rating"] ?? null;
-if (!(is_int($rating) || (is_string($rating) && preg_match('/^[1-5]$/', $rating) === 1)) || (int) $rating < 1 || (int) $rating > 5) {
-    $respond(422, ["status" => "validation_error", "message" => "Rating harus berupa bilangan bulat 1 sampai 5."]);
+$action = $input["action"] ?? "save";
+if (!is_string($action) || !in_array($action, ["save", "delete"], true)) {
+    $respond(400, ["status" => "invalid_action", "message" => "Aksi ulasan tidak valid."]);
 }
-$rating = (int) $rating;
-
-$reviewText = $input["text"] ?? $input["komentar"] ?? null;
-if (!is_string($reviewText)) {
-    $respond(422, ["status" => "validation_error", "message" => "Field text wajib berupa teks."]);
-}
-$reviewText = trim($reviewText);
-$textLength = function_exists("mb_strlen") ? mb_strlen($reviewText, "UTF-8") : strlen($reviewText);
-if ($reviewText === "" || $textLength > 500) {
-    $respond(422, ["status" => "validation_error", "message" => "Teks ulasan wajib diisi dan maksimal 500 karakter."]);
-}
-
-// Komentar tetap diterima; kata kasar otomatis disamarkan sebelum disimpan.
-$reviewText = sensorKomentar($reviewText);
 
 $destinationId = $_GET["id"] ?? "";
 if (!is_string($destinationId) || !preg_match('/^[A-Za-z0-9_-]{1,16}$/', $destinationId)) {
     $respond(400, ["status" => "invalid_destination_id", "message" => "ID destinasi tidak valid."]);
+}
+
+if ($action === "save") {
+    $rating = $input["rating"] ?? null;
+    if (!(is_int($rating) || (is_string($rating) && preg_match('/^[1-5]$/', $rating) === 1)) || (int) $rating < 1 || (int) $rating > 5) {
+        $respond(422, ["status" => "validation_error", "message" => "Rating harus berupa bilangan bulat 1 sampai 5."]);
+    }
+    $rating = (int) $rating;
+
+    $reviewText = $input["text"] ?? $input["komentar"] ?? null;
+    if (!is_string($reviewText)) {
+        $respond(422, ["status" => "validation_error", "message" => "Field text wajib berupa teks."]);
+    }
+    $reviewText = trim($reviewText);
+    $textLength = function_exists("mb_strlen") ? mb_strlen($reviewText, "UTF-8") : strlen($reviewText);
+    if ($reviewText === "" || $textLength > 500) {
+        $respond(422, ["status" => "validation_error", "message" => "Teks ulasan wajib diisi dan maksimal 500 karakter."]);
+    }
+
+    // Komentar tetap diterima; kata kasar otomatis disamarkan sebelum disimpan.
+    $reviewText = sensorKomentar($reviewText);
 }
 
 try {
@@ -90,6 +150,36 @@ try {
         $respond(404, ["status" => "destination_not_found", "message" => "Destinasi tidak ditemukan."]);
     }
     $destination->close();
+
+    if ($action === "delete") {
+        $deleteReview = $conn->prepare(
+            "DELETE FROM ulasan WHERE Id_user = ? AND Id_wisata = ?"
+        );
+        $deleteReview->bind_param("is", $userId, $destinationId);
+        $deleteReview->execute();
+        $deletedCount = $deleteReview->affected_rows;
+        $deleteReview->close();
+
+        if ($deletedCount < 1) {
+            $conn->rollback();
+            $respond(404, [
+                "status" => "review_not_found",
+                "message" => "Ulasan untuk destinasi ini tidak ditemukan."
+            ]);
+        }
+
+        $summary = $syncRatingSummary($conn, $destinationId);
+        $conn->commit();
+        $respond(200, [
+            "status" => "success",
+            "message" => "Ulasan berhasil dihapus.",
+            "data" => [
+                "destination_id" => $destinationId,
+                "average_rating" => $summary["average_rating"],
+                "review_count" => $summary["review_count"]
+            ]
+        ]);
+    }
 
     $existingReview = $conn->prepare(
         "SELECT Id_ulasan FROM ulasan
@@ -127,46 +217,7 @@ try {
         $responseCode = 201;
     }
 
-    // Hitung ringkasan berdasarkan seluruh ulasan untuk destinasi ini.
-    $averageQuery = $conn->prepare(
-        "SELECT ROUND(AVG(rating), 2), COUNT(*)
-         FROM ulasan WHERE Id_wisata = ?"
-    );
-    $averageQuery->bind_param("s", $destinationId);
-    $averageQuery->execute();
-    $averageQuery->bind_result($averageRating, $reviewCount);
-    $averageQuery->fetch();
-    $averageQuery->close();
-
-    // Nama kolom mengikuti database hosting: rata_rata_rating dan jumlah_ulasan.
-    $availableColumns = [];
-    $columnResult = $conn->query("SHOW COLUMNS FROM `wisata`");
-    while ($column = $columnResult->fetch_assoc()) {
-        $availableColumns[] = $column["Field"];
-    }
-    $setParts = [];
-    if (in_array("rata_rata_rating", $availableColumns, true)) {
-        $setParts[] = "rata_rata_rating = ?";
-    } elseif (in_array("average_rating", $availableColumns, true)) {
-        $setParts[] = "average_rating = ?";
-    }
-    if (in_array("jumlah_ulasan", $availableColumns, true)) {
-        $setParts[] = "jumlah_ulasan = ?";
-    }
-
-    if ($setParts !== []) {
-        $updateSql = "UPDATE wisata SET " . implode(", ", $setParts) . " WHERE id_wisata = ?";
-        $update = $conn->prepare($updateSql);
-        if (count($setParts) === 2) {
-            $update->bind_param("dis", $averageRating, $reviewCount, $destinationId);
-        } elseif (strpos($updateSql, "jumlah_ulasan = ?") !== false) {
-            $update->bind_param("is", $reviewCount, $destinationId);
-        } else {
-            $update->bind_param("ds", $averageRating, $destinationId);
-        }
-        $update->execute();
-        $update->close();
-    }
+    $summary = $syncRatingSummary($conn, $destinationId);
 
     $conn->commit();
     $respond($responseCode, [
@@ -177,8 +228,8 @@ try {
             "destination_id" => $destinationId,
             "rating" => $rating,
             "text" => $reviewText,
-            "average_rating" => $averageRating === null ? null : (float) $averageRating,
-            "review_count" => (int) $reviewCount
+            "average_rating" => $summary["average_rating"],
+            "review_count" => $summary["review_count"]
         ]
     ]);
 } catch (Throwable $exception) {

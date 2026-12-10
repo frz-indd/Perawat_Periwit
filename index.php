@@ -39,58 +39,71 @@ $userPreference = null;
 $preferenceCategories = [];
 $preferenceStorageReady = false;
 $preferenceSetupWarning = "";
-$isNewRegistration = $isLoggedIn && !empty($_SESSION["show_preference_modal"]);
+$isNewRegistration = false;
 
-if ($isLoggedIn) {
-    if (!$conn instanceof mysqli) {
-        if ($isNewRegistration) {
-            $preferenceSetupWarning = "Preferensi wisata tidak dapat dimuat karena koneksi database tidak tersedia.";
-        }
-    } else {
-        $preferenceTable = $conn->query(
-            "SELECT 1
-             FROM information_schema.tables
-             WHERE table_schema = DATABASE()
-               AND table_name = 'user_preference'
+if ($isLoggedIn && $conn instanceof mysqli) {
+    $userIdPreference = filter_var($_SESSION["id_user"] ?? null, FILTER_VALIDATE_INT);
+    if ($userIdPreference === false || $userIdPreference === null || $userIdPreference < 1) {
+        throw new RuntimeException("ID pengguna pada sesi tidak valid untuk membaca preferensi.");
+    }
+
+    $preferenceTable = $conn->query(
+        "SELECT 1
+         FROM information_schema.tables
+         WHERE table_schema = DATABASE()
+           AND table_name = 'user_preference'
+         LIMIT 1"
+    );
+    $preferenceStorageReady = $preferenceTable->num_rows === 1;
+
+    if ($preferenceStorageReady) {
+        $preferenceStatement = $conn->prepare(
+            "SELECT preferred_category_id, travel_purpose
+             FROM user_preference
+             WHERE Id_user = ?
              LIMIT 1"
         );
-        $preferenceStorageReady = $preferenceTable->num_rows === 1;
+        $preferenceStatement->bind_param("i", $userIdPreference);
+        $preferenceStatement->execute();
+        $preferenceStatement->bind_result($preferredCategoryId, $travelPurpose);
+        if ($preferenceStatement->fetch()) {
+            $userPreference = [
+                "preferred_category_id" => (int) $preferredCategoryId,
+                "travel_purpose" => $travelPurpose
+            ];
+        }
+        $preferenceStatement->close();
+    }
 
-        if ($preferenceStorageReady) {
-            $userIdPreference = filter_var($_SESSION["id_user"] ?? null, FILTER_VALIDATE_INT);
-            if ($userIdPreference === false || $userIdPreference === null || $userIdPreference < 1) {
-                throw new RuntimeException("ID pengguna pada sesi tidak valid untuk membaca preferensi.");
-            }
+    $onboardingTable = $conn->query(
+        "SELECT 1
+         FROM information_schema.tables
+         WHERE table_schema = DATABASE()
+           AND table_name = 'user_onboarding'
+         LIMIT 1"
+    );
 
-            $preferenceStatement = $conn->prepare(
-                "SELECT preferred_category_id, travel_purpose
-                 FROM user_preference
-                 WHERE Id_user = ?
-                 LIMIT 1"
-            );
-            $preferenceStatement->bind_param("i", $userIdPreference);
-            $preferenceStatement->execute();
-            $preferenceStatement->bind_result($preferredCategoryId, $travelPurpose);
-            if ($preferenceStatement->fetch()) {
-                $userPreference = [
-                    "preferred_category_id" => (int) $preferredCategoryId,
-                    "travel_purpose" => $travelPurpose
-                ];
-            }
-            $preferenceStatement->close();
+    if ($onboardingTable->num_rows === 1) {
+        $onboardingStatement = $conn->prepare(
+            "SELECT completed
+             FROM user_onboarding
+             WHERE Id_user = ?
+             LIMIT 1"
+        );
+        $onboardingStatement->bind_param("i", $userIdPreference);
+        $onboardingStatement->execute();
+        $onboardingStatement->bind_result($onboardingCompleted);
+        $isNewRegistration = $onboardingStatement->fetch() && (int) $onboardingCompleted === 0;
+        $onboardingStatement->close();
+    }
 
-            if ($userPreference !== null) {
-                unset($_SESSION["show_preference_modal"]);
-            } elseif ($isNewRegistration) {
-                $preferenceCategories = fetchActiveCategories($conn);
-                if ($preferenceCategories === []) {
-                    $preferenceSetupWarning = "Belum ada kategori wisata aktif untuk mengatur preferensi.";
-                }
-            }
+    if ($isNewRegistration) {
+        if (!$preferenceStorageReady) {
+            $preferenceSetupWarning = "Pertanyaan preferensi belum dapat ditampilkan. Jalankan migrasi preferensi pengguna terlebih dahulu.";
         } else {
-            if ($isNewRegistration) {
-                error_log("User preference migration is not applied.");
-                $preferenceSetupWarning = "Pertanyaan preferensi belum dapat ditampilkan. Jalankan migrasi preferensi pengguna terlebih dahulu.";
+            $preferenceCategories = fetchActiveCategories($conn);
+            if ($preferenceCategories === []) {
+                $preferenceSetupWarning = "Belum ada kategori wisata aktif untuk mengatur preferensi.";
             }
         }
     }
@@ -133,7 +146,7 @@ if ($showPreferenceModal) {
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-cards-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-preference-modal-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-preference-5step-1">
     <link rel="stylesheet" href="FrontEnd/CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 
@@ -266,12 +279,12 @@ if ($showPreferenceModal) {
             <section class="home-preference-dialog" tabindex="-1">
                 <p class="home-preference-eyebrow">PERSONALISASI REKOMENDASI</p>
                 <h2 id="homePreferenceTitle">Kenali gaya liburanmu</h2>
-                <p class="home-preference-intro">Jawab dua pertanyaan singkat agar rekomendasi wisata lebih sesuai untukmu.</p>
+                <p class="home-preference-intro">Jawab lima pertanyaan singkat agar rekomendasi wisata lebih sesuai untukmu.</p>
 
                 <div class="home-preference-progress">
-                    <p id="homePreferenceProgressLabel" aria-live="polite">Pertanyaan 1 dari 2</p>
+                    <p id="homePreferenceProgressLabel" aria-live="polite">Pertanyaan 1 dari 5</p>
                     <div class="home-preference-progress__track" aria-hidden="true">
-                        <span id="homePreferenceProgressBar"></span>
+                        <span id="homePreferenceProgressBar" style="width: 20%"></span>
                     </div>
                 </div>
 
@@ -297,7 +310,7 @@ if ($showPreferenceModal) {
                                 </label>
                             <?php endforeach; ?>
                         </div>
-                        <p class="home-preference-error" id="homePreferenceCategoryError" role="alert" hidden>Pilih jenis wisata yang kamu sukai.</p>
+                        <p class="home-preference-error" data-preference-error role="alert" hidden>Pilih jenis wisata yang kamu sukai.</p>
                     </fieldset>
 
                     <fieldset class="home-preference-step" data-preference-step="1" hidden>
@@ -317,14 +330,86 @@ if ($showPreferenceModal) {
                                 <span>Self-healing</span>
                             </label>
                         </div>
-                        <p class="home-preference-error" id="homePreferencePurposeError" role="alert" hidden>Pilih tujuan perjalananmu.</p>
+                        <p class="home-preference-error" data-preference-error role="alert" hidden>Pilih tujuan perjalananmu.</p>
+                    </fieldset>
+
+                    <fieldset class="home-preference-step" data-preference-step="2" hidden>
+                        <legend>3. Berapa kisaran bujet tiket per orang?</legend>
+                        <p class="home-preference-hint">Pilih perkiraan harga tiket yang nyaman untukmu.</p>
+                        <div class="home-preference-options" role="radiogroup" aria-label="Kisaran bujet tiket">
+                            <label class="home-preference-option">
+                                <input type="radio" name="budget_range" value="under_25000" required>
+                                <span>Di bawah Rp25.000</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="budget_range" value="25000_50000" required>
+                                <span>Rp25.000–Rp50.000</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="budget_range" value="50000_100000" required>
+                                <span>Rp50.000–Rp100.000</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="budget_range" value="above_100000" required>
+                                <span>Di atas Rp100.000</span>
+                            </label>
+                        </div>
+                        <p class="home-preference-error" data-preference-error role="alert" hidden>Pilih kisaran bujet tiketmu.</p>
+                    </fieldset>
+
+                    <fieldset class="home-preference-step" data-preference-step="3" hidden>
+                        <legend>4. Aktivitas apa yang paling kamu suka?</legend>
+                        <p class="home-preference-hint">Pilih aktivitas yang paling menarik untukmu.</p>
+                        <div class="home-preference-options" role="radiogroup" aria-label="Aktivitas favorit">
+                            <label class="home-preference-option">
+                                <input type="radio" name="favorite_activity" value="scenery" required>
+                                <span>Menikmati pemandangan</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="favorite_activity" value="water" required>
+                                <span>Bermain air</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="favorite_activity" value="culinary" required>
+                                <span>Berburu kuliner</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="favorite_activity" value="culture" required>
+                                <span>Belajar sejarah dan budaya</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="favorite_activity" value="adventure" required>
+                                <span>Aktivitas petualangan</span>
+                            </label>
+                        </div>
+                        <p class="home-preference-error" data-preference-error role="alert" hidden>Pilih aktivitas favoritmu.</p>
+                    </fieldset>
+
+                    <fieldset class="home-preference-step" data-preference-step="4" hidden>
+                        <legend>5. Berapa lama biasanya kamu berwisata?</legend>
+                        <p class="home-preference-hint">Pilih durasi perjalanan yang paling sering kamu inginkan.</p>
+                        <div class="home-preference-options" role="radiogroup" aria-label="Durasi wisata">
+                            <label class="home-preference-option">
+                                <input type="radio" name="trip_duration" value="half_day" required>
+                                <span>Setengah hari</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="trip_duration" value="full_day" required>
+                                <span>Seharian</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="trip_duration" value="overnight" required>
+                                <span>Menginap</span>
+                            </label>
+                        </div>
+                        <p class="home-preference-error" data-preference-error role="alert" hidden>Pilih durasi wisatamu.</p>
                     </fieldset>
 
                     <p class="home-preference-message" id="homePreferenceMessage" role="alert" hidden></p>
                     <div class="home-preference-actions">
-                        <button type="button" class="home-preference-button home-preference-button--back" id="homePreferenceBack" disabled>Kembali</button>
+                        <button type="button" class="home-preference-button home-preference-button--back" id="homePreferenceBack" hidden>Kembali</button>
                         <button type="button" class="home-preference-button home-preference-button--next" id="homePreferenceNext">Selanjutnya</button>
-                        <button type="submit" class="home-preference-button home-preference-button--next" id="homePreferenceSubmit" hidden>Lihat rekomendasi</button>
+                        <button type="submit" class="home-preference-button home-preference-button--next" id="homePreferenceSubmit" hidden>Simpan preferensi</button>
                     </div>
                 </form>
             </section>
@@ -623,7 +708,7 @@ if ($showPreferenceModal) {
     </script>
 
 <script src="FrontEnd/Js/home-carousel.js?v=home-carousel-slide-3"></script>
-<script src="FrontEnd/Js/home-preference-modal.js?v=home-preference-modal-1"></script>
+<script src="FrontEnd/Js/home-preference-modal.js?v=home-preference-5step-1"></script>
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>

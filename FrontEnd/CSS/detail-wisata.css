@@ -1814,6 +1814,12 @@ body.halaman-detail:not(.admin-auth-page) .ulasan {
     color: #fff;
 }
 
+.btn-hapus-ulasan {
+    border: 1px solid #b42318;
+    background: #fff;
+    color: #b42318;
+}
+
 .btn-batal:hover {
     background: var(--kartu-bg);
 }
@@ -1822,7 +1828,12 @@ body.halaman-detail:not(.admin-auth-page) .ulasan {
     opacity: 0.9;
 }
 
-.btn-kirim:disabled {
+.btn-hapus-ulasan:hover {
+    background: #fff1f0;
+}
+
+.btn-kirim:disabled,
+.btn-hapus-ulasan:disabled {
     opacity: 0.6;
     cursor: wait;
 }

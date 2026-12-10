@@ -44,6 +44,9 @@ if (
 
 $categoryId = filter_var($_POST["preferred_category_id"] ?? null, FILTER_VALIDATE_INT);
 $travelPurpose = $_POST["travel_purpose"] ?? "";
+$budgetRange = $_POST["budget_range"] ?? "";
+$favoriteActivity = $_POST["favorite_activity"] ?? "";
+$tripDuration = $_POST["trip_duration"] ?? "";
 if ($categoryId === false || $categoryId === null || $categoryId < 1) {
     respondUserPreference(422, [
         "status" => "error",
@@ -52,7 +55,10 @@ if ($categoryId === false || $categoryId === null || $categoryId < 1) {
     ]);
 }
 
-if (!is_string($travelPurpose) || !in_array($travelPurpose, ["family", "friends", "self_healing"], true)) {
+if (
+    !is_string($travelPurpose) ||
+    !in_array($travelPurpose, ["family", "friends", "self_healing"], true)
+) {
     respondUserPreference(422, [
         "status" => "error",
         "field" => "travel_purpose",
@@ -60,6 +66,34 @@ if (!is_string($travelPurpose) || !in_array($travelPurpose, ["family", "friends"
     ]);
 }
 
+$budgetRanges = ["under_25000", "25000_50000", "50000_100000", "above_100000"];
+if (!is_string($budgetRange) || !in_array($budgetRange, $budgetRanges, true)) {
+    respondUserPreference(422, [
+        "status" => "error",
+        "field" => "budget_range",
+        "message" => "Pilih kisaran bujet tiketmu."
+    ]);
+}
+
+$favoriteActivities = ["scenery", "water", "culinary", "culture", "adventure"];
+if (!is_string($favoriteActivity) || !in_array($favoriteActivity, $favoriteActivities, true)) {
+    respondUserPreference(422, [
+        "status" => "error",
+        "field" => "favorite_activity",
+        "message" => "Pilih aktivitas favoritmu."
+    ]);
+}
+
+$tripDurations = ["half_day", "full_day", "overnight"];
+if (!is_string($tripDuration) || !in_array($tripDuration, $tripDurations, true)) {
+    respondUserPreference(422, [
+        "status" => "error",
+        "field" => "trip_duration",
+        "message" => "Pilih durasi wisatamu."
+    ]);
+}
+
+$transactionStarted = false;
 try {
     require_once __DIR__ . "/../database/koneksi.php";
     if (!$conn instanceof mysqli) {
@@ -83,6 +117,33 @@ try {
         ]);
     }
 
+    $conn->begin_transaction();
+    $transactionStarted = true;
+
+    $onboardingStatement = $conn->prepare(
+        "UPDATE user_onboarding
+         SET budget_range = ?, favorite_activity = ?, trip_duration = ?, completed = 1
+         WHERE Id_user = ? AND completed = 0"
+    );
+    $onboardingStatement->bind_param(
+        "sssi",
+        $budgetRange,
+        $favoriteActivity,
+        $tripDuration,
+        $userId
+    );
+    $onboardingStatement->execute();
+    $onboardingCompleted = $onboardingStatement->affected_rows === 1;
+    $onboardingStatement->close();
+    if (!$onboardingCompleted) {
+        $conn->rollback();
+        $transactionStarted = false;
+        respondUserPreference(409, [
+            "status" => "error",
+            "message" => "Pertanyaan preferensi sudah pernah diselesaikan."
+        ]);
+    }
+
     $statement = $conn->prepare(
         "INSERT INTO user_preference (Id_user, preferred_category_id, travel_purpose)
          VALUES (?, ?, ?)
@@ -93,16 +154,23 @@ try {
     $statement->bind_param("iis", $userId, $categoryId, $travelPurpose);
     $statement->execute();
     $statement->close();
-    unset($_SESSION["show_preference_modal"]);
+    $conn->commit();
+    $transactionStarted = false;
 
     echo json_encode([
         "status" => "success",
         "data" => [
             "preferred_category_id" => (int) $categoryId,
-            "travel_purpose" => $travelPurpose
+            "travel_purpose" => $travelPurpose,
+            "budget_range" => $budgetRange,
+            "favorite_activity" => $favoriteActivity,
+            "trip_duration" => $tripDuration
         ]
     ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
 } catch (Throwable $exception) {
+    if ($transactionStarted && isset($conn) && $conn instanceof mysqli) {
+        $conn->rollback();
+    }
     error_log("Save user preference error: " . $exception->getMessage());
     respondUserPreference(500, [
         "status" => "error",

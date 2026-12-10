@@ -10,8 +10,6 @@
     const backButton = document.getElementById('homePreferenceBack');
     const nextButton = document.getElementById('homePreferenceNext');
     const submitButton = document.getElementById('homePreferenceSubmit');
-    const categoryError = document.getElementById('homePreferenceCategoryError');
-    const purposeError = document.getElementById('homePreferencePurposeError');
     const message = document.getElementById('homePreferenceMessage');
     let activeStep = 0;
 
@@ -21,54 +19,54 @@
             step.hidden = stepIndex !== activeStep;
         });
         progressLabel.textContent = `Pertanyaan ${activeStep + 1} dari ${steps.length}`;
-        progressBar.style.width = activeStep === 0 ? '50%' : '100%';
-        backButton.disabled = activeStep === 0;
-        nextButton.hidden = activeStep !== 0;
+        progressBar.style.width = `${((activeStep + 1) / steps.length) * 100}%`;
+        backButton.hidden = activeStep === 0;
+        nextButton.hidden = activeStep === steps.length - 1;
         submitButton.hidden = activeStep !== steps.length - 1;
         message.hidden = true;
         steps[activeStep].querySelector('input[type="radio"]')?.focus();
     }
 
-    nextButton.addEventListener('click', () => {
-        const selectedCategory = form.querySelector('input[name="preferred_category_id"]:checked');
-        if (!selectedCategory) {
-            categoryError.hidden = false;
-            steps[0].querySelector('input[type="radio"]')?.focus();
-            return;
+    function validateStep(index) {
+        const step = steps[index];
+        const selectedOption = step.querySelector('input[type="radio"]:checked');
+        const error = step.querySelector('[data-preference-error]');
+        error.hidden = selectedOption !== null;
+        if (!selectedOption) {
+            step.querySelector('input[type="radio"]')?.focus();
+            return false;
         }
 
-        categoryError.hidden = true;
-        showStep(1);
+        return true;
+    }
+
+    nextButton.addEventListener('click', () => {
+        if (validateStep(activeStep)) {
+            showStep(activeStep + 1);
+        }
     });
 
     backButton.addEventListener('click', () => {
-        purposeError.hidden = true;
-        showStep(0);
+        if (activeStep > 0) {
+            showStep(activeStep - 1);
+        }
     });
 
     form.addEventListener('change', event => {
-        if (event.target.name === 'preferred_category_id') {
-            categoryError.hidden = true;
-        } else if (event.target.name === 'travel_purpose') {
-            purposeError.hidden = true;
-        }
+        const step = event.target.closest('[data-preference-step]');
+        step?.querySelector('[data-preference-error]')?.setAttribute('hidden', '');
     });
 
     form.addEventListener('submit', async event => {
         event.preventDefault();
         message.hidden = true;
 
-        const selectedCategory = form.querySelector('input[name="preferred_category_id"]:checked');
-        if (!selectedCategory) {
-            showStep(0);
-            categoryError.hidden = false;
-            return;
-        }
-
-        const selectedPurpose = form.querySelector('input[name="travel_purpose"]:checked');
-        if (!selectedPurpose) {
-            purposeError.hidden = false;
-            steps[1].querySelector('input[type="radio"]')?.focus();
+        const firstIncompleteStep = steps.findIndex((step, index) => {
+            return !step.querySelector('input[type="radio"]:checked') && !validateStep(index);
+        });
+        if (firstIncompleteStep !== -1) {
+            showStep(firstIncompleteStep);
+            steps[firstIncompleteStep].querySelector('[data-preference-error]').hidden = false;
             return;
         }
 

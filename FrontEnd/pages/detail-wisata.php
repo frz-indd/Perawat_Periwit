@@ -492,8 +492,9 @@ $destination = [
 
 $sudahFavorit = $sudahLogin && isTourismFavorite($conn, (int) $userId, $tourismId);
 $ulasanSaya   = $sudahLogin ? fetchUlasanSaya($conn, (int) $userId, $tourismId) : [];
+$sudahMengulas = $ulasanSaya !== [];
 $ratingSaya   = isset($ulasanSaya['rating']) ? (int) round((float) $ulasanSaya['rating']) : 0;
-$komentarSaya = '';
+$komentarSaya = (string) ($ulasanSaya['komentar'] ?? '');
 if ($galatSimpan !== '') {
     $ratingSaya   = $ratingPost;
     $komentarSaya = $komentarPost;
@@ -1223,7 +1224,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             <button class="tombol-ulasan" type="button" id="tombol-ulasan"
                     data-login="<?= $sudahLogin ? '1' : '0' ?>" aria-haspopup="dialog"
                     data-api-url="<?= e($apiUlasan) ?>">
-                Tambah Ulasan dan Rating
+                <?= $sudahMengulas ? 'Ubah Ulasan dan Rating' : 'Tambah Ulasan dan Rating' ?>
             </button>
         </section>
 
@@ -1238,7 +1239,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             <input type="hidden" name="aksi" value="ulasan">
             <input type="hidden" name="csrf" value="<?= e($_SESSION['csrf']) ?>">
 
-            <h3 id="judul-dialog">Tambah Ulasan dan Rating</h3>
+            <h3 id="judul-dialog"><?= $sudahMengulas ? 'Ubah Ulasan dan Rating' : 'Tambah Ulasan dan Rating' ?></h3>
             <p class="dialog__sub">Bagikan pengalamanmu di <?= e($destination['title']) ?></p>
 
             <fieldset class="bintang-input">
@@ -1266,13 +1267,16 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             <textarea id="komentar" name="komentar" rows="5" maxlength="500"
                       placeholder="Ceritakan Pengalamanmu di sini..."><?= e($komentarSaya) ?></textarea>
             <p class="dialog__catatan" id="catatan-sensor" aria-live="polite">Komentar tetap dikirim; kata kasar otomatis diganti tanda bintang (*).</p>
-            <p class="dialog__catatan">Kamu bisa memberikan ulasan untuk banyak wisata. Jika mengirim ulasan lagi untuk wisata yang sama, ulasan sebelumnya di wisata tersebut akan diperbarui.</p>
+            <p class="dialog__catatan"><?= $sudahMengulas ? 'Ulasan yang sudah dikirim dapat diperbarui atau dihapus.' : 'Kamu bisa memberikan ulasan untuk banyak wisata. Ulasan hanya satu kali untuk setiap destinasi.' ?></p>
 
             <p class="dialog__error" id="error-ulasan" role="alert"<?= $galatSimpan === '' ? ' hidden' : '' ?>><?= e($galatSimpan) ?></p>
 
             <div class="dialog__aksi">
                 <button type="button" class="btn-batal" id="batal-ulasan">Batal</button>
-                <button type="submit" class="btn-kirim">Kirim Ulasan</button>
+                <button type="submit" class="btn-kirim"><?= $sudahMengulas ? 'Simpan Perubahan' : 'Kirim Ulasan' ?></button>
+                <?php if ($sudahMengulas): ?>
+                    <button type="button" class="btn-hapus-ulasan" id="hapus-ulasan">Hapus Ulasan</button>
+                <?php endif; ?>
             </div>
         </form>
     </dialog>
@@ -1517,6 +1521,10 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             var dlg = buatDialog('popup-konfirmasi');
             var hapus = document.getElementById('popup-konfirmasi-hapus');
             var batal = document.getElementById('popup-konfirmasi-batal');
+            var judul = document.getElementById('popup-konfirmasi-judul');
+            var isi = document.getElementById('popup-konfirmasi-isi');
+            var judulAwal = judul ? judul.innerHTML : '';
+            var isiAwal = isi ? isi.innerHTML : '';
             var saatHapus = function () {};
 
             if (batal) batal.addEventListener('click', dlg.tutup);
@@ -1528,7 +1536,21 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             }
 
             return {
-                buka: dlg.buka,
+                buka: function (konfirmasi) {
+                    if (judul) {
+                        judul.innerHTML = judulAwal;
+                        if (konfirmasi && konfirmasi.judul) {
+                            judul.textContent = konfirmasi.judul;
+                        }
+                    }
+                    if (isi) {
+                        isi.innerHTML = isiAwal;
+                        if (konfirmasi && konfirmasi.isi) {
+                            isi.textContent = konfirmasi.isi;
+                        }
+                    }
+                    dlg.buka();
+                },
                 tutup: dlg.tutup,
                 setelahKonfirmasi: function (fn) { saatHapus = fn; }
             };
@@ -1644,11 +1666,61 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
             var form = document.getElementById('form-ulasan');
             var galat = document.getElementById('error-ulasan');
             if (!form) return;
+            var tombolHapus = document.getElementById('hapus-ulasan');
             var sibuk = false;
 
             function tampilGalat(pesan) {
                 galat.textContent = pesan;
                 galat.hidden = false;
+            }
+
+            function aturSibuk(nilai) {
+                sibuk = nilai;
+                form.querySelector('.btn-kirim').disabled = nilai;
+                if (tombolHapus) tombolHapus.disabled = nilai;
+            }
+
+            function kirimPermintaan(data) {
+                if (sibuk) return;
+
+                galat.hidden = true;
+                aturSibuk(true);
+                fetch(form.getAttribute('data-endpoint'), {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-Token': form.getAttribute('data-csrf')
+                    },
+                    body: JSON.stringify(data)
+                })
+                    .then(function (r) {
+                        var status = r.status;
+                        return r.json().catch(function () { return null; }).then(function (dataHasil) {
+                            return { status: status, data: dataHasil };
+                        });
+                    })
+                    .then(function (hasil) {
+                        var status = hasil.status;
+                        var d = hasil.data;
+                        if (d && d.status === 'success' && status >= 200 && status < 300) {
+                            window.location.href = form.getAttribute('data-sukses');
+                            return;
+                        }
+                        aturSibuk(false);
+                        if (status === 401) {
+                            if (window.dialogUlasan && typeof window.dialogUlasan.tutup === 'function') window.dialogUlasan.tutup();
+                            if (window.popupLogin && typeof window.popupLogin.buka === 'function') window.popupLogin.buka('ulasan');
+                            else tampilGalat('Sesi login berakhir. Silakan login kembali.');
+                            return;
+                        }
+                        tampilGalat((d && d.message) || 'Ulasan gagal diproses. Periksa koneksi dan coba lagi.');
+                    })
+                    .catch(function () {
+                        aturSibuk(false);
+                        tampilGalat('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.');
+                    });
             }
 
             form.addEventListener('submit', function (e) {
@@ -1668,57 +1740,24 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                     return;
                 }
 
-                galat.hidden = true;
-                sibuk = true;
-                var kirim = form.querySelector('.btn-kirim');
-                if (kirim) kirim.disabled = true;
-
-                function selesai() {
-                    sibuk = false;
-                    if (kirim) kirim.disabled = false;
-                }
-
-                fetch(form.getAttribute('data-endpoint'), {
-                    method: 'POST',
-                    credentials: 'same-origin',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-Token': form.getAttribute('data-csrf')
-                    },
-                    body: JSON.stringify({
-                        rating: parseInt(rating.value, 10),
-                        text: teks.slice(0, 500)
-                    })
-                })
-                    .then(function (r) {
-                        var status = r.status;
-                        return r.json().catch(function () { return null; }).then(function (data) {
-                            return { status: status, data: data };
-                        });
-                    })
-                    .then(function (hasil) {
-                        var status = hasil.status;
-                        var d = hasil.data;
-                        if (d && d.status === 'success' && status >= 200 && status < 300) {
-                            window.location.href = form.getAttribute('data-sukses');
-                            return;
-                        }
-                        if (status === 401) {
-                            selesai();
-                            if (window.dialogUlasan && typeof window.dialogUlasan.tutup === 'function') window.dialogUlasan.tutup();
-                            if (window.popupLogin && typeof window.popupLogin.buka === 'function') window.popupLogin.buka('ulasan');
-                            else tampilGalat('Sesi login berakhir. Silakan login kembali.');
-                            return;
-                        }
-                        selesai();
-                        tampilGalat((d && d.message) || 'Ulasan gagal disimpan. Periksa koneksi dan coba lagi.');
-                    })
-                    .catch(function () {
-                        selesai();
-                        tampilGalat('Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.');
-                    });
+                kirimPermintaan({
+                    rating: parseInt(rating.value, 10),
+                    text: teks.slice(0, 500)
+                });
             });
+
+            if (tombolHapus) {
+                tombolHapus.addEventListener('click', function () {
+                    if (sibuk) return;
+                    popupKonfirmasi.setelahKonfirmasi(function () {
+                        kirimPermintaan({ action: 'delete' });
+                    });
+                    popupKonfirmasi.buka({
+                        judul: 'Yakin ingin menghapus ulasan ini?',
+                        isi: 'Rating dan komentar ulasan ini akan dihapus.'
+                    });
+                });
+            }
         })();
 
         (function () {
@@ -1800,10 +1839,6 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                     });
             }
 
-            popupKonfirmasi.setelahKonfirmasi(function () {
-                kirim('remove');
-            });
-
             tombol.addEventListener('click', function () {
                 if (tombol.getAttribute('data-login') !== '1') {
                     popupLogin.buka('favorit');
@@ -1811,6 +1846,9 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
                 }
                 if (sibuk) return;
                 if (tombol.classList.contains('aktif')) {
+                    popupKonfirmasi.setelahKonfirmasi(function () {
+                        kirim('remove');
+                    });
                     popupKonfirmasi.buka();
                     return;
                 }
