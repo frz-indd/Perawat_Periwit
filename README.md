@@ -94,7 +94,7 @@ Letakkan folder di `htdocs` (XAMPP) atau `www` (Laragon).
 **2. Siapkan database**
 - Buat database baru di MySQL (contoh: `eksplormajaku`).
 - Impor `Backend/database/eksplormajaku_export.sql` (instalasi baru).
-- Untuk database lama, jalankan file migrasi yang diperlukan di `Backend/database/` satu kali (contoh: `phone_login_migration.sql`, `destination_reviews_migration.sql`, `migrations/20261201_add_harga_tiket_weekend.sql`).
+- Untuk database lama, jalankan file migrasi yang diperlukan di `Backend/database/` satu kali (contoh: `phone_login_migration.sql`, `destination_reviews_migration.sql`, `google_place_id_migration.sql`, `migrations/20261201_add_harga_tiket_weekend.sql`).
 - Buat akun admin awal dengan `Backend/database/setup_admin_login.sql`.
 
 **3. Buat file konfigurasi lokal** (file ini diabaikan Git, jangan di-commit)

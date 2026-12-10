@@ -60,7 +60,11 @@ function executeDestinationWrite(mysqli $conn, string $sql, string $types, array
     return $stmt;
 }
 function destinationGooglePlaceId(): string {
-    $placeId = trim((string)($_POST['google_place_id'] ?? ''));
+    $value = $_POST['google_place_id'] ?? '';
+    if (!is_string($value)) {
+        respond(['status'=>'error','message'=>'Google Place ID tidak valid.'],400);
+    }
+    $placeId = trim($value);
     if ($placeId !== '' && (strlen($placeId) > 255 || preg_match('/^[A-Za-z0-9_-]+$/D', $placeId) !== 1)) {
         respond(['status'=>'error','message'=>'Google Place ID tidak valid.'],400);
     }

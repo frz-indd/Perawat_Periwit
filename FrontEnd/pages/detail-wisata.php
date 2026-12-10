@@ -556,7 +556,7 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
 
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=google-maps-reviews-1">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=google-maps-reviews-4">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
     <style>
         /* Match the profile page navbar rules on this page after shared theme styles. */
@@ -1163,7 +1163,7 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
 
             <div class="ulasan-grid" id="daftar-ulasan">
                 <?php foreach ($destination['reviews'] as $indexUlasan => $ulasan): ?>
-                    <article class="ulasan"<?= $indexUlasan >= 3 ? ' hidden' : '' ?>>
+                    <article class="ulasan"<?= $indexUlasan >= 10 ? ' hidden' : '' ?>>
                         <div class="ulasan__kepala">
                             <span class="ulasan__avatar-bingkai<?= $ulasan['avatar'] !== '' ? ' ada-foto' : '' ?>">
                                 <svg class="ulasan__avatar ulasan__avatar--ikon" viewBox="0 0 40 40" aria-hidden="true"><use href="#ikon-profil"/></svg>
@@ -1172,11 +1172,16 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
                                 <?php endif; ?>
                             </span>
                             <div class="ulasan__meta">
-                                <strong><?= e($ulasan['name']) ?></strong>
-                                <span class="bintang bintang--kecil" role="img"
-                                      aria-label="<?= e(formatRating((float) $ulasan['rating'])) ?> dari 5 bintang">
-                                    <?= bintangHtml((float) $ulasan['rating'], true) ?>
-                                </span>
+                                <div class="ulasan__identitas">
+                                    <strong><?= e($ulasan['name']) ?></strong>
+                                    <span class="ulasan__rating">
+                                        <span class="bintang bintang--kecil" role="img"
+                                              aria-label="<?= e(formatRating((float) $ulasan['rating'])) ?> dari 5 bintang">
+                                            <?= bintangHtml((float) $ulasan['rating'], true) ?>
+                                        </span>
+                                        <span class="ulasan__nilai"><?= e(formatRating((float) $ulasan['rating'])) ?>/5</span>
+                                    </span>
+                                </div>
                                 <span class="ulasan__waktu"><?= e($ulasan['age']) ?></span>
                             </div>
                         </div>
@@ -1185,10 +1190,10 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
                 <?php endforeach; ?>
             </div>
 
-            <?php if (count($destination['reviews']) > 3): ?>
+            <?php if (count($destination['reviews']) > 10): ?>
                 <button class="tombol-ulasan tombol-ulasan--lihat" type="button" id="tombol-lihat-ulasan"
-                        aria-expanded="false" aria-controls="daftar-ulasan">
-                    Tampilkan seluruh ulasan
+                        aria-controls="daftar-ulasan">
+                    Tampilkan <?= min(20, count($destination['reviews']) - 10) ?> ulasan lagi
                 </button>
             <?php endif; ?>
 
@@ -1255,8 +1260,11 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
                                                 <span><?= e($googleReview['published']) ?></span>
                                             <?php endif; ?>
                                         </div>
-                                        <span class="bintang bintang--kecil" role="img" aria-label="<?= e(formatRating($googleReview['rating'])) ?> dari 5 bintang">
-                                            <?= bintangHtml($googleReview['rating'], true) ?>
+                                        <span class="google-review__rating">
+                                            <span class="bintang bintang--kecil" role="img" aria-label="<?= e(formatRating($googleReview['rating'])) ?> dari 5 bintang">
+                                                <?= bintangHtml($googleReview['rating'], true) ?>
+                                            </span>
+                                            <span><?= e(formatRating($googleReview['rating'])) ?>/5</span>
                                         </span>
                                     </header>
                                     <p><?= $googleReview['text'] !== '' ? e($googleReview['text']) : 'Ulasan ini tidak menyertakan teks.' ?></p>
@@ -1584,19 +1592,23 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
             if (!tombol || !daftar) return;
 
             var daftarUlasan = Array.prototype.slice.call(daftar.querySelectorAll('.ulasan'));
-            var aturTampilanUlasan = function (terbuka) {
+            var jumlahTampil = 10;
+            var jumlahBerikutnya = 20;
+            var perbaruiTampilan = function () {
                 daftarUlasan.forEach(function (ulasan, index) {
-                    ulasan.hidden = !terbuka && index >= 3;
+                    ulasan.hidden = index >= jumlahTampil;
                 });
-                tombol.setAttribute('aria-expanded', terbuka ? 'true' : 'false');
-                tombol.classList.toggle('terbuka', terbuka);
-                tombol.textContent = terbuka ? 'Tampilkan lebih sedikit' : 'Tampilkan seluruh ulasan';
+                var tersisa = daftarUlasan.length - jumlahTampil;
+                tombol.hidden = tersisa <= 0;
+                if (tersisa > 0) {
+                    tombol.textContent = 'Tampilkan ' + Math.min(jumlahBerikutnya, tersisa) + ' ulasan lagi';
+                }
             };
 
-            aturTampilanUlasan(false);
+            perbaruiTampilan();
             tombol.addEventListener('click', function () {
-                var akanDibuka = tombol.getAttribute('aria-expanded') !== 'true';
-                aturTampilanUlasan(akanDibuka);
+                jumlahTampil += jumlahBerikutnya;
+                perbaruiTampilan();
             });
         })();
 

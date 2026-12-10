@@ -169,7 +169,6 @@ body.halaman-detail .hero-wisata {
 
 body.halaman-detail .kartu,
 body.halaman-detail .kartu-alamat,
-body.halaman-detail .ulasan,
 body.halaman-detail .ringkasan-ulasan,
 body.halaman-detail .ulasan-kosong {
     background-color: #eef2ee !important;
@@ -944,16 +943,13 @@ svg.ikon-fas {
 
 .google-maps__reviews {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
 }
 
 .google-review {
     min-width: 0;
-    padding: 20px;
-    border: 1px solid #e2e9e3;
-    border-radius: 12px;
-    background: #fff;
+    padding: 20px 0;
+    border-bottom: 1px solid #dfe7e1;
 }
 
 .google-review__header {
@@ -961,6 +957,16 @@ svg.ikon-fas {
     align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
+}
+
+.google-review__rating {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 7px;
+    color: #536159;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .google-review__author {
@@ -993,7 +999,11 @@ svg.ikon-fas {
 }
 
 .google-review p {
-    margin-top: 16px;
+    margin: 10px 0 0;
+    padding: 12px 16px;
+    border: 1px solid #e2e9e3;
+    border-radius: 4px 12px 12px 12px;
+    background: #fff;
     color: #354139;
     font-size: 14px;
     line-height: 1.65;
@@ -1103,27 +1113,31 @@ svg.ikon-fas {
 
 .ulasan-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: calc(30.5 * var(--s));
+    grid-template-columns: minmax(0, 1fr);
     width: calc(1150 * var(--s));
-    margin: calc(38 * var(--s)) auto 0;
+    margin: calc(28 * var(--s)) auto 0;
     text-align: left;
 }
 
 .ulasan {
+    display: grid;
+    grid-template-columns: calc(44 * var(--site-navbar-unit)) minmax(0, 1fr);
+    column-gap: calc(15 * var(--s));
     min-width: 0;
-    min-height: calc(253.63 * var(--s));
-    padding: calc(39 * var(--s)) calc(29 * var(--s)) calc(24 * var(--s)) calc(45 * var(--s));
+    padding: calc(20 * var(--s)) 0;
+    border-bottom: 1px solid #dfe7e1;
+}
+
+body.halaman-detail:not(.admin-auth-page) .ulasan {
     border: 0;
-    border-radius: calc(10 * var(--s));
-    background: var(--kartu-bg);
-    box-shadow: var(--bayangan-dalam);
+    border-bottom: 1px solid #dfe7e1;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
 }
 
 .ulasan__kepala {
-    display: flex;
-    align-items: flex-start;
-    gap: calc(15 * var(--s));
+    display: contents;
 }
 
 .ulasan__avatar-bingkai {
@@ -1132,6 +1146,8 @@ svg.ikon-fas {
     flex: none;
     width: calc(44 * var(--site-navbar-unit));
     height: calc(44 * var(--site-navbar-unit));
+    grid-column: 1;
+    grid-row: 1 / span 2;
     overflow: hidden;
     border-radius: 50%;
     background: var(--kartu-bg);
@@ -1165,9 +1181,20 @@ svg.ikon-fas {
 }
 
 .ulasan__meta {
-    display: grid;
-    justify-items: start;
+    display: flex;
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 5px;
     min-width: 0;
+}
+
+.ulasan__identitas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 7px 12px;
 }
 
 .ulasan__meta strong {
@@ -1176,21 +1203,47 @@ svg.ikon-fas {
     line-height: 1.5;
 }
 
+.ulasan__rating {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.ulasan__rating .bintang {
+    --bs: 14px;
+    gap: 3px;
+}
+
+.ulasan__nilai {
+    color: #536159;
+    font-size: 13px;
+    font-weight: 600;
+}
+
 .ulasan__meta .bintang {
     min-height: calc(13 * var(--s));
 }
 
 .ulasan__waktu {
-    font-size: max(14px, calc(16 * var(--s)));
+    color: #68756c;
+    font-size: max(12px, calc(13 * var(--s)));
     font-weight: 400;
     line-height: 1.5;
 }
 
 .ulasan__komentar {
-    margin-top: calc(24 * var(--s));
+    grid-column: 2;
+    margin: calc(9 * var(--s)) 0 0;
+    padding: calc(12 * var(--s)) calc(16 * var(--s));
+    border: 1px solid #e2e9e3;
+    border-radius: 4px 12px 12px 12px;
+    background: #fff;
+    color: #354139;
     font-size: max(14px, calc(16 * var(--s)));
     font-weight: 400;
     line-height: 1.55;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
 }
 
 .tombol-ulasan {
@@ -2383,15 +2436,15 @@ svg.ikon-fas {
 
     .google-maps__reviews {
         grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
     }
 
     .google-review {
-        padding: 16px;
+        padding: 16px 0;
     }
 
     .google-review p {
         margin-top: 12px;
+        padding: 12px;
         font-size: 14px;
     }
 
@@ -2466,24 +2519,21 @@ svg.ikon-fas {
 
     .ulasan-grid {
         grid-template-columns: minmax(0, 1fr);
-        gap: 14px;
+        gap: 0;
         width: auto;
         margin: 24px 0 0;
     }
 
     .ulasan {
         min-height: 0;
-        padding: 20px 20px 22px;
-        border-radius: 12px;
-    }
-
-    .ulasan__kepala {
-        gap: 12px;
+        grid-template-columns: 40px minmax(0, 1fr);
+        column-gap: 12px;
+        padding: 18px 0;
     }
 
     .ulasan__avatar-bingkai {
-        width: calc(44 * var(--site-navbar-unit));
-        height: calc(44 * var(--site-navbar-unit));
+        width: 40px;
+        height: 40px;
     }
 
     .ulasan__avatar {
@@ -2496,6 +2546,10 @@ svg.ikon-fas {
         line-height: 22px;
     }
 
+    .ulasan__identitas {
+        gap: 6px 10px;
+    }
+
     .ulasan__meta .bintang {
         min-height: 0;
     }
@@ -2506,13 +2560,14 @@ svg.ikon-fas {
     }
 
     .ulasan__waktu {
-        font-size: 15px;
+        font-size: 13px;
         line-height: 22px;
     }
 
     .ulasan__komentar {
-        margin-top: 24px;
-        font-size: 15px;
+        margin-top: 10px;
+        padding: 12px;
+        font-size: 14px;
         line-height: 1.55;
     }
 
@@ -2551,14 +2606,14 @@ svg.ikon-fas {
 
 @media (min-width: 641px) and (max-width: 1100px) {
     .ulasan-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 900px) {
     .ulasan__avatar-bingkai {
-        width: 33px;
-        height: 33px;
+        width: 40px;
+        height: 40px;
     }
 
     body.halaman-detail {
