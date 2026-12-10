@@ -61,7 +61,7 @@ $destinasiPilihan = $wisata;
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-cards-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-search-focus-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-search-suggestions-1">
     <link rel="stylesheet" href="FrontEnd/CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 
@@ -154,16 +154,22 @@ $destinasiPilihan = $wisata;
             </p>
 
             <div class="hero-search-row">
-                <form class="search-box" action="search" method="GET" id="searchForm" novalidate>
-                    <input
-                        type="text"
-                        name="q"
-                        id="searchInput"
-                        placeholder="Cari destinasi,kata kunci atau lokasi"
-                        aria-label="Cari destinasi wisata"
-                        autocomplete="off"
-                    >
-                </form>
+                <div class="home-search-autocomplete" id="homeSearchAutocomplete">
+                    <form class="search-box" action="search" method="GET" id="searchForm" novalidate>
+                        <input
+                            type="text"
+                            name="q"
+                            id="searchInput"
+                            placeholder="Cari destinasi,kata kunci atau lokasi"
+                            aria-label="Cari destinasi wisata"
+                            autocomplete="off"
+                            aria-autocomplete="list"
+                            aria-controls="homeSearchSuggestions"
+                            aria-expanded="false"
+                        >
+                    </form>
+                    <div class="home-search-suggestions" id="homeSearchSuggestions" role="listbox" aria-label="Saran destinasi wisata" hidden></div>
+                </div>
             </div>
             <p class="home-search-validation" id="searchValidation" role="alert" hidden>
                 <i class="bi bi-exclamation-circle"></i> Masukkan Minimal 2 Karakter
@@ -175,18 +181,100 @@ $destinasiPilihan = $wisata;
         const homeSearchForm = document.getElementById('searchForm');
         const homeSearchInput = document.getElementById('searchInput');
         const homeSearchValidation = document.getElementById('searchValidation');
+        const homeSearchAutocomplete = document.getElementById('homeSearchAutocomplete');
+        const homeSearchSuggestions = document.getElementById('homeSearchSuggestions');
+        const homeSearchDestinations = <?= json_encode(
+            array_column($wisata, 'nama_wisata'),
+            JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_INVALID_UTF8_SUBSTITUTE
+        ) ?>;
+
+        function closeHomeSearchSuggestions() {
+            homeSearchSuggestions.replaceChildren();
+            homeSearchSuggestions.hidden = true;
+            homeSearchInput.setAttribute('aria-expanded', 'false');
+        }
+
+        function updateHomeSearchSuggestions() {
+            const query = homeSearchInput.value.trim().toLocaleLowerCase('id-ID');
+            if (Array.from(query).length < 2) {
+                closeHomeSearchSuggestions();
+                return;
+            }
+
+            const matches = homeSearchDestinations
+                .filter(name => name.toLocaleLowerCase('id-ID').startsWith(query))
+                .slice(0, 8);
+
+            homeSearchSuggestions.replaceChildren();
+            matches.forEach(name => {
+                const option = document.createElement('button');
+                option.type = 'button';
+                option.className = 'home-search-suggestion';
+                option.setAttribute('role', 'option');
+                option.setAttribute('aria-selected', 'false');
+                option.textContent = name;
+                option.addEventListener('click', () => {
+                    homeSearchInput.value = name;
+                    closeHomeSearchSuggestions();
+                    homeSearchForm.requestSubmit();
+                });
+                homeSearchSuggestions.append(option);
+            });
+
+            homeSearchSuggestions.hidden = matches.length === 0;
+            homeSearchInput.setAttribute('aria-expanded', String(matches.length > 0));
+        }
+
         homeSearchForm.addEventListener('submit', function (event) {
             if (Array.from(homeSearchInput.value.trim()).length < 2) {
                 event.preventDefault();
                 homeSearchValidation.hidden = false;
                 homeSearchInput.setAttribute('aria-invalid', 'true');
                 homeSearchInput.focus();
+                return;
             }
+            closeHomeSearchSuggestions();
         });
         homeSearchInput.addEventListener('input', function () {
             if (Array.from(this.value.trim()).length >= 2) {
                 homeSearchValidation.hidden = true;
                 this.setAttribute('aria-invalid', 'false');
+            }
+            updateHomeSearchSuggestions();
+        });
+        homeSearchInput.addEventListener('keydown', function (event) {
+            if (event.key === 'ArrowDown' && !homeSearchSuggestions.hidden) {
+                const firstOption = homeSearchSuggestions.querySelector('[role="option"]');
+                if (firstOption) {
+                    event.preventDefault();
+                    firstOption.focus();
+                }
+            } else if (event.key === 'Escape') {
+                closeHomeSearchSuggestions();
+            }
+        });
+        homeSearchSuggestions.addEventListener('keydown', function (event) {
+            const options = Array.from(homeSearchSuggestions.querySelectorAll('[role="option"]'));
+            const currentIndex = options.indexOf(document.activeElement);
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeHomeSearchSuggestions();
+                homeSearchInput.focus();
+            } else if (event.key === 'ArrowDown' && currentIndex < options.length - 1) {
+                event.preventDefault();
+                options[currentIndex + 1].focus();
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                if (currentIndex <= 0) {
+                    homeSearchInput.focus();
+                } else {
+                    options[currentIndex - 1].focus();
+                }
+            }
+        });
+        homeSearchAutocomplete.addEventListener('focusout', function (event) {
+            if (!homeSearchAutocomplete.contains(event.relatedTarget)) {
+                closeHomeSearchSuggestions();
             }
         });
     </script>

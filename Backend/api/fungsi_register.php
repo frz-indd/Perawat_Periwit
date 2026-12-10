@@ -100,6 +100,27 @@ if ($password !== $confirmPassword) {
     ]);
 }
 
+$preferredCategoryId = filter_var(
+    $_POST["preferred_category_id"] ?? null,
+    FILTER_VALIDATE_INT
+);
+if ($preferredCategoryId === false || $preferredCategoryId === null || $preferredCategoryId < 1) {
+    respond(422, [
+        "status" => "validation_error",
+        "field" => "preferred_category_id",
+        "message" => "Pilih jenis wisata yang kamu sukai."
+    ]);
+}
+
+$travelPurpose = $_POST["travel_purpose"] ?? "";
+if (!is_string($travelPurpose) || !in_array($travelPurpose, ["family", "friends", "self_healing"], true)) {
+    respond(422, [
+        "status" => "validation_error",
+        "field" => "travel_purpose",
+        "message" => "Pilih tujuan perjalananmu."
+    ]);
+}
+
 // =====================================
 // PROSES DATABASE
 // =====================================
@@ -153,6 +174,26 @@ try {
         respond(503, [
             "status" => "server_error",
             "message" => "Kolom Email harus memperbolehkan NULL."
+        ]);
+    }
+
+    $checkCategory = $conn->prepare(
+        "SELECT Id_kategori
+         FROM kategori
+         WHERE Id_kategori = ? AND aktif = 1
+         LIMIT 1"
+    );
+    $checkCategory->bind_param("i", $preferredCategoryId);
+    $checkCategory->execute();
+    $checkCategory->store_result();
+    $categoryIsActive = $checkCategory->num_rows === 1;
+    $checkCategory->close();
+
+    if (!$categoryIsActive) {
+        respond(422, [
+            "status" => "validation_error",
+            "field" => "preferred_category_id",
+            "message" => "Jenis wisata yang dipilih sudah tidak tersedia."
         ]);
     }
 
@@ -280,42 +321,45 @@ try {
     // INSERT USER
     // =====================================
 
-    if ($phone === "") {
+    $conn->begin_transaction();
+    try {
+        if ($phone === "") {
+            $statement = $conn->prepare(
+                "INSERT INTO `user`
+                    (Nama_user, Email, Password)
+                 VALUES (?, ?, ?)"
+            );
+            $statement->bind_param("sss", $namaUser, $email, $passwordHash);
+        } else {
+            $statement = $conn->prepare(
+                "INSERT INTO `user`
+                    (Nama_user, Email, No_telepon, Password)
+                 VALUES (?, NULL, ?, ?)"
+            );
+            $statement->bind_param("sss", $namaUser, $phone, $passwordHash);
+        }
 
-        $statement = $conn->prepare(
-            "INSERT INTO `user`
-                (Nama_user, Email, Password)
+        $statement->execute();
+        $userId = (int) $conn->insert_id;
+        $statement->close();
+
+        $preferenceStatement = $conn->prepare(
+            "INSERT INTO user_preference (Id_user, preferred_category_id, travel_purpose)
              VALUES (?, ?, ?)"
         );
-
-        $statement->bind_param(
-            "sss",
-            $namaUser,
-            $email,
-            $passwordHash
+        $preferenceStatement->bind_param(
+            "iis",
+            $userId,
+            $preferredCategoryId,
+            $travelPurpose
         );
-
-    } else {
-
-        $statement = $conn->prepare(
-            "INSERT INTO `user`
-                (Nama_user, Email, No_telepon, Password)
-             VALUES (?, NULL, ?, ?)"
-        );
-
-        $statement->bind_param(
-            "sss",
-            $namaUser,
-            $phone,
-            $passwordHash
-        );
+        $preferenceStatement->execute();
+        $preferenceStatement->close();
+        $conn->commit();
+    } catch (Throwable $writeException) {
+        $conn->rollback();
+        throw $writeException;
     }
-
-    $statement->execute();
-
-    $userId = (int)$conn->insert_id;
-
-    $statement->close();
 
     // =====================================
     // REGISTER BERHASIL
@@ -327,7 +371,9 @@ try {
         "data" => [
             "id_user" => $userId,
             "email" => $email !== "" ? $email : null,
-            "telepon" => $phone !== "" ? $phone : null
+            "telepon" => $phone !== "" ? $phone : null,
+            "preferred_category_id" => $preferredCategoryId,
+            "travel_purpose" => $travelPurpose
         ]
     ]);
 

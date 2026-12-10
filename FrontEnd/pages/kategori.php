@@ -28,6 +28,15 @@ $categoryHeroDescriptions = [
     2 => "Jelajahi kekayaan budaya dan jejak sejarah Majalengka dan Kuningan yang penuh cerita dan makna"
 ];
 $categoryKey = $_GET["kategori"] ?? "alam";
+$requestedCategoryId = isset($_GET["id_kategori"])
+    ? filter_var($_GET["id_kategori"], FILTER_VALIDATE_INT)
+    : false;
+$requestedCategoryKey = $requestedCategoryId === false
+    ? false
+    : array_search($requestedCategoryId, $categoryRoutes, true);
+if ($requestedCategoryKey !== false) {
+    $categoryKey = $requestedCategoryKey;
+}
 if (!is_string($categoryKey) || !isset($categoryRoutes[$categoryKey])) {
     $categoryKey = "alam";
 }
