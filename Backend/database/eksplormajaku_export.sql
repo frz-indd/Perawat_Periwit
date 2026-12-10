@@ -266,6 +266,7 @@ CREATE TABLE `wisata` (
   `latitude` decimal(10,7) DEFAULT NULL,
   `longitude` decimal(10,7) DEFAULT NULL,
   `Maps_Wisata` varchar(500) NOT NULL,
+  `google_place_id` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`id_wisata`),
   KEY `fk_wisata_kategori` (`id_kategori`),
   CONSTRAINT `fk_wisata_kategori` FOREIGN KEY (`id_kategori`) REFERENCES `kategori` (`Id_kategori`) ON DELETE SET NULL ON UPDATE CASCADE

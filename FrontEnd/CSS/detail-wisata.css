@@ -855,6 +855,161 @@ svg.ikon-fas {
     margin-top: calc(55 * var(--s));
 }
 
+.blok--google-maps {
+    box-sizing: border-box;
+    width: calc(1150 * var(--s));
+    max-width: calc(100% - 40px);
+    margin: calc(44 * var(--s)) auto 0;
+    text-align: left;
+}
+
+.google-maps-panel {
+    padding: clamp(20px, calc(30 * var(--s)), 34px);
+    border: 1px solid #dfe7e1;
+    border-radius: 16px;
+    background: #f3f6f3;
+    box-shadow: 0 8px 24px rgba(34, 61, 48, .08);
+}
+
+.google-maps__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.google-maps__header .blok__judul {
+    text-align: left;
+}
+
+.google-maps__header .blok__sub {
+    margin: 8px 0 0;
+    color: #536159;
+}
+
+.google-maps__link {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    min-height: 42px;
+    padding: 0 16px;
+    border: 1px solid #cedbd1;
+    border-radius: 999px;
+    background: #fff;
+    color: #166c5c;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.google-maps__link:hover,
+.google-maps__link:focus-visible {
+    border-color: #166c5c;
+    box-shadow: 0 0 0 3px rgba(22, 108, 92, .12);
+    color: #115446;
+}
+
+.google-maps__summary {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    min-height: 98px;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.google-maps__score {
+    color: #193d32;
+    font-size: 54px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.google-maps__summary-info {
+    display: grid;
+    gap: 8px;
+    color: #39473e;
+    font-size: 14px;
+}
+
+.google-maps__attribution {
+    margin-left: auto;
+    color: #536159;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.google-maps__reviews {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.google-review {
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e2e9e3;
+    border-radius: 12px;
+    background: #fff;
+}
+
+.google-review__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.google-review__author {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+}
+
+.google-review__author a,
+.google-review__author strong {
+    overflow-wrap: anywhere;
+    color: #25372d;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.google-review__author a:hover {
+    color: #166c5c;
+    text-decoration: underline;
+}
+
+.google-review__author span {
+    color: #68756c;
+    font-size: 12px;
+}
+
+.google-review .bintang--kecil {
+    --bs: 15px;
+    flex: none;
+}
+
+.google-review p {
+    margin-top: 16px;
+    color: #354139;
+    font-size: 14px;
+    line-height: 1.65;
+    overflow-wrap: anywhere;
+    white-space: pre-line;
+}
+
+.google-maps__empty {
+    padding: 20px;
+    border-radius: 12px;
+    background: #fff;
+    color: #536159;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
 .blok--ulasan .blok__judul {
     margin: 0;
     scroll-margin-top: calc(var(--nav-h) + var(--hero-h) + 24px);
@@ -2173,6 +2328,71 @@ svg.ikon-fas {
 
     .blok--ulasan {
         margin-top: 44px;
+    }
+
+    .blok--google-maps {
+        width: auto;
+        max-width: none;
+        margin: 44px 20px 0;
+    }
+
+    .google-maps-panel {
+        padding: 20px;
+        border-radius: 14px;
+    }
+
+    .google-maps__header {
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .google-maps__header .blok__judul {
+        font-size: 22px;
+    }
+
+    .google-maps__header .blok__sub {
+        margin-top: 6px;
+        font-size: 14px;
+    }
+
+    .google-maps__link {
+        min-height: 40px;
+    }
+
+    .google-maps__summary {
+        gap: 14px;
+        min-height: 0;
+        margin-bottom: 14px;
+        padding: 16px;
+        flex-wrap: wrap;
+    }
+
+    .google-maps__score {
+        font-size: 44px;
+    }
+
+    .google-maps__summary-info {
+        font-size: 13px;
+    }
+
+    .google-maps__attribution {
+        width: 100%;
+        margin-left: 0;
+    }
+
+    .google-maps__reviews {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+    }
+
+    .google-review {
+        padding: 16px;
+    }
+
+    .google-review p {
+        margin-top: 12px;
+        font-size: 14px;
     }
 
     .blok--ulasan .blok__judul {

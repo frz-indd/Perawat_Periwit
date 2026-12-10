@@ -93,6 +93,12 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
                             <input class="form-control" id="destinationMaps" name="maps_url" type="url" maxlength="2048" placeholder="contoh : https://maps.google.com/..." required>
                             <div class="invalid-feedback">Tautan Google maps wajib diisi.</div>
                         </div>
+                        <div class="admin-field field-maps">
+                            <label for="destinationGooglePlaceId">Google Place ID (opsional)</label>
+                            <input class="form-control" id="destinationGooglePlaceId" name="google_place_id" type="text" maxlength="255" autocomplete="off" placeholder="Contoh: ChIJ...">
+                            <small class="form-text text-muted">Digunakan untuk mengambil rating dan sampel ulasan Google Maps.</small>
+                            <div class="invalid-feedback">Google Place ID hanya boleh berisi huruf, angka, tanda hubung, dan garis bawah.</div>
+                        </div>
                     </div>
                     <aside class="admin-upload-column">
                         <div class="admin-field upload-field">
@@ -136,7 +142,7 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
         <div class="wisata-popup"><div class="wisata-popup-icon" id="wisataPopupIcon" aria-hidden="true">×</div><h2 class="wisata-popup-title" id="wisataPopupTitle">Gagal di Simpan !</h2><p class="wisata-popup-description" id="wisataPopupText">Wisata gagal ditambahkan ke daftar data wisata. Silahkan coba kembali</p><div class="wisata-popup-actions"><button class="wisata-popup-button" type="button" id="wisataPopupPrimary">Coba Lagi</button></div></div>
     </div>
     <script>window.adminWisataConfig = <?= json_encode($pageConfig, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
-    <script src="../Js/admin-form-wisata.js?v=20261201-v21-weekend-price-sync"></script>
+    <script src="../Js/admin-form-wisata.js?v=20261207-google-place-id-1"></script>
     <script src="../Js/admin-username.js?v=20261207-profile-photo-topbar"></script>
 <script src="../Js/server-health.js?v=20261204-server-health"></script>
 </body>

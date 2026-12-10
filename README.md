@@ -105,7 +105,7 @@ Letakkan folder di `htdocs` (XAMPP) atau `www` (Laragon).
 | `Backend/google_oauth.local.example.php` | `Backend/google_oauth.local.php` | `client_id`, `client_secret`, `redirect_uri` Google |
 | — | `Backend/jwt.local.php` | secret key JWT untuk login admin |
 
-Alternatif: gunakan environment variable `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`.
+Alternatif: gunakan environment variable `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASS`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, dan `GOOGLE_MAPS_API_KEY`. API key Maps hanya untuk server; jangan pernah menaruhnya di frontend atau Git.
 
 Untuk login Google di lokal, daftarkan `http://localhost/Perawat_Periwit/Backend/api/google_callback.php` sebagai *Authorized redirect URI* di Google Cloud Console.
 

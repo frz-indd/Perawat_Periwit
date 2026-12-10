@@ -59,6 +59,13 @@ function executeDestinationWrite(mysqli $conn, string $sql, string $types, array
     $stmt->execute();
     return $stmt;
 }
+function destinationGooglePlaceId(): string {
+    $placeId = trim((string)($_POST['google_place_id'] ?? ''));
+    if ($placeId !== '' && (strlen($placeId) > 255 || preg_match('/^[A-Za-z0-9_-]+$/D', $placeId) !== 1)) {
+        respond(['status'=>'error','message'=>'Google Place ID tidak valid.'],400);
+    }
+    return $placeId;
+}
 function insertDestinationPhoto(mysqli $conn, string $id, string $photo): void {
     $base = basename($photo);
     try {
@@ -129,6 +136,7 @@ try {
     $parkingSelect = $hasColumn('harga_parkir') ? 'w.harga_parkir' : '0';
     $daysSelect = $hasColumn('hari_operasional') ? 'w.hari_operasional' : "''";
     $hoursSelect = $hasColumn('jam_operasional') ? 'w.jam_operasional' : "''";
+    $googlePlaceIdSelect = $hasColumn('google_place_id') ? 'w.google_place_id' : 'NULL';
     $search=trim((string)($_GET['search']??'')); $region=trim((string)($_GET['kabupaten']??'')); $category=trim((string)($_GET['category']??'')); $id=trim((string)($_GET['id']??''));
     $page=max(1,(int)($_GET['page']??1)); $limit=min(1000,max(1,(int)($_GET['per_page']??10))); $offset=($page-1)*$limit;
     $where=['w.aktif=1']; $params=[]; $types='';
@@ -138,13 +146,13 @@ try {
     if($id!==''){ $where[]='w.id_wisata=?'; $params[]=$id; $types.='s'; }
     $whereSql='WHERE '.implode(' AND ',$where);
     $count=$conn->prepare("SELECT COUNT(*) total FROM wisata w $whereSql"); if($types) $count->bind_param($types,...$params); $count->execute(); $total=(int)$count->get_result()->fetch_assoc()['total'];
-    $sql="SELECT w.id_wisata,w.nama_wisata,w.deskripsi,w.domisili,w.harga_tiket,{$weekendSelect} AS harga_tiket_weekend,{$parkingSelect} AS harga_parkir,w.alamat,w.Maps_Wisata,w.jam_buka,w.jam_tutup,{$daysSelect} AS hari_operasional,{$hoursSelect} AS jam_operasional,w.latitude,w.longitude,w.id_kategori,k.nama_kategori,(SELECT AVG(u.rating) FROM ulasan u WHERE u.Id_wisata=w.id_wisata) rating,(SELECT f.link_foto FROM foto_wisata f WHERE f.id_wisata=w.id_wisata ORDER BY f.Id_foto DESC LIMIT 1) image FROM wisata w LEFT JOIN kategori k ON k.Id_kategori=w.id_kategori $whereSql ORDER BY w.nama_wisata LIMIT ? OFFSET ?";
+    $sql="SELECT w.id_wisata,w.nama_wisata,w.deskripsi,w.domisili,w.harga_tiket,{$weekendSelect} AS harga_tiket_weekend,{$parkingSelect} AS harga_parkir,w.alamat,w.Maps_Wisata,{$googlePlaceIdSelect} AS google_place_id,w.jam_buka,w.jam_tutup,{$daysSelect} AS hari_operasional,{$hoursSelect} AS jam_operasional,w.latitude,w.longitude,w.id_kategori,k.nama_kategori,(SELECT AVG(u.rating) FROM ulasan u WHERE u.Id_wisata=w.id_wisata) rating,(SELECT f.link_foto FROM foto_wisata f WHERE f.id_wisata=w.id_wisata ORDER BY f.Id_foto DESC LIMIT 1) image FROM wisata w LEFT JOIN kategori k ON k.Id_kategori=w.id_kategori $whereSql ORDER BY w.nama_wisata LIMIT ? OFFSET ?";
     $stmt=$conn->prepare($sql); $bt=$types.'ii'; $bv=array_merge($params,[$limit,$offset]); $stmt->bind_param($bt,...$bv); $stmt->execute(); $rs=$stmt->get_result(); $data=[];
-    while($r=$rs->fetch_assoc()) $data[]=['id'=>$r['id_wisata'],'name'=>$r['nama_wisata'],'region'=>$r['domisili'],'kabupaten'=>$r['domisili'],'category'=>$r['nama_kategori']??'-','category_detail'=>['id'=>(int)$r['id_kategori'],'name'=>$r['nama_kategori']??''],'price'=>(float)$r['harga_tiket'],'weekday_price'=>(float)$r['harga_tiket'],'weekend_price'=>(float)($r['harga_tiket_weekend']??$r['harga_tiket']),'parking_price'=>(float)($r['harga_parkir']??0),'rating'=>$r['rating']!==null?round((float)$r['rating'],1):null,'maps_url'=>$r['Maps_Wisata'],'image'=>$r['image'],'image_url'=>$r['image'],'description'=>$r['deskripsi'],'address'=>$r['alamat'],'open_time'=>$r['jam_buka'],'close_time'=>$r['jam_tutup'],'operating_days'=>$r['hari_operasional'],'operating_hours'=>$r['jam_operasional'],'latitude'=>$r['latitude'],'longitude'=>$r['longitude']];
+    while($r=$rs->fetch_assoc()) $data[]=['id'=>$r['id_wisata'],'name'=>$r['nama_wisata'],'region'=>$r['domisili'],'kabupaten'=>$r['domisili'],'category'=>$r['nama_kategori']??'-','category_detail'=>['id'=>(int)$r['id_kategori'],'name'=>$r['nama_kategori']??''],'price'=>(float)$r['harga_tiket'],'weekday_price'=>(float)$r['harga_tiket'],'weekend_price'=>(float)($r['harga_tiket_weekend']??$r['harga_tiket']),'parking_price'=>(float)($r['harga_parkir']??0),'rating'=>$r['rating']!==null?round((float)$r['rating'],1):null,'maps_url'=>$r['Maps_Wisata'],'google_place_id'=>$r['google_place_id']!==null?(string)$r['google_place_id']:'','image'=>$r['image'],'image_url'=>$r['image'],'description'=>$r['deskripsi'],'address'=>$r['alamat'],'open_time'=>$r['jam_buka'],'close_time'=>$r['jam_tutup'],'operating_days'=>$r['hari_operasional'],'operating_hours'=>$r['jam_operasional'],'latitude'=>$r['latitude'],'longitude'=>$r['longitude']];
     respond(['status'=>'success','total'=>$total,'total_data'=>$total,'total_page'=>(int)ceil($total/$limit),'current_page'=>$page,'per_page'=>$limit,'data'=>$data]);
  }
  if($method==='POST') {
-    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingRaw=trim((string)($_POST['parking_price']??'')); if($parkingRaw!=='' && (!is_numeric($parkingRaw)||(float)$parkingRaw<0)) respond(['status'=>'error','message'=>'Harga tiket parkir tidak valid.'],400); $parkingPrice=(float)($parkingRaw!==''?$parkingRaw:0); $maps=trim((string)($_POST['maps_url']??'')); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
+    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingRaw=trim((string)($_POST['parking_price']??'')); if($parkingRaw!=='' && (!is_numeric($parkingRaw)||(float)$parkingRaw<0)) respond(['status'=>'error','message'=>'Harga tiket parkir tidak valid.'],400); $parkingPrice=(float)($parkingRaw!==''?$parkingRaw:0); $maps=trim((string)($_POST['maps_url']??'')); $googlePlaceId=destinationGooglePlaceId(); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
     $latitudeRaw=trim((string)($_POST['latitude']??'')); $longitudeRaw=trim((string)($_POST['longitude']??''));
     if($name===''||$region===''||$cat<1) respond(['status'=>'error','message'=>'Nama wisata, wilayah, dan kategori wajib diisi.'],400);
     $duplicate=$conn->prepare('SELECT id_wisata FROM wisata WHERE LOWER(nama_wisata)=LOWER(?) AND aktif=1'); $duplicate->bind_param('s',$name); $duplicate->execute(); $duplicateRow=$duplicate->get_result()->fetch_assoc(); if($duplicateRow) respond(['status'=>'error','message'=>'Nama wisata sudah terdaftar. Gunakan nama destinasi wisata yang berbeda.'],409);
@@ -158,6 +166,9 @@ try {
     // hanya dari kolom yang benar-benar tersedia agar tambah wisata tidak gagal.
     $columns = ensureWeekendPriceColumn($conn);
     $columns = ensureParkingPriceColumn($conn);
+    if ($googlePlaceId !== '' && !isset($columns['google_place_id'])) {
+        respond(['status'=>'error','message'=>'Jalankan migrasi google_place_id_migration.sql sebelum menyimpan Google Place ID.'],409);
+    }
     $photo = uploadPhoto($conn,$id);
     $conn->begin_transaction();
     $insertFields = ['id_wisata','id_kategori','nama_wisata','deskripsi','domisili','harga_tiket','Maps_Wisata','aktif'];
@@ -167,7 +178,8 @@ try {
         'hari_operasional'=>[$days,'s'], 'jam_operasional'=>[$hours,'s'],
         'harga_tiket_weekend'=>[$weekendPrice,'d'], 'harga_parkir'=>[$parkingPrice,'d'],
         'jam_buka'=>[$openTime,'s'], 'jam_tutup'=>[$closeTime,'s'],
-        'latitude'=>[$latitude,'d'], 'longitude'=>[$longitude,'d']
+        'latitude'=>[$latitude,'d'], 'longitude'=>[$longitude,'d'],
+        'google_place_id'=>[$googlePlaceId !== '' ? $googlePlaceId : null,'s']
     ];
     foreach ($optional as $column=>$entry) if (isset($columns[$column])) { $insertFields[]=$column; $insertValues[]=$entry[0]; $insertTypes.=$entry[1]; }
     $marks = implode(',', array_fill(0,count($insertFields),'?'));
@@ -178,7 +190,7 @@ try {
  }
  if($method==='PUT') {
     $id=trim((string)($_GET['id']??'')); if($id==='') respond(['status'=>'error','message'=>'ID wisata tidak valid.'],400);
-    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingRaw=trim((string)($_POST['parking_price']??'')); if($parkingRaw!=='' && (!is_numeric($parkingRaw)||(float)$parkingRaw<0)) respond(['status'=>'error','message'=>'Harga tiket parkir tidak valid.'],400); $parkingPrice=(float)($parkingRaw!==''?$parkingRaw:0); $maps=trim((string)($_POST['maps_url']??'')); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
+    $name=trim((string)($_POST['name']??'')); $region=trim((string)($_POST['domisili']??$_POST['kabupaten_id']??'')); $cat=(int)($_POST['category_id']??0); $price=(float)($_POST['price']??0); $weekendRaw=trim((string)($_POST['weekend_price']??'')); $weekendPrice=(float)($weekendRaw!==''?$weekendRaw:$price); $parkingRaw=trim((string)($_POST['parking_price']??'')); if($parkingRaw!=='' && (!is_numeric($parkingRaw)||(float)$parkingRaw<0)) respond(['status'=>'error','message'=>'Harga tiket parkir tidak valid.'],400); $parkingPrice=(float)($parkingRaw!==''?$parkingRaw:0); $maps=trim((string)($_POST['maps_url']??'')); $googlePlaceId=destinationGooglePlaceId(); $description=trim((string)($_POST['description']??'')); $days=trim((string)($_POST['operating_days']??'')); $hours=trim((string)($_POST['operating_hours']??'')); $openTime=trim((string)($_POST['open_time']??'')); $closeTime=trim((string)($_POST['close_time']??''));
     $latitudeRaw=trim((string)($_POST['latitude']??'')); $longitudeRaw=trim((string)($_POST['longitude']??''));
     if($name===''||$region===''||$cat<1) respond(['status'=>'error','message'=>'Nama wisata, wilayah, dan kategori wajib diisi.'],400);
     $duplicate=$conn->prepare('SELECT id_wisata FROM wisata WHERE LOWER(nama_wisata)=LOWER(?) AND aktif=1 AND id_wisata<>?'); $duplicate->bind_param('ss',$name,$id); $duplicate->execute(); if($duplicate->get_result()->fetch_assoc()) respond(['status'=>'error','message'=>'Nama wisata sudah terdaftar. Gunakan nama destinasi wisata yang berbeda.'],409);
@@ -189,6 +201,9 @@ try {
     // UPDATE juga kompatibel dengan database yang belum menjalankan seluruh migrasi.
     $columns = ensureWeekendPriceColumn($conn);
     $columns = ensureParkingPriceColumn($conn);
+    if ($googlePlaceId !== '' && !isset($columns['google_place_id'])) {
+        respond(['status'=>'error','message'=>'Jalankan migrasi google_place_id_migration.sql sebelum menyimpan Google Place ID.'],409);
+    }
     $sets = ['nama_wisata=?','deskripsi=?','domisili=?','id_kategori=?','harga_tiket=?','Maps_Wisata=?'];
     $values = [$name,$description,$region,$cat,$price,$maps];
     $types = 'sssids';
@@ -196,7 +211,8 @@ try {
         'hari_operasional'=>[$days,'s'], 'jam_operasional'=>[$hours,'s'],
         'harga_tiket_weekend'=>[$weekendPrice,'d'], 'harga_parkir'=>[$parkingPrice,'d'],
         'jam_buka'=>[$openTime,'s'], 'jam_tutup'=>[$closeTime,'s'],
-        'latitude'=>[$latitude,'d'], 'longitude'=>[$longitude,'d']
+        'latitude'=>[$latitude,'d'], 'longitude'=>[$longitude,'d'],
+        'google_place_id'=>[$googlePlaceId !== '' ? $googlePlaceId : null,'s']
     ];
     foreach ($optional as $column=>$entry) if (isset($columns[$column])) { $sets[]=$column.'=?'; $values[]=$entry[0]; $types.=$entry[1]; }
     $values[]=$id; $types.='s';
