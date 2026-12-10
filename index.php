@@ -58,10 +58,10 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
 
     <!-- CSS Beranda -->
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-fix-4">
-    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-dark-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-fixed-20261207-3">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=navbar-profile-category-fix-20261201">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=dark-home-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=light-home-1">
 </head>
 
 <body class="home-page site-navbar-page">

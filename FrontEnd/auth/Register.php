@@ -26,7 +26,7 @@
     >
 
     <link rel="stylesheet" href="../CSS/auth.css?v=shared-layout-4">
-    <link rel="stylesheet" href="../CSS/theme.css?v=public-dark-1">
+    <link rel="stylesheet" href="../CSS/theme.css?v=public-light-1">
 </head>
 
 <body>
