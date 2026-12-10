@@ -61,7 +61,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=light-home-contrast-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-hero-1">
 </head>
 
 <body class="home-page site-navbar-page">
@@ -107,8 +107,55 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
 
     <!-- HERO -->
     <section class="hero">
-
-        <div class="hero-overlay"></div>
+        <?php if ($destinasiPilihan !== []): ?>
+        <section class="home-carousel" aria-label="Destinasi pilihan">
+            <div class="home-carousel__viewport" data-carousel aria-roledescription="carousel" aria-label="Destinasi wisata unggulan">
+                <?php foreach ($destinasiPilihan as $index => $destination): ?>
+                    <article class="home-carousel__slide" data-carousel-slide aria-roledescription="slide" aria-label="<?= $index + 1; ?> dari <?= count($destinasiPilihan); ?>"<?= $index === 0 ? '' : ' hidden'; ?>>
+                        <img
+                            src="<?= htmlspecialchars($destination['gambar'] ?? 'FrontEnd/assets/images/img.png', ENT_QUOTES, 'UTF-8'); ?>"
+                            alt=""
+                            loading="<?= $index === 0 ? 'eager' : 'lazy'; ?>"
+                        >
+                        <div class="home-carousel__shade"></div>
+                        <div class="home-carousel__copy">
+                            <p class="home-carousel__location">
+                                <i class="bi bi-geo-alt" aria-hidden="true"></i>
+                                <?= htmlspecialchars($destination['wilayah'], ENT_QUOTES, 'UTF-8'); ?>
+                            </p>
+                            <h3><?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?></h3>
+                            <p class="home-carousel__rating">
+                                <?php if ($destination['rating'] !== null): ?>
+                                    <span aria-label="Rating"><?= number_format($destination['rating'], 1, ',', '.'); ?> / 5 ★</span>
+                                    · <?= (int) $destination['jumlah_ulasan']; ?> ulasan
+                                <?php else: ?>
+                                    Belum ada ulasan
+                                <?php endif; ?>
+                            </p>
+                            <a class="home-carousel__link" href="FrontEnd/pages/detail-wisata.php?id=<?= rawurlencode($destination['id_wisata']); ?>">
+                                Lihat destinasi <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
+                            </a>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+            <?php if (count($destinasiPilihan) > 1): ?>
+                <div class="home-carousel__dots" aria-label="Pilih destinasi unggulan">
+                    <?php foreach ($destinasiPilihan as $index => $destination): ?>
+                        <button
+                            class="home-carousel__dot"
+                            type="button"
+                            data-carousel-indicator="<?= $index; ?>"
+                            aria-label="Tampilkan <?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>"
+                            aria-current="<?= $index === 0 ? 'true' : 'false'; ?>"
+                        ></button>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
+        </section>
+        <?php else: ?>
+            <div class="hero-overlay"></div>
+        <?php endif; ?>
 
         <div class="hero-content">
 
@@ -119,23 +166,16 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
             </p>
 
             <div class="hero-search-row">
-            <form class="search-box" action="search" method="GET" id="searchForm" novalidate>
-
-                <input
-                    type="text"
-                    name="q"
-                    id="searchInput"
-                    placeholder="Cari destinasi,kata kunci atau lokasi"
-                    aria-label="Cari destinasi wisata"
-                    autocomplete="off"
-                >
-            </form>
-            <a class="home-filter-button" id="homeFilterButton" href="search" aria-label="Buka filter pencarian" title="Filter pencarian">
-                <svg class="filter-lines-icon" width="70" height="66" viewBox="0 0 70 66" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-                    <rect width="70" height="66" rx="20" fill="#D9D9D9"/>
-                    <path d="M21.2692 28.0476H49.7308V30.9047H21.2692V28.0476ZM27.6731 37.0953H43.3269V39.9524H27.6731V37.0953ZM31.9423 46.1429H39.0577V49H31.9423V46.1429ZM17 19H54V21.8571H17V19Z" fill="#166C5C"/>
-                </svg>
-            </a>
+                <form class="search-box" action="search" method="GET" id="searchForm" novalidate>
+                    <input
+                        type="text"
+                        name="q"
+                        id="searchInput"
+                        placeholder="Cari destinasi,kata kunci atau lokasi"
+                        aria-label="Cari destinasi wisata"
+                        autocomplete="off"
+                    >
+                </form>
             </div>
             <p class="home-search-validation" id="searchValidation" role="alert" hidden>
                 <i class="bi bi-exclamation-circle"></i> Masukkan Minimal 2 Karakter
@@ -161,69 +201,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
                 this.setAttribute('aria-invalid', 'false');
             }
         });
-        document.getElementById('homeFilterButton').addEventListener('click', function (event) {
-            event.preventDefault();
-            const keyword = homeSearchInput.value.trim();
-            const params = new URLSearchParams();
-            if (Array.from(keyword).length >= 2) params.set('q', keyword);
-            params.set('filter', 'open');
-            window.location.href = 'search?' + params.toString();
-        });
     </script>
-
-    <?php if ($destinasiPilihan !== []): ?>
-    <section class="home-carousel" aria-label="Destinasi pilihan">
-        <div class="home-carousel__heading">
-            <div>
-                <span class="home-carousel__eyebrow">Jelajahi Majalengka &amp; Kuningan</span>
-                <h2>Destinasi pilihan</h2>
-            </div>
-        </div>
-        <div class="home-carousel__viewport" data-carousel aria-roledescription="carousel" aria-label="Destinasi wisata unggulan">
-            <?php foreach ($destinasiPilihan as $index => $destination): ?>
-                <article class="home-carousel__slide" data-carousel-slide aria-roledescription="slide" aria-label="<?= $index + 1; ?> dari <?= count($destinasiPilihan); ?>"<?= $index === 0 ? '' : ' hidden'; ?>>
-                    <img
-                        src="<?= htmlspecialchars($destination['gambar'] ?? 'FrontEnd/assets/images/img.png', ENT_QUOTES, 'UTF-8'); ?>"
-                        alt=""
-                        loading="<?= $index === 0 ? 'eager' : 'lazy'; ?>"
-                    >
-                    <div class="home-carousel__shade"></div>
-                    <div class="home-carousel__copy">
-                        <p class="home-carousel__location">
-                            <i class="bi bi-geo-alt" aria-hidden="true"></i>
-                            <?= htmlspecialchars($destination['wilayah'], ENT_QUOTES, 'UTF-8'); ?>
-                        </p>
-                        <h3><?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?></h3>
-                        <p class="home-carousel__rating">
-                            <?php if ($destination['rating'] !== null): ?>
-                                <span aria-label="Rating"><?= number_format($destination['rating'], 1, ',', '.'); ?> / 5 ★</span>
-                                · <?= (int) $destination['jumlah_ulasan']; ?> ulasan
-                            <?php else: ?>
-                                Belum ada ulasan
-                            <?php endif; ?>
-                        </p>
-                        <a class="home-carousel__link" href="FrontEnd/pages/detail-wisata.php?id=<?= rawurlencode($destination['id_wisata']); ?>">
-                            Lihat destinasi <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                        </a>
-                    </div>
-                </article>
-            <?php endforeach; ?>
-        </div>
-        <?php if (count($destinasiPilihan) > 1): ?>
-            <div class="home-carousel__dots" aria-label="Pilih destinasi unggulan">
-                <?php foreach ($destinasiPilihan as $index => $destination): ?>
-                    <button
-                        class="home-carousel__dot"
-                        type="button"
-                        data-carousel-indicator="<?= $index; ?>"
-                        aria-label="Tampilkan <?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>"
-                        aria-current="<?= $index === 0 ? 'true' : 'false'; ?>"
-                    ></button>
-                <?php endforeach; ?>
-            </div>
-        <?php endif; ?>
-    </section>
-    <?php endif; ?>
 
     <!-- KONTEN UTAMA -->
     <main class="main-content">
