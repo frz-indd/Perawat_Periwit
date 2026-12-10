@@ -28,7 +28,7 @@
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/auth.css?v=shared-layout-4">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
+    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-8">
 </head>
 
 <body>

@@ -443,6 +443,13 @@ html[data-theme="dark"] body:not(.admin-auth-page) :is(dialog, .lp-modal__kotak,
     color: var(--theme-ink) !important;
 }
 
+html[data-theme="dark"] body:not(.admin-auth-page) .auth-success-dialog {
+    border-color: var(--theme-border) !important;
+    background: var(--theme-surface) !important;
+    color: var(--theme-ink) !important;
+    box-shadow: var(--theme-shadow) !important;
+}
+
 html[data-theme="dark"] body:not(.admin-auth-page) :is(.email, .muted, .text-muted, .review-count, .review, .about-caption) {
     color: var(--theme-muted) !important;
 }
