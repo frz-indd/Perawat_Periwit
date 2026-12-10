@@ -1,4 +1,4 @@
-0<?php
+<?php
 date_default_timezone_set('Asia/Jakarta');
 header("Content-Type: application/json; charset=utf-8");
 
@@ -200,28 +200,7 @@ try {
     $presenceStmt->bind_param("sis", $presenceKey, $userId, $presenceNow); $presenceStmt->execute(); $presenceStmt->close();
   } catch (Throwable $presenceError) { error_log("Google login presence update: " . $presenceError->getMessage()); }
 
-  $preferenceStatement = $conn->prepare(
-    "SELECT preferred_category_id, travel_purpose
-     FROM user_preference
-     WHERE Id_user = ?
-     LIMIT 1"
-  );
-  $preferenceStatement->bind_param("i", $userId);
-  $preferenceStatement->execute();
-  $preferenceStatement->bind_result($preferredCategoryId, $travelPurpose);
-  $hasPreference = $preferenceStatement->fetch();
-  $preferenceStatement->close();
-
-  if (!$hasPreference) {
-    header("Location: ../../FrontEnd/auth/google-preferences.php", true, 303);
-    exit;
-  }
-
-  $recommendationUrl = "../../FrontEnd/pages/kategori.php?" . http_build_query([
-    "id_kategori" => (int) $preferredCategoryId,
-    "tujuan" => $travelPurpose
-  ]);
-  header("Location: " . $recommendationUrl, true, 303);
+  header("Location: ../../index.php", true, 303);
   exit;
 } catch (Throwable $exception) {
   error_log($exception->getMessage());

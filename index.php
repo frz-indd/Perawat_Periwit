@@ -35,9 +35,74 @@ if ($isLoggedIn && isset($conn) && $conn instanceof mysqli) {
 }
 
 $wisata = $conn !== null ? fetchTourismRows($conn) : [];
-$destinasiUtama = array_slice($wisata, 0, 4);
+$userPreference = null;
+$preferenceCategories = [];
+$preferenceStorageReady = false;
+$preferenceSetupWarning = "";
+
+if ($isLoggedIn) {
+    if (!$conn instanceof mysqli) {
+        $preferenceSetupWarning = "Preferensi wisata tidak dapat dimuat karena koneksi database tidak tersedia.";
+    } else {
+        $preferenceTable = $conn->query(
+            "SELECT 1
+             FROM information_schema.tables
+             WHERE table_schema = DATABASE()
+               AND table_name = 'user_preference'
+             LIMIT 1"
+        );
+        $preferenceStorageReady = $preferenceTable->num_rows === 1;
+
+        if ($preferenceStorageReady) {
+            $userIdPreference = filter_var($_SESSION["id_user"] ?? null, FILTER_VALIDATE_INT);
+            if ($userIdPreference === false || $userIdPreference === null || $userIdPreference < 1) {
+                throw new RuntimeException("ID pengguna pada sesi tidak valid untuk membaca preferensi.");
+            }
+
+            $preferenceStatement = $conn->prepare(
+                "SELECT preferred_category_id, travel_purpose
+                 FROM user_preference
+                 WHERE Id_user = ?
+                 LIMIT 1"
+            );
+            $preferenceStatement->bind_param("i", $userIdPreference);
+            $preferenceStatement->execute();
+            $preferenceStatement->bind_result($preferredCategoryId, $travelPurpose);
+            if ($preferenceStatement->fetch()) {
+                $userPreference = [
+                    "preferred_category_id" => (int) $preferredCategoryId,
+                    "travel_purpose" => $travelPurpose
+                ];
+            }
+            $preferenceStatement->close();
+
+            if ($userPreference === null) {
+                $preferenceCategories = fetchActiveCategories($conn);
+                if ($preferenceCategories === []) {
+                    $preferenceSetupWarning = "Belum ada kategori wisata aktif untuk mengatur preferensi.";
+                }
+            }
+        } else {
+            error_log("User preference migration is not applied.");
+            $preferenceSetupWarning = "Pertanyaan preferensi belum dapat ditampilkan. Jalankan migrasi preferensi pengguna terlebih dahulu.";
+        }
+    }
+}
+
+$recommendedDestinations = $userPreference !== null && $conn instanceof mysqli
+    ? fetchTourismRows($conn, ["id_kategori" => $userPreference["preferred_category_id"]])
+    : $wisata;
+$destinasiUtama = array_slice($recommendedDestinations, 0, 4);
 $destinasiLain = array_slice($wisata, 4, 4);
 $destinasiPilihan = $wisata;
+$showPreferenceModal = $isLoggedIn &&
+    $preferenceStorageReady &&
+    $userPreference === null &&
+    $preferenceCategories !== [];
+
+if ($showPreferenceModal) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -61,11 +126,11 @@ $destinasiPilihan = $wisata;
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-cards-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-search-suggestions-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-preference-modal-1">
     <link rel="stylesheet" href="FrontEnd/CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 
-<body class="home-page site-navbar-page">
+<body class="home-page site-navbar-page<?= $showPreferenceModal ? ' has-preference-modal' : ''; ?>">
 
     <!-- HEADER -->
     <header class="ep-navbar site-navbar">
@@ -176,6 +241,88 @@ $destinasiPilihan = $wisata;
             </p>
         </div>
     </section>
+
+    <?php if ($preferenceSetupWarning !== ""): ?>
+        <p class="home-preference-setup-warning" role="alert">
+            <?= htmlspecialchars($preferenceSetupWarning, ENT_QUOTES, "UTF-8"); ?>
+        </p>
+    <?php endif; ?>
+
+    <?php if ($showPreferenceModal): ?>
+        <div
+            class="home-preference-modal"
+            id="homePreferenceModal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="homePreferenceTitle"
+        >
+            <section class="home-preference-dialog" tabindex="-1">
+                <p class="home-preference-eyebrow">PERSONALISASI REKOMENDASI</p>
+                <h2 id="homePreferenceTitle">Kenali gaya liburanmu</h2>
+                <p class="home-preference-intro">Jawab dua pertanyaan singkat agar rekomendasi wisata lebih sesuai untukmu.</p>
+
+                <div class="home-preference-progress">
+                    <p id="homePreferenceProgressLabel" aria-live="polite">Pertanyaan 1 dari 2</p>
+                    <div class="home-preference-progress__track" aria-hidden="true">
+                        <span id="homePreferenceProgressBar"></span>
+                    </div>
+                </div>
+
+                <form id="homePreferenceForm" data-api-url="Backend/api/save_user_preference.php" novalidate>
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="<?= htmlspecialchars($_SESSION["csrf_token"], ENT_QUOTES, "UTF-8"); ?>"
+                    >
+                    <fieldset class="home-preference-step" data-preference-step="0">
+                        <legend>1. Kamu suka wisata seperti apa?</legend>
+                        <p class="home-preference-hint">Pilih jenis wisata yang paling ingin kamu kunjungi.</p>
+                        <div class="home-preference-options" role="radiogroup" aria-label="Jenis wisata yang disukai">
+                            <?php foreach ($preferenceCategories as $preferenceCategory): ?>
+                                <label class="home-preference-option">
+                                    <input
+                                        type="radio"
+                                        name="preferred_category_id"
+                                        value="<?= (int) $preferenceCategory["Id_kategori"]; ?>"
+                                        required
+                                    >
+                                    <span><?= htmlspecialchars($preferenceCategory["nama_kategori"], ENT_QUOTES, "UTF-8"); ?></span>
+                                </label>
+                            <?php endforeach; ?>
+                        </div>
+                        <p class="home-preference-error" id="homePreferenceCategoryError" role="alert" hidden>Pilih jenis wisata yang kamu sukai.</p>
+                    </fieldset>
+
+                    <fieldset class="home-preference-step" data-preference-step="1" hidden>
+                        <legend>2. Kamu berwisata untuk apa?</legend>
+                        <p class="home-preference-hint">Pilih tujuan perjalananmu.</p>
+                        <div class="home-preference-options" role="radiogroup" aria-label="Tujuan perjalanan">
+                            <label class="home-preference-option">
+                                <input type="radio" name="travel_purpose" value="family" required>
+                                <span>Bersama keluarga</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="travel_purpose" value="friends" required>
+                                <span>Bersama teman</span>
+                            </label>
+                            <label class="home-preference-option">
+                                <input type="radio" name="travel_purpose" value="self_healing" required>
+                                <span>Self-healing</span>
+                            </label>
+                        </div>
+                        <p class="home-preference-error" id="homePreferencePurposeError" role="alert" hidden>Pilih tujuan perjalananmu.</p>
+                    </fieldset>
+
+                    <p class="home-preference-message" id="homePreferenceMessage" role="alert" hidden></p>
+                    <div class="home-preference-actions">
+                        <button type="button" class="home-preference-button home-preference-button--back" id="homePreferenceBack" disabled>Kembali</button>
+                        <button type="button" class="home-preference-button home-preference-button--next" id="homePreferenceNext">Selanjutnya</button>
+                        <button type="submit" class="home-preference-button home-preference-button--next" id="homePreferenceSubmit" hidden>Lihat rekomendasi</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    <?php endif; ?>
 
     <script>
         const homeSearchForm = document.getElementById('searchForm');
@@ -469,6 +616,7 @@ $destinasiPilihan = $wisata;
     </script>
 
 <script src="FrontEnd/Js/home-carousel.js?v=home-carousel-slide-3"></script>
+<script src="FrontEnd/Js/home-preference-modal.js?v=home-preference-modal-1"></script>
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>
