@@ -182,7 +182,7 @@ function formatJumlahUlasan($jumlah)
 
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=results-distance-over-20-1">
+    <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=results-card-grid-4-1">
 </head>
 
 <body class="site-public-page site-navbar-page">

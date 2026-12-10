@@ -61,7 +61,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
     <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=category-light-glow-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-grid-4-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-glass-2">
 </head>
 
 <body class="home-page site-navbar-page">
