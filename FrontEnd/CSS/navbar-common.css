@@ -838,3 +838,105 @@ body.site-navbar-page .ep-menu>.category-dropdown[aria-current="page"]>summary,
 body.site-navbar-page .ep-menu>.category-dropdown[aria-current="page"]>summary span {
     color: #166c5c !important;
 }
+
+body.site-navbar-page .ep-menu>details.category-dropdown>summary {
+    padding: 5px 11px !important;
+    border: 1px solid transparent !important;
+    border-radius: 999px !important;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease;
+}
+
+body.site-navbar-page .ep-menu>details.category-dropdown:hover>summary,
+body.site-navbar-page .ep-menu>details.category-dropdown:focus-within>summary,
+body.site-navbar-page .ep-menu>details.category-dropdown[open]>summary {
+    border-color: #cfe5db !important;
+    background: #edf5f1 !important;
+    box-shadow: 0 0 16px rgba(22, 109, 92, .16) !important;
+}
+
+body.category-page.site-navbar-page .ep-menu>details.category-dropdown:hover>summary,
+body.category-page.site-navbar-page .ep-menu>details.category-dropdown:focus-within>summary,
+body.category-page.site-navbar-page .ep-menu>details.category-dropdown[open]>summary {
+    border-color: var(--category-accent) !important;
+    background: var(--category-tint) !important;
+    box-shadow: 0 0 18px var(--category-glow) !important;
+    color: var(--category-accent) !important;
+    -webkit-text-fill-color: var(--category-accent) !important;
+}
+
+body.site-navbar-page .ep-menu .category-dropdown>.category-menu {
+    overflow: visible !important;
+    padding: 8px !important;
+    border: 1px solid #e3ebe6 !important;
+    border-radius: 14px !important;
+    background: #ffffff !important;
+    box-shadow: 0 10px 28px rgba(31, 57, 43, .14), 0 0 16px rgba(22, 109, 92, .08) !important;
+}
+
+body.category-page.site-navbar-page .ep-menu .category-dropdown>.category-menu {
+    box-shadow: 0 10px 28px rgba(31, 57, 43, .14), 0 0 20px var(--category-glow) !important;
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori=alam"] {
+    --category-menu-accent: #2f7d50;
+    --category-menu-tint: #edf6ef;
+    --category-menu-glow: rgba(47, 125, 80, .18);
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori=air-curug"] {
+    --category-menu-accent: #2875b9;
+    --category-menu-tint: #ebf4fc;
+    --category-menu-glow: rgba(40, 117, 185, .18);
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori=buatan-kuliner"] {
+    --category-menu-accent: #986c43;
+    --category-menu-tint: #f8f0e7;
+    --category-menu-glow: rgba(152, 108, 67, .18);
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori=sejarah-budaya"] {
+    --category-menu-accent: #79543d;
+    --category-menu-tint: #f5eee8;
+    --category-menu-glow: rgba(121, 84, 61, .18);
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori="] {
+    position: relative !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    min-height: 42px !important;
+    padding: 8px 12px !important;
+    border: 1px solid transparent !important;
+    border-bottom: 0 !important;
+    border-radius: 9px !important;
+    color: #34443d !important;
+    background: transparent !important;
+    text-align: left !important;
+    transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori="]::before {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: var(--category-menu-accent);
+    content: "";
+    opacity: .58;
+    transition: opacity .18s ease, box-shadow .18s ease;
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori="]:is(:hover, :focus, :focus-visible, :active, [aria-current="page"]) {
+    border-color: var(--category-menu-accent) !important;
+    background: var(--category-menu-tint) !important;
+    box-shadow: 0 0 16px var(--category-menu-glow) !important;
+    color: var(--category-menu-accent) !important;
+    -webkit-text-fill-color: var(--category-menu-accent) !important;
+    transform: translateX(2px);
+}
+
+body.site-navbar-page .ep-menu .category-dropdown .category-menu a[href*="kategori="]:is(:hover, :focus, :focus-visible, :active, [aria-current="page"])::before {
+    opacity: 1;
+    box-shadow: 0 0 8px var(--category-menu-glow);
+}

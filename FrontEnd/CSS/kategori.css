@@ -11,6 +11,33 @@ html { scroll-behavior: smooth; }
 body.category-page { margin: 0; background: #fff; color: var(--category-text); font-family: var(--font-main, "Poppins", Arial, sans-serif); }
 .category-page a { color: inherit; text-decoration: none; }
 
+body.category-page {
+    --category-accent: #2f7d50;
+    --category-accent-dark: #23633e;
+    --category-tint: #edf6ef;
+    --category-glow: rgba(47, 125, 80, 0.2);
+    --category-green: var(--category-accent);
+    --category-green-dark: var(--category-accent-dark);
+}
+body.category-page[data-category="air-curug"] {
+    --category-accent: #2875b9;
+    --category-accent-dark: #1f5f99;
+    --category-tint: #ebf4fc;
+    --category-glow: rgba(40, 117, 185, 0.2);
+}
+body.category-page[data-category="buatan-kuliner"] {
+    --category-accent: #986c43;
+    --category-accent-dark: #7d5433;
+    --category-tint: #f8f0e7;
+    --category-glow: rgba(152, 108, 67, 0.2);
+}
+body.category-page[data-category="sejarah-budaya"] {
+    --category-accent: #79543d;
+    --category-accent-dark: #62432f;
+    --category-tint: #f5eee8;
+    --category-glow: rgba(121, 84, 61, 0.2);
+}
+
 /* Hero/banner: tiga foto sejajar seperti referensi kategori */
 .category-page .hero {
     height: clamp(220px, 18.2vw, 262px);
@@ -33,21 +60,40 @@ body.category-page { margin: 0; background: #fff; color: var(--category-text); f
 .category-page .search-box input::placeholder { color: #111; opacity: 1; }
 .category-page .search-box input[aria-invalid="true"] { color: #111; }
 .category-page .search-box button { width: 60px; height: 46px; flex: 0 0 60px; display: grid; place-items: center; border: 0; border-radius: 19px; background: var(--category-green); color: #fff; font-size: 27px; line-height: 1; cursor: pointer; }
-.category-page .search-box button:hover { background: #0f6053; }
+.category-page .search-box button:hover { background: var(--category-green-dark); }
 .category-page .filter-button { width: 70px; height: 66px; flex: 0 0 70px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 20px; background: transparent; cursor: pointer; }
 .category-page .filter-button__icon { display: block; width: 70px; height: 66px; flex: none; }
 .category-page .filter-button:hover .filter-button__icon { filter: brightness(.97); }
 .category-page .search-validation { margin: -18px 0 18px; color: #f22; font: 16px/1.4 var(--font-main, "Poppins", sans-serif); }
 .category-page .search-validation[hidden] { display: none; }
-.category-page .category-content h2 { margin: 0 0 14px; color: #050505; font: 700 clamp(27px, 2.65vw, 38px)/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
+.category-page .category-content h2 { margin: 0 0 14px; color: var(--category-accent); font: 700 clamp(27px, 2.65vw, 38px)/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
 
 /* Destination cards */
-.category-page .destination-grid { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 38px 32px; align-items: start; }
-.category-page .destination-card { min-width: 0; min-height: 0; position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 0 0 17px 17px; background: #fff; color: inherit; box-shadow: 0 3px 4px rgba(0,0,0,.28); }
-.category-page .destination-card:hover, .category-page .destination-card:focus-visible { color: inherit; text-decoration: none; }
-.category-page .destination-card:focus-visible { outline: 3px solid var(--category-green); outline-offset: 3px; }
-.category-page .destination-image { width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; object-fit: cover; }
-.category-page .card-content { min-height: 135px; flex: 1; position: relative; padding: 10px 14px 34px; }
+body.category-page .destination-grid { width: 100%; margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 38px 32px; align-items: start; }
+body.category-page .destination-grid .destination-card {
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #e4ebe7;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1e2925;
+    box-shadow: 0 5px 16px rgba(34, 62, 49, 0.08);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+}
+body.category-page .destination-grid .destination-card:hover,
+body.category-page .destination-grid .destination-card:focus-visible {
+    color: #1e2925;
+    border-color: var(--category-accent);
+    box-shadow: 0 0 0 1px var(--category-glow), 0 14px 30px var(--category-glow);
+    text-decoration: none;
+    transform: translateY(-6px);
+}
+body.category-page .destination-grid .destination-card:focus-visible { outline: 3px solid var(--category-accent); outline-offset: 3px; }
+.category-page .destination-image { width: 100%; height: auto; aspect-ratio: 8 / 5; display: block; object-fit: cover; }
 .category-page .destination-card .card-content h3 { margin: 0 0 4px; font: 700 20px/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
 .category-page .rating { display: flex; align-items: center; gap: 8px; margin: 0 0 7px; white-space: nowrap; }
 .category-page .rating .stars { color: #ffb000; font: 700 17px/1 var(--font-main, "Poppins", sans-serif); letter-spacing: 1px; }
@@ -68,7 +114,7 @@ body.category-page { margin: 0; background: #fff; color: var(--category-text); f
 .category-page .empty-state h3 { margin: 0 0 12px; color: var(--category-green); font: 700 32px/1.25 var(--font-card-title, "Frank Ruhl Libre", Georgia, serif); }
 .category-page .empty-state p { margin: 0 0 40px; color: #111; font: 19px/1.35 var(--font-mono, monospace); }
 .category-page .empty-state__button { display: inline-flex; align-items: center; justify-content: center; min-height: 53px; padding: 0 18px; border-radius: 19px; background: var(--category-green); color: #fff; font: 700 23px/1 var(--font-card-title, Georgia, serif); }
-.category-page .empty-state__button:hover { background: #0f6053; color: #fff; }
+.category-page .empty-state__button:hover { background: var(--category-green-dark); color: #fff; }
 .category-page .visually-hidden { width: 1px; height: 1px; position: absolute; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; clip-path: inset(50%); }
 
 @media (max-width: 1000px) {
@@ -131,4 +177,15 @@ body.category-page > main > .category-content {
     width: 100%;
     max-width: none;
     margin-inline: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.category-page .destination-grid .destination-card {
+        transition: none;
+    }
+
+    body.category-page .destination-grid .destination-card:hover,
+    body.category-page .destination-grid .destination-card:focus-visible {
+        transform: none;
+    }
 }

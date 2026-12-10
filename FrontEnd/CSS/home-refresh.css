@@ -81,8 +81,8 @@ body.home-page .home-login-link:hover {
 }
 
 body.home-page .hero {
-    height: min(620px, calc(100svh - var(--site-navbar-height)));
-    min-height: 480px;
+    height: calc(100svh - var(--site-navbar-height));
+    min-height: 0;
     padding: 48px 0;
     background-position: center;
 }
@@ -92,15 +92,16 @@ body.home-page .hero-overlay {
 }
 
 body.home-page .hero-content {
-    padding: 29px 18px 0;
+    padding: 0 18px;
 }
 
 body.home-page .hero-content h1 {
     margin: 0 0 12px;
-    color: var(--home-ink);
+    color: #ffffff;
     font-family: var(--font-card-title);
     font-size: clamp(38px, 4.9vw, 58px);
     line-height: 1.2;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.65);
 }
 
 body.home-page .hero-content > p {
@@ -443,8 +444,8 @@ body.home-page .nearby-section {
 
 @media (max-width: 900px) {
     body.home-page .hero {
-        height: min(600px, calc(100svh - var(--site-navbar-height)));
-        min-height: 440px;
+        height: calc(100svh - var(--site-navbar-height));
+        min-height: 0;
     }
 
     body.home-page .home-carousel__viewport {
@@ -491,8 +492,8 @@ body.home-page .nearby-section {
     }
 
     body.home-page .hero {
-        min-height: 430px;
-        height: min(560px, calc(100svh - var(--site-navbar-height)));
+        min-height: 0;
+        height: calc(100svh - var(--site-navbar-height));
     }
 
     body.home-page .hero-content h1 {

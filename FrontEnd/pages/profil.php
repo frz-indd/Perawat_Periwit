@@ -260,7 +260,7 @@ if ($fotoProfil !== '') {
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-1">
     <link rel="stylesheet" href="../CSS/profil.css?v=47">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-touch-green-5">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=category-light-glow-1">
 </head>
 <body class="halaman-profil site-navbar-page">
     <svg class="sprite" aria-hidden="true">
