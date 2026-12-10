@@ -252,6 +252,11 @@ if ($showPreferenceModal) {
                             aria-controls="homeSearchSuggestions"
                             aria-expanded="false"
                         >
+                        <button type="submit" aria-label="Cari">
+                            <svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M19.5 14.2A8.5 8.5 0 1 0 16.2 17.5L21 22" />
+                            </svg>
+                        </button>
                     </form>
                     <div class="home-search-suggestions" id="homeSearchSuggestions" role="listbox" aria-label="Saran destinasi wisata" hidden></div>
                 </div>

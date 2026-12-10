@@ -232,7 +232,7 @@ function compactReviewCount(int $count): string
                     placeholder="Cari destinasi,kata kunci atau lokasi"
                     value="<?= escapeHtml($keyword); ?>"
                 >
-                    <button type="submit" aria-label="Cari"><i class="bi bi-search" aria-hidden="true"></i></button>
+                    <button type="submit" aria-label="Cari"><svg class="search-box__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.2A8.5 8.5 0 1 0 16.2 17.5L21 22" /></svg></button>
                 </div>
                 <button class="filter-button" type="button" aria-label="Filter" title="Filter">
                     <svg class="filter-button__icon" width="70" height="66" viewBox="0 0 70 66" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
