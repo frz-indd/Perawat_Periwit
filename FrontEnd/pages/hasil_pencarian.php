@@ -176,7 +176,7 @@ function formatJumlahUlasan($jumlah)
         rel="stylesheet"
     >
 
-    <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
+    <link rel="stylesheet" href="../CSS/theme.css?v=public-dark-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-category-selected-green-4">
     <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=category-labels-match-category-page-1">
 </head>

@@ -2126,3 +2126,210 @@ body .category-dropdown[open] > summary,
     outline: 2px solid #176f63 !important;
     outline-offset: 4px;
 }
+
+/* Dark visual system used by the public Explore Majaku pages. */
+body:not(.admin-auth-page) {
+    --theme-green: #59e79f;
+    --theme-green-dark: #2fb878;
+    --theme-green-soft: #14251b;
+    --theme-ink: #edf4ef;
+    --theme-muted: #a7b5ab;
+    --theme-border: rgba(231, 255, 239, 0.14);
+    --theme-surface: #101612;
+    --theme-page: #080d0a;
+    --green: #59e79f;
+    --hijau: #59e79f;
+    --primary: #2fb878;
+    --button: #176f63;
+    --button-hover: #23876c;
+    color-scheme: dark;
+    background: var(--theme-page) !important;
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) .ep-navbar,
+body:not(.admin-auth-page) .auth-header {
+    background: rgba(7, 17, 11, 0.94) !important;
+    border-bottom: 1px solid rgba(231, 255, 239, 0.12);
+    box-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) .auth-header {
+    height: 62px;
+}
+
+body:not(.admin-auth-page) .auth-wrapper {
+    height: calc(100vh - 62px);
+    background: var(--theme-page);
+}
+
+body:not(.admin-auth-page) .ep-navbar__inner > .ep-logo,
+body:not(.admin-auth-page) .brand-name {
+    color: #198f5a;
+}
+
+body:not(.admin-auth-page) .ep-menu > a,
+body:not(.admin-auth-page) .ep-menu > .category-dropdown,
+body:not(.admin-auth-page) .ep-menu > .category-dropdown > summary {
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) .ep-menu > a[aria-current="page"],
+body:not(.admin-auth-page) .ep-menu > a:hover,
+body:not(.admin-auth-page) .ep-menu > .category-dropdown:hover > summary {
+    color: var(--theme-green);
+}
+
+body:not(.admin-auth-page) .ep-menu .category-dropdown > .category-menu {
+    background: #101612;
+    border: 1px solid var(--theme-border);
+}
+
+body:not(.admin-auth-page) .ep-menu .category-dropdown > .category-menu a {
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) .ep-menu .category-dropdown > .category-menu a:hover {
+    background: #19251d;
+}
+
+body:not(.admin-auth-page) :is(
+    .auth-form-section,
+    .auth-success-dialog,
+    .about-content article,
+    .about-page .about-card,
+    .benefit-card,
+    .info-card,
+    .category-page .destination-card,
+    .halaman-detail .kartu,
+    .halaman-detail .kartu-alamat,
+    .halaman-detail .ulasan,
+    .halaman-detail .ringkasan-ulasan,
+    .halaman-detail .ulasan-kosong
+) {
+    border-color: var(--theme-border);
+    background: linear-gradient(160deg, rgba(24, 32, 26, 0.96), rgba(13, 18, 14, 0.96));
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) .auth-form-section {
+    border: 1px solid var(--theme-border);
+    border-radius: 18px;
+}
+
+body:not(.admin-auth-page) .auth-image-section {
+    background-image: url("../assets/images/gununglandscape.jpg");
+}
+
+body:not(.admin-auth-page) .auth-title,
+body:not(.admin-auth-page) .form-group label,
+body:not(.admin-auth-page) .remember-me label {
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) .auth-input,
+body:not(.admin-auth-page) .auth-input:focus {
+    border-color: rgba(231, 255, 239, 0.18);
+    background: #1b211e;
+    color: #edf4ef;
+    box-shadow: none;
+}
+
+body:not(.admin-auth-page) .auth-input::placeholder {
+    color: #a0aaa4;
+}
+
+body:not(.admin-auth-page) .password-toggle {
+    color: #d7e5dc;
+}
+
+body:not(.admin-auth-page) .forgot-password,
+body:not(.admin-auth-page) .auth-form-container a {
+    color: #83dba9;
+}
+
+body:not(.admin-auth-page) .auth-button,
+body:not(.admin-auth-page) .social-button,
+body:not(.admin-auth-page) .auth-success-button {
+    border-color: rgba(214, 255, 233, 0.2);
+    background: linear-gradient(135deg, rgba(42, 127, 82, 0.48), rgba(20, 72, 46, 0.44));
+    color: #edf4ef;
+}
+
+body:not(.admin-auth-page) .auth-button:hover,
+body:not(.admin-auth-page) .social-button:hover,
+body:not(.admin-auth-page) .auth-success-button:hover {
+    background: linear-gradient(135deg, rgba(54, 153, 99, 0.65), rgba(25, 99, 63, 0.6));
+    color: #fff;
+}
+
+body:not(.home-page):not(.admin-auth-page) :is(input:not([type="checkbox"]), textarea, select) {
+    border-color: var(--theme-border);
+    background-color: #151c17;
+    color: var(--theme-ink);
+}
+
+body.about-page .about-content,
+body.category-page .category-content,
+body.site-public-page .search-content,
+body.halaman-detail main,
+body.halaman-profil main,
+body.halaman-edit-profil main,
+body.halaman-edit-password main {
+    color: var(--theme-ink);
+}
+
+body.about-page .about-card p,
+body.about-page .benefit-card :is(.benefit-title, .benefit-desc) {
+    color: var(--theme-ink);
+}
+
+body.halaman-profil :is(.nama, .email, .konten__judul, .kartu__judul, .rating__ulasan, .lokasi p) {
+    color: var(--theme-ink);
+}
+
+body.category-page .destination-card {
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.24);
+}
+
+body.category-page .search-box,
+body.site-public-page .search-box,
+body.site-public-page .filter-panel,
+body.halaman-edit-profil :is(input, textarea, select),
+body.halaman-edit-password :is(input, textarea, select) {
+    border-color: var(--theme-border);
+    background-color: #151c17;
+    color: var(--theme-ink);
+}
+
+body.halaman-detail .peta,
+body.halaman-profil :is(.kartu, .profile-card, .profile-panel, .favorite-card, .logout-modal, .popup),
+body.halaman-edit-profil :is(.edit-card, .profile-card, .form-panel),
+body.halaman-edit-password :is(.edit-card, .profile-card, .form-panel) {
+    border-color: var(--theme-border);
+    background: linear-gradient(160deg, rgba(24, 32, 26, 0.96), rgba(13, 18, 14, 0.96));
+    color: var(--theme-ink);
+}
+
+body.site-public-page :is(.destination-card, .result-card, .search-result-card),
+body.category-page .empty-state,
+body.halaman-detail :is(.ulasan, .ringkasan-ulasan, .ulasan-kosong) {
+    border-color: var(--theme-border);
+    background-color: var(--theme-surface);
+    color: var(--theme-ink);
+}
+
+body:not(.admin-auth-page) :is(input, textarea, select)::placeholder {
+    color: #a0aaa4;
+}
+
+body:not(.admin-auth-page) a {
+    text-decoration-color: rgba(131, 219, 169, 0.5);
+}
+
+@media (max-width: 640px) {
+    body:not(.admin-auth-page) .auth-form-section {
+        border-radius: 16px;
+    }
+}

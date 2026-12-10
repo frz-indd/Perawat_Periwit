@@ -258,7 +258,7 @@ if ($fotoProfil !== '') {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
-    <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
+    <link rel="stylesheet" href="../CSS/theme.css?v=public-dark-1">
     <link rel="stylesheet" href="../CSS/profil.css?v=47">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-touch-green-5">
 </head>

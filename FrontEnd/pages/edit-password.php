@@ -178,9 +178,9 @@ header('Cache-Control: no-store');
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../CSS/edit-profil.css?v=edit-content-raised-3">
-  <link rel="stylesheet" href="../CSS/theme.css?v=nav-solid-green-8">
   <link rel="stylesheet" href="../CSS/edit-password.css?v=20261032">
   <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-touch-green-4">
+  <link rel="stylesheet" href="../CSS/theme.css?v=public-dark-1">
 </head>
 <body class="halaman-edit-profil halaman-edit-password site-navbar-page">
 
