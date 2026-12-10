@@ -159,9 +159,11 @@ function compactReviewCount(int $count): string
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Kaushan+Script&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/kategori.css?v=category-light-glow-1">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-2">
+    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body class="category-page site-navbar-page" data-category="<?= escapeHtml($categoryKey); ?>">
     <header class="ep-navbar site-navbar">

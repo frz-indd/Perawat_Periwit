@@ -257,10 +257,12 @@ if ($fotoProfil !== '') {
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
     <link rel="stylesheet" href="../CSS/profil.css?v=47">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-2">
+    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body class="halaman-profil site-navbar-page">
     <svg class="sprite" aria-hidden="true">
@@ -360,16 +362,21 @@ if ($fotoProfil !== '') {
             </h1>
             <p class="email" id="profile-email"><?= e($emailUser) ?></p>
             <nav class="menu-profil" aria-label="Menu profil">
-                <div class="menu-profil__item">
-                    <a class="menu-profil__ikon" href="../../index.php" aria-label="Beranda" title="Beranda">
-                        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="miter" aria-hidden="true">
-                            <path d="M2.2 20.6 20 2.8 37.8 20.6"/>
-                            <path d="M4.6 18.2V38.4H35.6V18.2"/>
-                            <path d="M16.9 38.4V26H23.3V38.4"/>
+                <button class="menu-profil__theme-toggle" type="button" role="switch" aria-checked="false" aria-label="Mode gelap" data-theme-toggle>
+                    <span class="menu-profil__theme-icon" aria-hidden="true">
+                        <svg class="menu-profil__theme-icon--moon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M31.8 25.2A14.3 14.3 0 0 1 14.7 8.1 14.5 14.5 0 1 0 31.8 25.2Z"/>
                         </svg>
-                    </a>
-                    <span>Beranda</span>
-                </div>
+                        <svg class="menu-profil__theme-icon--sun" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                            <circle cx="20" cy="20" r="7"/>
+                            <path d="M20 2.5v5M20 32.5v5M37.5 20h-5M7.5 20h-5M32.4 7.6l-3.5 3.5M11.1 28.9l-3.5 3.5M32.4 32.4l-3.5-3.5M11.1 11.1 7.6 7.6"/>
+                        </svg>
+                    </span>
+                    <span>Mode Gelap</span>
+                    <span class="menu-profil__theme-switch" aria-hidden="true">
+                        <span class="menu-profil__theme-switch-thumb"></span>
+                    </span>
+                </button>
                 <div class="menu-profil__item">
                     <a class="menu-profil__ikon" href="edit-password.php" aria-label="Ubah Password" title="Ubah Password">
                         <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

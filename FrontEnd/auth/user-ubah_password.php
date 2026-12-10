@@ -155,8 +155,10 @@ function mata(string $id): void
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Kaushan+Script&family=Inter:wght@400;500&family=Noto+Serif:wght@400;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="../Js/site-theme.js?v=theme-mode-1"></script>
   <link rel="stylesheet" href="../CSS/admin-ubah_password.css?v=<?= time() ?>">
   <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
+  <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body>
 

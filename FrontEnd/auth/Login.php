@@ -51,8 +51,10 @@ if (empty($_SESSION['csrf'])) { $_SESSION['csrf'] = bin2hex(random_bytes(32)); }
         rel="stylesheet"
     >
 
+    <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/auth.css?v=shared-layout-4">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
+    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 
 <body>

@@ -63,7 +63,6 @@ function koordinatValid($lat, $lng): bool {
 
 require_once __DIR__ . '/../../Backend/database/koneksi.php';
 require_once __DIR__ . '/../../Backend/database/wisata_repository.php';
-require_once __DIR__ . '/../../Backend/google_places.php';
 
 function fetchTourismExtra(mysqli $conn, string $tourismId): array {
     $diinginkan = ['harga_parkir', 'parkir_motor', 'parkir_mobil', 'harga_tiket_weekend', 'hari_operasional', 'jam_operasional', 'hari_buka', 'hari'];
@@ -302,25 +301,6 @@ if ($tourism === null) {
     exit('Destinasi tidak ditemukan.');
 }
 
-$googlePlaceId = null;
-$placeIdColumn = $conn->query(
-    "SELECT 1 FROM information_schema.COLUMNS
-     WHERE TABLE_SCHEMA = DATABASE()
-       AND TABLE_NAME = 'wisata'
-       AND COLUMN_NAME = 'google_place_id'
-     LIMIT 1"
-)->fetch_assoc();
-if (is_array($placeIdColumn)) {
-    $placeIdStatement = $conn->prepare('SELECT google_place_id FROM wisata WHERE id_wisata = ? LIMIT 1');
-    $placeIdStatement->bind_param('s', $tourismId);
-    $placeIdStatement->execute();
-    $placeIdRow = $placeIdStatement->get_result()->fetch_assoc();
-    $placeIdStatement->close();
-    $googlePlaceId = is_string($placeIdRow['google_place_id'] ?? null)
-        ? $placeIdRow['google_place_id']
-        : null;
-}
-
 $galatSimpan   = '';
 $ratingPost    = 0;
 $komentarPost  = '';
@@ -525,21 +505,6 @@ $apiLokasi        = '../../api/destinations/' . rawurlencode($tourismId) . '/loc
 $urlSelesaiUlasan = 'detail-wisata.php?id=' . rawurlencode($tourismId) . '&ulasan=ok#judul-ulasan';
 
 $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) : '-';
-$googlePlaceDetails = ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'GET'
-    ? fetchGooglePlaceDetails($googlePlaceId)
-    : [
-        'status' => 'not_requested',
-        'rating' => null,
-        'review_count' => null,
-        'maps_uri' => null,
-    ];
-$googleMapsUrl = $googlePlaceDetails['maps_uri'] ?? ($bisaMaps ? $mapsUrl : '');
-$googleStatusText = match ($googlePlaceDetails['status']) {
-    'not_linked' => 'Data Google Maps belum tersedia untuk destinasi ini.',
-    'not_configured' => 'Rating Google Maps belum tersedia saat ini.',
-    'not_requested' => 'Muat ulang halaman untuk melihat data Google Maps.',
-    default => 'Data Google Maps tidak dapat dimuat saat ini. Silakan coba lagi nanti.',
-};
 ?>
 <!DOCTYPE html>
 <html lang="id" class="html-detail">
@@ -553,10 +518,12 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Frank+Ruhl+Libre:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
+    <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
     <link rel="stylesheet" href="../CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=google-maps-rating-5">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-1">
+    <link rel="stylesheet" href="../CSS/detail-wisata.css?v=fullscreen-detail-hero-7">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=nav-active-pill-2">
+    <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
     <style>
         /* Match the profile page navbar rules on this page after shared theme styles. */
         body.halaman-detail.site-navbar-page .ep-navbar {
@@ -659,6 +626,8 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
         body.halaman-detail.site-navbar-page .ep-menu .category-dropdown:hover > summary,
         body.halaman-detail.site-navbar-page .ep-menu .category-dropdown:focus-within > summary,
         body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[open] > summary,
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[aria-current="page"] > summary,
+        body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary[aria-current="page"],
         body.halaman-detail.site-navbar-page .ep-menu > a:hover,
         body.halaman-detail.site-navbar-page .ep-menu > a:active,
         body.halaman-detail.site-navbar-page .ep-menu > a:focus-visible {
@@ -820,6 +789,57 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
             body.halaman-detail.site-navbar-page .ep-menu > .category-dropdown,
             body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary { font-size: 11px !important; }
         }
+
+        body.halaman-detail.site-navbar-page .ep-navbar {
+            background: rgba(242, 247, 245, 0.72) !important;
+            background-image: linear-gradient(112deg, rgba(255, 255, 255, 0.66), rgba(235, 244, 240, 0.38)) !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.78) !important;
+            box-shadow: 0 8px 28px rgba(20, 45, 36, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.86) !important;
+            -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+            backdrop-filter: blur(26px) saturate(180%) !important;
+            isolation: isolate !important;
+        }
+        body.halaman-detail.site-navbar-page .ep-navbar::before {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            background: linear-gradient(105deg, rgba(255, 255, 255, 0.2), transparent 38%, rgba(255, 255, 255, 0.08));
+            content: "";
+            pointer-events: none;
+        }
+        body.halaman-detail.site-navbar-page .ep-navbar__inner { position: relative !important; z-index: 1 !important; }
+        @media (min-width: 901px) and (max-width: 1200px) {
+            body.halaman-detail.site-navbar-page .ep-menu { column-gap: clamp(38px, 5vw, 60px) !important; }
+            body.halaman-detail.site-navbar-page .ep-navbar__inner { padding-inline: clamp(18px, 3vw, 34px) !important; }
+        }
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-navbar {
+            background: linear-gradient(112deg, rgba(24, 37, 31, 0.86), rgba(17, 28, 23, 0.72)) !important;
+            border-bottom-color: rgba(225, 248, 235, 0.18) !important;
+            box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(240, 255, 247, 0.18) !important;
+        }
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-navbar::before {
+            background: linear-gradient(105deg, rgba(255, 255, 255, 0.1), transparent 38%, rgba(255, 255, 255, 0.04));
+        }
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu > a,
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > summary {
+            color: #e8f0eb !important;
+            -webkit-text-fill-color: #e8f0eb !important;
+        }
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu > a:hover,
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu > a:focus-visible,
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu > a[aria-current="page"],
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[aria-current="page"] > summary,
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu .category-dropdown[open] > summary {
+            color: #69c5a5 !important;
+            -webkit-text-fill-color: #69c5a5 !important;
+        }
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu .category-dropdown > .category-menu,
+        html[data-theme="dark"] body.halaman-detail.site-navbar-page .ep-menu .category-menu a {
+            border-color: rgba(225, 248, 235, 0.18) !important;
+            background: rgba(24, 37, 31, 0.92) !important;
+            color: #e8f0eb !important;
+            -webkit-text-fill-color: #e8f0eb !important;
+        }
     </style>
 </head>
 <body class="halaman-detail site-navbar-page">
@@ -938,8 +958,8 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
             <a class="ep-logo" href="../../index.php">Explore Majaku</a>
             <nav class="ep-menu" aria-label="Menu utama">
                 <a class="ep-menu__beranda" href="../../index.php">Beranda</a>
-                <details name="site-category-menu" class="category-dropdown ep-menu__kategori">
-                    <summary>
+                <details name="site-category-menu" class="category-dropdown ep-menu__kategori" aria-current="page">
+                    <summary aria-current="page">
                         <span>Kategori</span>
                         <span class="ep-menu__panah" aria-hidden="true"></span>
                     </summary>
@@ -981,13 +1001,7 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
             <svg viewBox="0 0 64 56" aria-hidden="true"><use href="#i-foto"/></svg>
             <span>Foto Tidak Tersedia</span>
         </div>
-    </div>
-    </div>
-
-    <main class="detail<?= $destination['has_photo'] ? '' : ' detail--tanpa-foto' ?>">
-
-        <div class="notif notif--favorit" id="notif-favorit" role="status" hidden></div>
-
+        <div class="hero-wisata__shade" aria-hidden="true"></div>
         <section class="ringkasan" aria-labelledby="judul-wisata">
             <div class="ringkasan__teks">
                 <h1 id="judul-wisata"><?= e($destination['title']) ?></h1>
@@ -1020,6 +1034,12 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
                 </button>
             </div>
         </section>
+    </div>
+    </div>
+
+    <main class="detail<?= $destination['has_photo'] ? '' : ' detail--tanpa-foto' ?>">
+
+        <div class="notif notif--favorit" id="notif-favorit" role="status" hidden></div>
 
         <section class="blok" aria-labelledby="judul-info">
             <h2 class="blok__judul" id="judul-info">INFORMASI WISATA</h2>
@@ -1207,45 +1227,6 @@ $googleStatusText = match ($googlePlaceDetails['status']) {
             </button>
         </section>
 
-        <section class="blok blok--google-maps" aria-labelledby="judul-ulasan-google">
-            <div class="google-maps-panel">
-                <header class="google-maps__header">
-                    <div>
-                        <h2 class="blok__judul" id="judul-ulasan-google">RATING GOOGLE MAPS</h2>
-                        <p class="blok__sub">Rating Google Maps ditampilkan terpisah dari rating Explore Majaku.</p>
-                    </div>
-                    <?php if ($googleMapsUrl !== ''): ?>
-                        <a class="google-maps__link" href="<?= e($googleMapsUrl) ?>" target="_blank" rel="noopener noreferrer">
-                            <i class="bi bi-arrow-up-right" aria-hidden="true"></i>
-                            <span>Google Maps</span>
-                        </a>
-                    <?php endif; ?>
-                </header>
-
-                <?php if ($googlePlaceDetails['status'] === 'loaded'): ?>
-                    <div class="google-maps__summary">
-                        <strong class="google-maps__score">
-                            <?= $googlePlaceDetails['rating'] !== null ? e(number_format($googlePlaceDetails['rating'], 1, ',', '.')) : '—' ?>
-                        </strong>
-                        <div class="google-maps__summary-info">
-                            <?php if ($googlePlaceDetails['rating'] !== null): ?>
-                                <span class="bintang bintang--kecil" role="img" aria-label="<?= e(formatRating($googlePlaceDetails['rating'])) ?> dari 5 bintang">
-                                    <?= bintangHtml($googlePlaceDetails['rating'], true) ?>
-                                </span>
-                            <?php endif; ?>
-                            <span>
-                                <?= $googlePlaceDetails['review_count'] !== null
-                                    ? 'Dari ' . e(number_format($googlePlaceDetails['review_count'], 0, ',', '.')) . ' penilaian Google Maps'
-                                    : 'Jumlah penilaian Google Maps belum tersedia' ?>
-                            </span>
-                        </div>
-                        <span class="google-maps__attribution">Google Maps</span>
-                    </div>
-                <?php else: ?>
-                    <p class="google-maps__empty"><?= e($googleStatusText) ?></p>
-                <?php endif; ?>
-            </div>
-        </section>
     </main>
 
     <dialog class="dialog-ulasan" id="dialog-ulasan" aria-labelledby="judul-dialog">

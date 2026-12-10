@@ -57,11 +57,12 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 
     <!-- CSS Beranda -->
+    <script src="FrontEnd/Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="FrontEnd/CSS/style.css?v=home-cards-glow-2">
     <link rel="stylesheet" href="FrontEnd/CSS/theme.css?v=public-light-glow-2">
-    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-active-pill-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-active-pill-1">
-    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-no-dots-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/navbar-common.css?v=nav-mobile-home-gap-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/home-refresh.css?v=home-carousel-wide-grid-1">
+    <link rel="stylesheet" href="FrontEnd/CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 
 <body class="home-page site-navbar-page">
@@ -379,7 +380,7 @@ $destinasiPilihan = array_slice($wisata, 0, 5);
         }
     </script>
 
-<script src="FrontEnd/Js/home-carousel.js?v=home-carousel-auto-2"></script>
+<script src="FrontEnd/Js/home-carousel.js?v=home-carousel-slide-2"></script>
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>

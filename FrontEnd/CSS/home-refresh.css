@@ -262,7 +262,7 @@ body.home-page .home-carousel__link:hover {
 }
 
 body.home-page .main-content {
-    width: min(966px, calc(100% - 48px));
+    width: min(1600px, calc(100% - 80px));
     max-width: none;
     padding: 0 0 60px;
 }
