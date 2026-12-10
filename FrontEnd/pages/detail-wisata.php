@@ -519,7 +519,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
-    <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
+    <link rel="stylesheet" href="../CSS/edit-profil.css?v=profile-scroll-fix-1">
     <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/detail-wisata.css?v=detail-delete-check-animation-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">

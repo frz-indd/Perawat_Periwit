@@ -326,7 +326,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="../Js/site-theme.js?v=theme-mode-1"></script>
-  <link rel="stylesheet" href="../CSS/edit-profil.css?v=edit-content-raised-3">
+  <link rel="stylesheet" href="../CSS/edit-profil.css?v=profile-scroll-fix-1">
   <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
   <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
   <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
