@@ -73,6 +73,83 @@
                     novalidate
                 >
 
+                    <fieldset class="registration-question" id="categoryPreferenceQuestion">
+                        <legend>1. Kamu suka wisata seperti apa?</legend>
+                        <p class="registration-question__hint">
+                            Pilih jenis wisata yang paling ingin kamu kunjungi.
+                        </p>
+                        <div
+                            class="registration-options registration-options--categories"
+                            id="categoryPreferenceOptions"
+                            data-api-url="../../Backend/api/categories.php"
+                            role="radiogroup"
+                            aria-label="Jenis wisata yang disukai"
+                            aria-describedby="categoryPreferenceError"
+                        >
+                            <span class="registration-options__status" role="status">
+                                Memuat jenis wisata...
+                            </span>
+                        </div>
+                        <p class="registration-question__error" id="categoryPreferenceError" role="alert" hidden></p>
+                    </fieldset>
+
+                    <fieldset class="registration-question" id="travelPurposeQuestion">
+                        <legend>2. Kamu berwisata untuk apa?</legend>
+                        <p class="registration-question__hint">
+                            Pilih tujuan perjalananmu.
+                        </p>
+                        <div
+                            class="registration-options registration-options--purposes"
+                            role="radiogroup"
+                            aria-label="Tujuan perjalanan"
+                            aria-describedby="travelPurposeError"
+                        >
+                            <div class="registration-choice">
+                                <input
+                                    class="registration-choice__input"
+                                    type="radio"
+                                    id="travelPurposeFamily"
+                                    name="travel_purpose"
+                                    value="family"
+                                    required
+                                >
+                                <label class="registration-choice__label" for="travelPurposeFamily">
+                                    <i class="bi bi-people-fill" aria-hidden="true"></i>
+                                    <span>Bersama keluarga</span>
+                                </label>
+                            </div>
+                            <div class="registration-choice">
+                                <input
+                                    class="registration-choice__input"
+                                    type="radio"
+                                    id="travelPurposeFriends"
+                                    name="travel_purpose"
+                                    value="friends"
+                                    required
+                                >
+                                <label class="registration-choice__label" for="travelPurposeFriends">
+                                    <i class="bi bi-person-hearts" aria-hidden="true"></i>
+                                    <span>Bersama teman</span>
+                                </label>
+                            </div>
+                            <div class="registration-choice">
+                                <input
+                                    class="registration-choice__input"
+                                    type="radio"
+                                    id="travelPurposeSelfHealing"
+                                    name="travel_purpose"
+                                    value="self_healing"
+                                    required
+                                >
+                                <label class="registration-choice__label" for="travelPurposeSelfHealing">
+                                    <i class="bi bi-stars" aria-hidden="true"></i>
+                                    <span>Self-healing</span>
+                                </label>
+                            </div>
+                        </div>
+                        <p class="registration-question__error" id="travelPurposeError" role="alert" hidden></p>
+                    </fieldset>
+
                     <div class="form-group">
                         <label for="registerIdentity">
                             Email atau Nomor Telepon

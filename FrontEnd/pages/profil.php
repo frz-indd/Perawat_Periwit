@@ -259,9 +259,9 @@ if ($fotoProfil !== '') {
     <link href="https://fonts.googleapis.com/css2?family=Fragment+Mono:ital@0;1&family=Kaushan+Script&family=Noto+Serif:wght@400;500;600;700&family=Courier+Prime:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/edit-profil.css?v=20261031">
-    <link rel="stylesheet" href="../CSS/theme.css?v=mobile-navbar-layout-1">
-    <link rel="stylesheet" href="../CSS/profil.css?v=mobile-layout-1">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-navbar-layout-1">
+    <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
+    <link rel="stylesheet" href="../CSS/profil.css?v=profile-actions-mobile-2">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body class="halaman-profil site-navbar-page">
@@ -378,11 +378,13 @@ if ($fotoProfil !== '') {
                     </span>
                 </button>
                 <a class="menu-profil__item menu-profil__item--password" href="edit-password.php">
-                    <svg class="menu-profil__ikon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <rect x="6.45" y="19.6" width="27.1" height="17.5" rx="3.8"/>
-                        <path d="M11.2 19.6V11.7A8.8 8.8 0 0 1 28.8 11.7V19.6"/>
-                        <path d="M20 25.3V31.4"/>
-                    </svg>
+                    <span class="menu-profil__ikon" aria-hidden="true">
+                        <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="6.45" y="19.6" width="27.1" height="17.5" rx="3.8"/>
+                            <path d="M11.2 19.6V11.7A8.8 8.8 0 0 1 28.8 11.7V19.6"/>
+                            <path d="M20 25.3V31.4"/>
+                        </svg>
+                    </span>
                     <span>Ubah Password</span>
                 </a>
                 <form class="menu-profil__item menu-profil__item--logout" id="logout-form" method="post" action="../../Backend/api/logout.php" data-api-url="../../Backend/api/logout.php">

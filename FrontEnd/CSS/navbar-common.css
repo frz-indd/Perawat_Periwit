@@ -27,7 +27,7 @@ body.home-page.site-navbar-page {
 
 .category-dropdown[open]>.category-menu,
 .category-dropdown[open]>.category-nav {
-    animation: dropdownFadeIn 0.18s ease-out both;
+    animation: dropdownFadeIn 0.5s ease-out both;
 }
 
 @media (prefers-reduced-motion: reduce) {

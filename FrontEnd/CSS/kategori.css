@@ -19,6 +19,7 @@ body.category-page {
     --category-green: var(--category-accent);
     --category-green-dark: var(--category-accent-dark);
 }
+body.site-navbar-page.category-page { min-width: 0; }
 body.category-page[data-category="air-curug"] {
     --category-accent: #2875b9;
     --category-accent-dark: #1f5f99;
@@ -119,7 +120,7 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
 
 @media (max-width: 1000px) {
     .category-page .category-content { width: 100%; max-width: none; padding-inline: clamp(20px, 3vw, 40px); }
-    .category-page .destination-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; }
+    body.category-page .destination-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 22px; }
     .category-page .hero-copy { left: 7%; }
 }
 @media (max-width: 700px) {
@@ -135,7 +136,7 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
     .category-page .filter-button { width: 54px; height: 54px; flex-basis: 54px; border-radius: 15px; }
     .category-page .filter-button__icon { width: 54px; height: 54px; }
     .category-page .category-content h2 { margin-bottom: 14px; font-size: 25px; }
-    .category-page .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
+    body.category-page .destination-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 14px; }
     .category-page .card-content { min-height: 124px; padding: 8px 9px 30px; }
     .category-page .destination-card .card-content h3 { font-size: 16px; }
     .category-page .rating { gap: 4px; }
@@ -153,7 +154,7 @@ body.category-page .destination-grid .destination-card:focus-visible { outline: 
     .category-page .desktop-break { display: none; }
 }
 @media (max-width: 380px) {
-    .category-page .destination-grid { grid-template-columns: 1fr; }
+    body.category-page .destination-grid { grid-template-columns: 1fr; }
 }
 
 /* FINAL OVERRIDE: halaman kategori harus memakai seluruh lebar viewport.

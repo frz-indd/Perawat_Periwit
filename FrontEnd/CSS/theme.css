@@ -1497,7 +1497,7 @@ body.halaman-detail .hero-wisata {
     }
 
     body.halaman-edit-profil form {
-        padding-top: var(--compact-header-height);
+        padding-top: 0;
     }
 
     body.halaman-edit-profil .ep-stage {

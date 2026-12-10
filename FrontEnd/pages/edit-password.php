@@ -180,8 +180,8 @@ header('Cache-Control: no-store');
   <script src="../Js/site-theme.js?v=theme-mode-1"></script>
   <link rel="stylesheet" href="../CSS/edit-profil.css?v=edit-content-raised-3">
   <link rel="stylesheet" href="../CSS/edit-password.css?v=20261032">
-  <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-navbar-layout-1">
-  <link rel="stylesheet" href="../CSS/theme.css?v=mobile-navbar-layout-1">
+  <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
+  <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
   <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 <body class="halaman-edit-profil halaman-edit-password site-navbar-page">

@@ -181,8 +181,8 @@ function formatJumlahUlasan($jumlah)
     >
 
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
-    <link rel="stylesheet" href="../CSS/theme.css?v=mobile-navbar-layout-1">
-    <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-navbar-layout-1">
+    <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
+    <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=results-card-grid-4-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
