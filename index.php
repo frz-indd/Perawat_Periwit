@@ -288,7 +288,8 @@ if ($showPreferenceModal) {
                     </div>
                 </div>
 
-                <form id="homePreferenceForm" data-api-url="Backend/api/save_user_preference.php" novalidate>
+                <form id="homePreferenceForm" data-api-url="Backend/api/save_user_preference.php"
+                      data-user-id="<?= (int) $userIdPreference; ?>" novalidate>
                     <input
                         type="hidden"
                         name="csrf_token"
@@ -708,7 +709,7 @@ if ($showPreferenceModal) {
     </script>
 
 <script src="FrontEnd/Js/home-carousel.js?v=home-carousel-slide-3"></script>
-<script src="FrontEnd/Js/home-preference-modal.js?v=home-preference-5step-1"></script>
+<script src="FrontEnd/Js/home-preference-modal.js?v=home-preference-tour-1"></script>
 <script src="FrontEnd/Js/api-endpoint-labels.js?v=popup-removed-20261130"></script>
 <script src="FrontEnd/Js/server-health.js?v=20261204-server-health"></script>
 </body>

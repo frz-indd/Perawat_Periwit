@@ -92,7 +92,26 @@
                 String(result.data.preferred_category_id)
             );
             recommendationUrl.searchParams.set('tujuan', result.data.travel_purpose);
-            window.location.assign(recommendationUrl.toString());
+            const tourPrefix = `explore-majaku-tour-${form.dataset.userId}`;
+            let tutorialReady = false;
+            try {
+                sessionStorage.setItem(`${tourPrefix}-pending`, '1');
+                sessionStorage.setItem(
+                    `${tourPrefix}-next-url`,
+                    recommendationUrl.toString()
+                );
+                tutorialReady = true;
+            } catch (storageError) {
+                console.warn('Tutorial tidak dapat disimpan di sesi browser ini.');
+            }
+
+            if (tutorialReady) {
+                window.location.assign(
+                    new URL('index.php?tutorial=start', window.location.href).toString()
+                );
+            } else {
+                window.location.assign(recommendationUrl.toString());
+            }
         } catch (error) {
             message.textContent = error.message || 'Terjadi kesalahan. Silakan coba lagi.';
             message.hidden = false;
