@@ -187,10 +187,10 @@ body.category-page > main > .category-content {
 
 @media (min-width: 901px) {
     body.site-navbar-page.category-page > main > .category-content {
-        width: min(1280px, calc(100% - 80px)) !important;
-        max-width: 1280px !important;
-        margin-inline: auto !important;
-        padding-inline: 0;
+        width: 100% !important;
+        max-width: none !important;
+        margin-inline: 0 !important;
+        padding-inline: clamp(20px, 2.4vw, 36px);
     }
 }
 
