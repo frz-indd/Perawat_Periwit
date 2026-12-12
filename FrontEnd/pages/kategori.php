@@ -210,7 +210,7 @@ function compactReviewCount(int $count): string
         <section class="hero" aria-label="<?= escapeHtml($categoryName); ?>">
             <div class="hero-images" aria-hidden="true">
                 <?php foreach ($heroImages as $heroImage): ?>
-                    <img src="../../<?= escapeHtml($heroImage); ?>" alt="">
+                    <img src="<?= escapeHtml(destinationPhotoSource($heroImage, '../../')); ?>" alt="">
                 <?php endforeach; ?>
             </div>
             <div class="hero-shade"></div>
@@ -250,7 +250,7 @@ function compactReviewCount(int $count): string
                         <a class="destination-card" href="detail-wisata.php?id=<?= rawurlencode((string) $destination['id_wisata']); ?>" aria-label="Lihat detail <?= escapeHtml($destination['nama_wisata']); ?>">
                             <img
                                 class="destination-image"
-                                src="../../<?= escapeHtml($destination['gambar'] ?? 'FrontEnd/assets/images/img.png'); ?>"
+                                src="<?= escapeHtml(destinationPhotoSource((string) ($destination['gambar'] ?? 'FrontEnd/assets/images/img.png'), '../../')); ?>"
                                 alt="<?= escapeHtml($destination['nama_wisata']); ?>"
                                 loading="lazy"
                             >

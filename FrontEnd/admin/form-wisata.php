@@ -117,7 +117,10 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
                                     <span class="admin-upload-filename" id="imageFilename"></span>
                                 </span>
                             </label>
-                            <div class="invalid-feedback upload-feedback" id="imageFeedback">Foto destinasi wajib diunggah.</div>
+                            <label for="destinationImageUrl" class="mt-3">Atau tautan foto Google</label>
+                            <input class="form-control" id="destinationImageUrl" type="url" maxlength="2048" placeholder="Tempel tautan berbagi Google Drive">
+                            <small class="form-text text-muted">Drive: ubah akses file menjadi “Siapa saja yang memiliki link”. Photos: gunakan URL gambar langsung (lh*.googleusercontent.com), bukan link album.</small>
+                            <div class="invalid-feedback upload-feedback" id="imageFeedback">Pilih file JPG/PNG atau masukkan tautan foto Google yang valid.</div>
                         </div>
                         <div class="admin-field coordinate-field">
                             <label for="destinationLongitude">Longtitude<span>*</span></label>

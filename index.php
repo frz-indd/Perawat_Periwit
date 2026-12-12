@@ -199,7 +199,7 @@ if ($showPreferenceModal) {
                 <?php foreach ($destinasiPilihan as $index => $destination): ?>
                     <article class="home-carousel__slide" data-carousel-slide aria-roledescription="slide" aria-label="<?= $index + 1; ?> dari <?= count($destinasiPilihan); ?>"<?= $index === 0 ? '' : ' hidden'; ?>>
                         <img
-                            src="<?= htmlspecialchars($destination['gambar'] ?? 'FrontEnd/assets/images/img.png', ENT_QUOTES, 'UTF-8'); ?>"
+                            src="<?= htmlspecialchars(destinationPhotoSource((string) ($destination['gambar'] ?? 'FrontEnd/assets/images/img.png')), ENT_QUOTES, 'UTF-8'); ?>"
                             alt=""
                             loading="<?= $index === 0 ? 'eager' : 'lazy'; ?>"
                         >
@@ -535,7 +535,7 @@ if ($showPreferenceModal) {
             <div class="destination-grid">
                 <?php foreach ($destinasiUtama as $destination): ?>
                     <a href="FrontEnd/pages/detail-wisata.php?id=<?= rawurlencode($destination['id_wisata']); ?>" class="destination-card">
-                        <img src="<?= htmlspecialchars($destination['gambar'] ?? 'FrontEnd/assets/images/img.png', ENT_QUOTES, 'UTF-8'); ?>" alt="<?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+                        <img src="<?= htmlspecialchars(destinationPhotoSource((string) ($destination['gambar'] ?? 'FrontEnd/assets/images/img.png')), ENT_QUOTES, 'UTF-8'); ?>" alt="<?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
                         <div class="card-content">
                             <h3><?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?></h3>
                             <div class="rating">
@@ -577,7 +577,7 @@ if ($showPreferenceModal) {
             <div class="destination-grid">
                 <?php foreach ($destinasiLain as $destination): ?>
                     <a href="FrontEnd/pages/detail-wisata.php?id=<?= rawurlencode($destination['id_wisata']); ?>" class="destination-card">
-                        <img src="<?= htmlspecialchars($destination['gambar'] ?? 'FrontEnd/assets/images/img.png', ENT_QUOTES, 'UTF-8'); ?>" alt="<?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
+                        <img src="<?= htmlspecialchars(destinationPhotoSource((string) ($destination['gambar'] ?? 'FrontEnd/assets/images/img.png')), ENT_QUOTES, 'UTF-8'); ?>" alt="<?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?>" loading="lazy">
                         <div class="card-content">
                             <h3><?= htmlspecialchars($destination['nama_wisata'], ENT_QUOTES, 'UTF-8'); ?></h3>
                             <div class="rating">

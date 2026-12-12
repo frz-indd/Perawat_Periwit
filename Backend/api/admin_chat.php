@@ -55,9 +55,11 @@ if ($method === "GET") {
 
 try {
     require_once __DIR__ . "/../database/koneksi.php";
+    require_once __DIR__ . "/../database/chat_messages_repository.php";
     if (!$conn instanceof mysqli) {
         throw new RuntimeException("Database connection is unavailable.");
     }
+    ensureChatMessagesTable($conn);
 
     if ($method === "GET" && $userId === null) {
         $result = $conn->query(

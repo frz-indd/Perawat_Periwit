@@ -70,6 +70,47 @@ function destinationGooglePlaceId(): string {
     }
     return $placeId;
 }
+function destinationPhotoLink(): ?string {
+    $value = $_POST['image_url'] ?? '';
+    if (!is_string($value)) {
+        respond(['status'=>'error','message'=>'Tautan foto tidak valid.'],400);
+    }
+    $value = trim($value);
+    if ($value === '') return null;
+    if (strlen($value) > 2048) {
+        respond(['status'=>'error','message'=>'Tautan foto terlalu panjang.'],400);
+    }
+    $parts = parse_url($value);
+    if (!is_array($parts) || strtolower((string)($parts['scheme'] ?? '')) !== 'https'
+        || isset($parts['user']) || isset($parts['pass'])
+        || (isset($parts['port']) && (int)$parts['port'] !== 443)) {
+        respond(['status'=>'error','message'=>'Gunakan tautan foto HTTPS Google yang valid.'],400);
+    }
+
+    $host = strtolower((string)($parts['host'] ?? ''));
+    if ($host === 'drive.google.com') {
+        parse_str((string)($parts['query'] ?? ''), $query);
+        $fileId = is_string($query['id'] ?? null) ? $query['id'] : '';
+        if ($fileId === '' && preg_match('~^/file/d/([A-Za-z0-9_-]{10,200})(?:/|$)~', (string)($parts['path'] ?? ''), $match)) {
+            $fileId = $match[1];
+        }
+        if (preg_match('/^[A-Za-z0-9_-]{10,200}$/D', $fileId) !== 1) {
+            respond(['status'=>'error','message'=>'Tautan Google Drive harus berupa tautan berbagi file foto yang valid.'],400);
+        }
+        return 'https://drive.google.com/thumbnail?id=' . rawurlencode($fileId) . '&sz=w1600';
+    }
+
+    if (preg_match('/^lh[0-9]+\.googleusercontent\.com$/D', $host) === 1 && strlen($value) <= 600) {
+        return $value;
+    }
+
+    respond(['status'=>'error','message'=>'Gunakan tautan berbagi Google Drive atau URL gambar langsung Google Photos (lh*.googleusercontent.com).'],400);
+}
+function destinationPhotoFileProvided(): bool {
+    return isset($_FILES['image'])
+        && is_array($_FILES['image'])
+        && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE;
+}
 function insertDestinationPhoto(mysqli $conn, string $id, string $photo): void {
     $base = basename($photo);
     try {
@@ -162,6 +203,10 @@ try {
     $duplicate=$conn->prepare('SELECT id_wisata FROM wisata WHERE LOWER(nama_wisata)=LOWER(?) AND aktif=1'); $duplicate->bind_param('s',$name); $duplicate->execute(); $duplicateRow=$duplicate->get_result()->fetch_assoc(); if($duplicateRow) respond(['status'=>'error','message'=>'Nama wisata sudah terdaftar. Gunakan nama destinasi wisata yang berbeda.'],409);
     if(($latitudeRaw==='')!==($longitudeRaw==='')) respond(['status'=>'error','message'=>'Latitude dan longitude harus diisi bersama.'],400);
     if($latitudeRaw!=='' && (!is_numeric($latitudeRaw)||!is_numeric($longitudeRaw)||(float)$latitudeRaw < -90||(float)$latitudeRaw > 90||(float)$longitudeRaw < -180||(float)$longitudeRaw > 180)) respond(['status'=>'error','message'=>'Koordinat latitude atau longitude tidak valid.'],400);
+    $photoLink = destinationPhotoLink();
+    $hasPhotoFile = destinationPhotoFileProvided();
+    if ($photoLink !== null && $hasPhotoFile) respond(['status'=>'error','message'=>'Pilih unggah file foto atau gunakan tautan foto, jangan keduanya.'],400);
+    if (!$hasPhotoFile && $photoLink === null) respond(['status'=>'error','message'=>'Foto destinasi wajib diunggah atau tautannya diisi.'],400);
     $latitude=$latitudeRaw===''?null:(float)$latitudeRaw; $longitude=$longitudeRaw===''?null:(float)$longitudeRaw;
     $check=$conn->prepare('SELECT Id_kategori FROM kategori WHERE Id_kategori=? AND aktif=1'); $check->bind_param('i',$cat); $check->execute(); if(!$check->get_result()->fetch_assoc()) respond(['status'=>'error','message'=>'Kategori tidak ditemukan.'],400);
     $id=destinationId($conn,$region);
@@ -173,7 +218,7 @@ try {
     if ($googlePlaceId !== '' && !isset($columns['google_place_id'])) {
         respond(['status'=>'error','message'=>'Jalankan migrasi google_place_id_migration.sql sebelum menyimpan Google Place ID.'],409);
     }
-    $photo = uploadPhoto($conn,$id);
+    $photo = $hasPhotoFile ? uploadPhoto($conn,$id) : $photoLink;
     $conn->begin_transaction();
     $insertFields = ['id_wisata','id_kategori','nama_wisata','deskripsi','domisili','harga_tiket','Maps_Wisata','aktif'];
     $insertValues = [$id,$cat,$name,$description,$region,$price,$maps,1];
@@ -200,6 +245,9 @@ try {
     $duplicate=$conn->prepare('SELECT id_wisata FROM wisata WHERE LOWER(nama_wisata)=LOWER(?) AND aktif=1 AND id_wisata<>?'); $duplicate->bind_param('ss',$name,$id); $duplicate->execute(); if($duplicate->get_result()->fetch_assoc()) respond(['status'=>'error','message'=>'Nama wisata sudah terdaftar. Gunakan nama destinasi wisata yang berbeda.'],409);
     if(($latitudeRaw==='')!==($longitudeRaw==='')) respond(['status'=>'error','message'=>'Latitude dan longitude harus diisi bersama.'],400);
     if($latitudeRaw!=='' && (!is_numeric($latitudeRaw)||!is_numeric($longitudeRaw)||(float)$latitudeRaw < -90||(float)$latitudeRaw > 90||(float)$longitudeRaw < -180||(float)$longitudeRaw > 180)) respond(['status'=>'error','message'=>'Koordinat latitude atau longitude tidak valid.'],400);
+    $photoLink = destinationPhotoLink();
+    $hasPhotoFile = destinationPhotoFileProvided();
+    if ($photoLink !== null && $hasPhotoFile) respond(['status'=>'error','message'=>'Pilih unggah file foto atau gunakan tautan foto, jangan keduanya.'],400);
     $latitude=$latitudeRaw===''?null:(float)$latitudeRaw; $longitude=$longitudeRaw===''?null:(float)$longitudeRaw;
     $openTime = $openTime !== '' ? $openTime : null; $closeTime = $closeTime !== '' ? $closeTime : null;
     // UPDATE juga kompatibel dengan database yang belum menjalankan seluruh migrasi.
@@ -221,7 +269,8 @@ try {
     foreach ($optional as $column=>$entry) if (isset($columns[$column])) { $sets[]=$column.'=?'; $values[]=$entry[0]; $types.=$entry[1]; }
     $values[]=$id; $types.='s';
     $stmt = executeDestinationWrite($conn,'UPDATE wisata SET '.implode(',',$sets).' WHERE id_wisata=?',$types,$values);
-    $photo=uploadPhoto($conn,$id); if($photo){ $p=$conn->prepare('INSERT INTO foto_wisata (id_wisata,Nama_Foto,link_foto) VALUES (?,?,?)'); $base=basename($photo); $p->bind_param('sss',$id,$base,$photo); $p->execute(); }
+    $photo=$hasPhotoFile ? uploadPhoto($conn,$id) : $photoLink;
+    if($photo){ insertDestinationPhoto($conn,$id,$photo); }
     respond(['status'=>'success','message'=>'Data wisata berhasil diperbarui.']);
  }
  if($method==='DELETE') { $id=trim((string)($_GET['id']??'')); if($id==='') respond(['status'=>'error','message'=>'ID wisata tidak valid.'],400); $stmt=$conn->prepare('DELETE FROM wisata WHERE id_wisata=?'); $stmt->bind_param('s',$id); $stmt->execute(); if(!$stmt->affected_rows) respond(['status'=>'error','message'=>'Data wisata tidak ditemukan.'],404); respond(['status'=>'success','message'=>'Data wisata berhasil dihapus.']); }

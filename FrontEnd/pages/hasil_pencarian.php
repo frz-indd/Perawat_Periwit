@@ -370,7 +370,7 @@ function formatJumlahUlasan($jumlah)
                     >
 
                         <img
-                            src="../../<?= htmlspecialchars($item['gambar'] ?? 'FrontEnd/assets/images/img.png', ENT_QUOTES, 'UTF-8') ?>"
+                            src="<?= htmlspecialchars(destinationPhotoSource((string) ($item['gambar'] ?? 'FrontEnd/assets/images/img.png'), '../../'), ENT_QUOTES, 'UTF-8') ?>"
                             alt="<?= htmlspecialchars($item['nama'], ENT_QUOTES, 'UTF-8') ?>"
                             loading="lazy"
                             onerror="this.onerror=null;this.src='../assets/images/img.png';"
@@ -678,7 +678,9 @@ function formatJumlahUlasan($jumlah)
 
         const image = document.createElement('img');
         image.src = destination.gambar
-            ? `../../${destination.gambar}`
+            ? (/^https:\/\/(?:drive\.google\.com|lh[0-9]+\.googleusercontent\.com)\//i.test(destination.gambar)
+                ? destination.gambar
+                : `../../${destination.gambar}`)
             : '../../FrontEnd/assets/images/img.png';
         image.alt = destination.nama_wisata;
         image.loading = 'lazy';

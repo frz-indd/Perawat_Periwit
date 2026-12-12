@@ -448,7 +448,9 @@ if (preg_match('#^https?://#i', $linkMaps) === 1) {
 $bisaMaps = $mapsUrl !== '';
 
 $gambar  = trim((string) ($tourism['gambar'] ?? ''));
-$adaFoto = $gambar !== '' && is_file(__DIR__ . '/../../' . $gambar);
+$gambarEksternal = destinationPhotoSource($gambar);
+$gambarRemote = preg_match('#^https://(?:drive\.google\.com|lh[0-9]+\.googleusercontent\.com)/#i', $gambarEksternal) === 1;
+$adaFoto = $gambarRemote || ($gambar !== '' && is_file(__DIR__ . '/../../' . $gambar));
 
 $jamBuka  = trim((string) ($tourism['jam_buka'] ?? ''));
 $jamTutup = trim((string) ($tourism['jam_tutup'] ?? ''));
@@ -994,7 +996,7 @@ $ratingText = $destination['has_rating'] ? formatRating($destination['rating']) 
 
     <div class="hero-wisata<?= $destination['has_photo'] ? '' : ' tanpa-foto' ?>" id="hero-wisata">
         <?php if ($destination['has_photo']): ?>
-            <img src="../../<?= e($destination['gambar']) ?>"
+            <img src="<?= e(destinationPhotoSource((string) $destination['gambar'], '../../')) ?>"
                  alt="<?= e($destination['title']) ?>"
                  onerror="this.parentNode.classList.add('tanpa-foto')">
         <?php endif; ?>

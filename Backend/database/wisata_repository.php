@@ -1,5 +1,25 @@
 <?php
 
+function destinationPhotoSource(string $photo, string $localPrefix = ''): string
+{
+    $photo = trim($photo);
+    if ($photo === '') {
+        return '';
+    }
+
+    $parts = parse_url($photo);
+    $host = strtolower((string) ($parts['host'] ?? ''));
+    if (
+        is_array($parts) &&
+        strtolower((string) ($parts['scheme'] ?? '')) === 'https' &&
+        ($host === 'drive.google.com' || preg_match('/^lh[0-9]+\.googleusercontent\.com$/D', $host) === 1)
+    ) {
+        return $photo;
+    }
+
+    return $localPrefix . ltrim($photo, '/');
+}
+
 function fetchActiveCategories(?mysqli $connection): array
 {
     if ($connection === null) {

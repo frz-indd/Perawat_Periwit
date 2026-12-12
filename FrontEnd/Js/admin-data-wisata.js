@@ -138,7 +138,11 @@
 
     function imageUrl(filename) {
         if (!filename) return '';
-        const cleanPath = String(filename).replace(/^\/+/, '');
+        const value = String(filename).trim();
+        if (/^https:\/\/(?:drive\.google\.com|lh[0-9]+\.googleusercontent\.com)\//i.test(value)) {
+            return value;
+        }
+        const cleanPath = value.replace(/^\/+/, '');
         return config.uploadBaseUrl + cleanPath.split('/').map(encodeURIComponent).join('/');
     }
 
