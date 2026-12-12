@@ -23,7 +23,15 @@ Backend/
 
 ## Secret login admin
 
-- Login admin memerlukan `JWT_SECRET` acak minimal 32 byte. Untuk hosting, atur sebagai environment variable PHP yang stabil. Untuk localhost, gunakan file lokal `Backend/jwt.local.php`; file ini diabaikan Git dan tidak boleh diunggah atau dibagikan.
+- Login admin memerlukan secret acak minimal 32 byte. Jika panel hosting menyediakan environment variable PHP, atur `JWT_SECRET` di sana. Jika tidak, buat/unggah file `Backend/jwt.local.php` langsung ke server dengan format berikut:
+
+  ```php
+  <?php
+  return ['jwt_secret' => 'GANTI_DENGAN_SECRET_ACAK_MINIMAL_32_BYTE'];
+  ```
+
+- Secret dapat dibuat secara lokal dengan `openssl rand -hex 32` (hasil 64 karakter). Simpan nilai itu hanya di file server; jangan commit atau kirim secret melalui chat.
+- Jika memakai FTP Deployment GitHub Actions, file ini tidak ikut terunggah karena dikecualikan. Unggah manual melalui File Manager/FTP ke folder `Backend` yang sama dengan `jwt.php` (contoh: `htdocs/perawat_periwit/Backend/jwt.local.php` jika aplikasi ada di subfolder). Aturan `.htaccess` di `Backend` memblokir akses web langsung ke file ini.
 - Jika secret berubah, semua token admin yang sudah diterbitkan menjadi tidak berlaku dan admin perlu login kembali.
 
 ## Chat pengguna dan admin

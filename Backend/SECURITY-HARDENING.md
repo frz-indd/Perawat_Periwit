@@ -4,7 +4,7 @@ Paket ini menerapkan hardening source code, tetapi tetap perlu konfigurasi serve
 
 ## Wajib sebelum deploy
 
-1. Atur environment variable `JWT_SECRET` pada konfigurasi PHP-FPM/Apache hosting. Gunakan nilai acak minimal 32 byte, idealnya 64 byte. Contoh membuat secret di terminal: `php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"`. Jangan commit secret ke Git atau membagikannya di chat.
+1. Atur environment variable `JWT_SECRET` pada konfigurasi PHP hosting. Gunakan nilai acak minimal 32 byte, idealnya 64 byte. Jika shared hosting tidak menyediakan environment variable, letakkan `Backend/jwt.local.php` langsung di server dengan return array `jwt_secret`; file ini diabaikan Git dan akses web langsung diblokir oleh `Backend/.htaccess`. Jangan commit secret atau membagikannya di chat.
 2. Jalankan `Backend/database/admin_login_security_migration.sql` satu kali. Pastikan `Backend/database/admin_sessions_migration.sql` juga sudah dijalankan.
 3. Pastikan Apache mengizinkan `.htaccess` (`AllowOverride All`) dan modul `mod_rewrite` aktif. Aturan penolakan akses file sensitif ada di root, `Backend/.htaccess`, dan `Backend/database/.htaccess`.
 4. Pastikan folder upload `FrontEnd/assets/images/wisata` tidak mengeksekusi PHP/script. `.htaccess` sudah ditambahkan; untuk Nginx, buat aturan `location` ekuivalen karena Nginx tidak membaca `.htaccess`.
@@ -43,6 +43,6 @@ Paket ini menerapkan hardening source code, tetapi tetap perlu konfigurasi serve
 ## Catatan batasan
 
 - Rate limit login admin menggunakan tabel database baru; migration wajib dijalankan.
-- `JWT_SECRET` harus diatur di environment hosting; jangan mengandalkan secret lokal. Jika hosting tidak menyediakan environment variable untuk PHP, atur melalui konfigurasi PHP-FPM/Apache atau secret manager hosting.
+- `JWT_SECRET` harus stabil di lingkungan hosting. File `Backend/jwt.local.php` boleh dipakai sebagai konfigurasi lokal di server shared hosting, tetapi harus diunggah terpisah dari Git dan tetap dilindungi aturan `.htaccess`.
 - Apache `.htaccess` tidak melindungi deployment Nginx murni. Terapkan aturan setara di konfigurasi Nginx.
 - Audit ini bukan penetration test eksternal. Lakukan pengujian staging dan backup database sebelum migrasi.
