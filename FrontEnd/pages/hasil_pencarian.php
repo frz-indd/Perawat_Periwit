@@ -184,7 +184,7 @@ function formatJumlahUlasan($jumlah)
     <script src="../Js/site-theme.js?v=theme-mode-1"></script>
     <link rel="stylesheet" href="../CSS/theme.css?v=mobile-responsive-all-1">
     <link rel="stylesheet" href="../CSS/navbar-common.css?v=mobile-responsive-all-1">
-    <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=results-card-grid-4-1">
+    <link rel="stylesheet" href="../CSS/hasil_pencarian.css?v=search-filter-dropdown-1">
     <link rel="stylesheet" href="../CSS/site-theme.css?v=liquid-glass-theme-7">
 </head>
 
@@ -227,24 +227,109 @@ function formatJumlahUlasan($jumlah)
 
 <!-- SEARCH BAR -->
 <section class="search-header<?= $isShortKeyword ? ' has-validation' : '' ?>">
-    <form action="../../search" method="GET" class="search-box" novalidate
-          data-api-url="../../api/destinations/search?q={kata-kunci}">
+    <div class="search-controls">
+        <form action="../../search" method="GET" class="search-box" novalidate
+              data-api-url="../../api/destinations/search?q={kata-kunci}">
 
-        <input
-            type="search"
-            name="q"
-            placeholder="Cari destinasi,kata kunci atau lokasi"
-            value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>"
-            aria-label="Cari destinasi"
-            aria-describedby="searchValidation"
-            aria-invalid="<?= $isShortKeyword ? 'true' : 'false' ?>"
-        >
+            <input
+                type="search"
+                name="q"
+                placeholder="Cari destinasi,kata kunci atau lokasi"
+                value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>"
+                aria-label="Cari destinasi"
+                aria-describedby="searchValidation"
+                aria-invalid="<?= $isShortKeyword ? 'true' : 'false' ?>"
+            >
 
-        <button type="submit" aria-label="Cari">
-            <i class="bi bi-search"></i>
-        </button>
+            <button type="submit" aria-label="Cari">
+                <i class="bi bi-search"></i>
+            </button>
+        </form>
 
-    </form>
+        <details class="filter-dropdown">
+            <summary class="filter-toggle" aria-label="Buka filter pencarian" title="Filter pencarian">
+                <i class="bi bi-funnel" aria-hidden="true"></i>
+            </summary>
+            <aside class="filter-sidebar">
+                <form action="../../search" method="GET" id="filterForm">
+                    <input
+                        type="hidden"
+                        name="q"
+                        value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>"
+                    >
+
+                    <h2 class="filter-title">Filter</h2>
+
+                    <div class="filter-group distance-filter">
+                        <h3>Jarak</h3>
+                        <?php foreach ([
+                            '0-5' => '5 Km',
+                            '5-10' => '5 - 10 Km',
+                            '10-20' => '10 - 20 Km',
+                            'over-20' => 'Lebih dari 20 Km'
+                        ] as $distanceValue => $distanceLabel): ?>
+                            <label class="filter-option">
+                                <input type="checkbox" name="distance[]" value="<?= $distanceValue ?>"
+                                    <?= terpilih($jarakDipilih, $distanceValue) ?>>
+                                <span><?= htmlspecialchars($distanceLabel, ENT_QUOTES, 'UTF-8') ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Wilayah</h3>
+                        <?php foreach ($regionOptions as $region): ?>
+                            <label class="filter-option">
+                                <input type="checkbox" name="wilayah[]" value="<?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?>"
+                                    <?= terpilih($wilayahDipilih, $region) ?>>
+                                <span><?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="filter-group">
+                        <h3>Kategori</h3>
+                        <?php foreach ($filterCategories as $filterCategory): ?>
+                            <?php $categoryValue = (string) $filterCategory['Id_kategori']; ?>
+                            <label class="filter-option">
+                                <input type="checkbox" name="kategori[]" value="<?= $categoryValue ?>"
+                                    <?= terpilih($kategoriDipilih, $categoryValue) ?>>
+                                <span><?= htmlspecialchars($searchCategoryLabel($filterCategory['Id_kategori'], $filterCategory['nama_kategori'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
+                            </label>
+                        <?php endforeach; ?>
+                    </div>
+
+                    <div class="filter-group budget-group">
+                        <h3>Budget</h3>
+                        <div class="budget-field">
+                            <label for="minBudget">Minimum Rp</label>
+                            <input
+                                type="number"
+                                id="minBudget"
+                                name="min"
+                                min="0"
+                                placeholder="contoh : 10.000"
+                                value="<?= $budgetMin > 0 ? $budgetMin : '' ?>"
+                            >
+                        </div>
+                        <div class="budget-field">
+                            <label for="maxBudget">Maximum Rp</label>
+                            <input
+                                type="number"
+                                id="maxBudget"
+                                name="max"
+                                min="0"
+                                placeholder="contoh : 10.000"
+                                value="<?= isset($_GET['max']) ? $budgetMax : '' ?>"
+                            >
+                        </div>
+                    </div>
+
+                    <button type="submit" class="apply-filter">Terapkan Filter</button>
+                </form>
+            </aside>
+        </details>
+    </div>
 
     <p
         class="search-validation"
@@ -260,102 +345,6 @@ function formatJumlahUlasan($jumlah)
 
 <!-- CONTENT -->
 <main class="search-layout">
-
-    <!-- FILTER SIDEBAR -->
-    <aside class="filter-sidebar">
-
-        <form action="../../search" method="GET" id="filterForm">
-
-            <input
-                type="hidden"
-                name="q"
-                value="<?= htmlspecialchars($keyword, ENT_QUOTES, 'UTF-8') ?>"
-            >
-
-            <h2 class="filter-title">Filter</h2>
-
-            <!-- DISTANCE -->
-            <div class="filter-group distance-filter">
-                <h3>Jarak</h3>
-                <?php foreach ([
-                    '0-5' => '5 Km',
-                    '5-10' => '5 - 10 Km',
-                    '10-20' => '10 - 20 Km',
-                    'over-20' => 'Lebih dari 20 Km'
-                ] as $distanceValue => $distanceLabel): ?>
-                    <label class="filter-option">
-                        <input type="checkbox" name="distance[]" value="<?= $distanceValue ?>"
-                            <?= terpilih($jarakDipilih, $distanceValue) ?>>
-                        <span><?= htmlspecialchars($distanceLabel, ENT_QUOTES, 'UTF-8') ?></span>
-                    </label>
-                <?php endforeach; ?>
-            </div>
-
-            <!-- WILAYAH -->
-            <div class="filter-group">
-                <h3>Wilayah</h3>
-                <?php foreach ($regionOptions as $region): ?>
-                    <label class="filter-option">
-                        <input type="checkbox" name="wilayah[]" value="<?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?>"
-                            <?= terpilih($wilayahDipilih, $region) ?>>
-                        <span><?= htmlspecialchars($region, ENT_QUOTES, 'UTF-8') ?></span>
-                    </label>
-                <?php endforeach; ?>
-            </div>
-
-
-            <!-- KATEGORI -->
-            <div class="filter-group">
-                <h3>Kategori</h3>
-                <?php foreach ($filterCategories as $filterCategory): ?>
-                    <?php $categoryValue = (string) $filterCategory['Id_kategori']; ?>
-                    <label class="filter-option">
-                        <input type="checkbox" name="kategori[]" value="<?= $categoryValue ?>"
-                            <?= terpilih($kategoriDipilih, $categoryValue) ?>>
-                        <span><?= htmlspecialchars($searchCategoryLabel($filterCategory['Id_kategori'], $filterCategory['nama_kategori'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
-                    </label>
-                <?php endforeach; ?>
-            </div>
-
-
-            <!-- BUDGET -->
-            <div class="filter-group budget-group">
-                <h3>Budget</h3>
-
-                <div class="budget-field">
-                    <label for="minBudget">Minimum Rp</label>
-                    <input
-                        type="number"
-                        id="minBudget"
-                        name="min"
-                        min="0"
-                        placeholder="contoh : 10.000"
-                        value="<?= $budgetMin > 0 ? $budgetMin : '' ?>"
-                    >
-                </div>
-
-                <div class="budget-field">
-                    <label for="maxBudget">Maximum Rp</label>
-                    <input
-                        type="number"
-                        id="maxBudget"
-                        name="max"
-                        min="0"
-                        placeholder="contoh : 10.000"
-                        value="<?= isset($_GET['max']) ? $budgetMax : '' ?>"
-                    >
-                </div>
-            </div>
-
-            <button type="submit" class="apply-filter">
-                Terapkan Filter
-            </button>
-
-
-        </form>
-
-    </aside>
-
 
     <!-- SEARCH RESULTS -->
     <section class="results-section">

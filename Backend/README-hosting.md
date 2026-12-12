@@ -45,9 +45,24 @@ Jika hosting mendukung environment variables PHP, `DB_HOST`, `DB_PORT`, `DB_NAME
 
 ## Google OAuth
 
-Login Google memverifikasi ID token Google melalui JWKS. Folder Composer `Backend/vendor` bersifat opsional. Kredensial OAuth harus disediakan terpisah melalui environment variables `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, atau file `Backend/google_oauth.local.php`. Pada localhost, backend memakai URL callback dari request yang sedang berjalan.
+Untuk domain produksi, daftarkan aplikasi OAuth bertipe **Web application** di Google Cloud Console. Masukkan URL berikut pada **Authorized redirect URIs** (harus persis, termasuk HTTPS dan path):
 
-Pastikan URL callback yang didaftarkan pada Google Cloud sama persis dengan URL callback di konfigurasi hosting. Jangan unggah konfigurasi OAuth atau database ke repositori.
+```text
+https://perawatperiwit.site.je/Backend/api/google_callback.php
+```
+
+Kemudian salin **Client ID** dan **Client Secret** dari Google Cloud ke environment variables `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET`, atau unggah file `Backend/google_oauth.local.php` secara manual ke server dengan isi:
+
+```php
+<?php
+return [
+  "client_id" => "CLIENT_ID_DARI_GOOGLE_CLOUD",
+  "client_secret" => "CLIENT_SECRET_DARI_GOOGLE_CLOUD",
+  "redirect_uri" => "https://perawatperiwit.site.je/Backend/api/google_callback.php"
+];
+```
+
+Jika menggunakan File Manager/FTP, letakkan file di folder `Backend` yang sama dengan `google_oauth.local.example.php`. File konfigurasi ini diabaikan Git dan dikecualikan dari GitHub Actions; jangan commit atau membagikan Client Secret. Jika layar consent OAuth masih berstatus **Testing**, tambahkan akun Google yang akan mencoba login sebagai **Test user**, atau publikasikan aplikasi sesuai aturan Google. `Backend/vendor` opsional.
 
 ## Rating dan ulasan Google Maps
 
