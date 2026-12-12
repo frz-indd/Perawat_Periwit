@@ -145,5 +145,6 @@ $destinationId = isset($_GET['id']) && is_string($_GET['id']) && preg_match('/^[
     <script src="../Js/admin-form-wisata.js?v=20261207-google-place-id-1"></script>
     <script src="../Js/admin-username.js?v=20261207-profile-photo-topbar"></script>
 <script src="../Js/server-health.js?v=20261204-server-health"></script>
+    <?php $chatWidgetRole = 'admin'; require __DIR__ . '/../chat-widget.php'; ?>
 </body>
 </html>

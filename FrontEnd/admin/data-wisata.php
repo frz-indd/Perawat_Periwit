@@ -199,5 +199,6 @@ function e(string $value): string
     <script src="../Js/admin-data-wisata.js?v=20261204-v24-description-preview"></script>
 <script src="../Js/admin-username.js?v=20261207-profile-photo-topbar"></script>
 <script src="../Js/server-health.js?v=20261204-server-health"></script>
+<?php $chatWidgetRole = 'admin'; require __DIR__ . '/../chat-widget.php'; ?>
 </body>
 </html>

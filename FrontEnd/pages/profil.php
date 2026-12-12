@@ -325,6 +325,12 @@ if ($fotoProfil !== '') {
                 <a class="ep-menu__tentang" href="tentang.php">Tentang</a>
             </nav>
             <div class="ep-aksi">
+                <a class="ep-ikon ep-ikon--chat" href="chat.php" aria-label="Chat dengan Admin" title="Chat dengan Admin">
+                    <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M7 8.5h26v19H18l-8 5v-5H7z"/>
+                        <path d="M13 15h14M13 21h9"/>
+                    </svg>
+                </a>
                 <a class="ep-ikon ep-ikon--cari" href="../../search" aria-label="Cari wisata">
                     <svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true">
                         <circle cx="17" cy="17" r="11.5"/>

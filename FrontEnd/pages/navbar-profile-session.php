@@ -58,7 +58,13 @@ function fotoNavbarMarkup(string $fotoOverride = ''): string
 
 // Kirim heartbeat dari setiap halaman pengguna yang memuat navbar bersama.
 // Script dikeluarkan setelah seluruh HTML agar tidak mengganggu doctype/layout.
-if (!empty($_SESSION['id_user'])) {
+$chatWidgetUserId = filter_var($_SESSION['id_user'] ?? null, FILTER_VALIDATE_INT);
+$chatWidgetRole = (string) ($_SESSION['role'] ?? 'user');
+if ($chatWidgetUserId !== false && $chatWidgetUserId > 0 && in_array($chatWidgetRole, ['', 'user', '0'], true)) {
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    $chatWidgetCsrf = (string) $_SESSION['csrf'];
     $presenceScriptPath = str_replace('\\', '/', (string) ($_SERVER['SCRIPT_NAME'] ?? ''));
     $presenceScriptBase = preg_replace('~/FrontEnd/pages/[^/]+$~', '', $presenceScriptPath);
     if (!is_string($presenceScriptBase) || $presenceScriptBase === $presenceScriptPath) $presenceScriptBase = rtrim(str_replace('\\', '/', dirname($presenceScriptPath)), '/');
@@ -68,12 +74,14 @@ if (!empty($_SESSION['id_user'])) {
     if ($tutorialUserId === false || $tutorialUserId < 1) {
         $tutorialUserId = null;
     }
-    register_shutdown_function(static function () use ($presenceEndpoint, $tutorialScript, $tutorialUserId): void {
+    register_shutdown_function(static function () use ($presenceEndpoint, $tutorialScript, $tutorialUserId, $chatWidgetCsrf): void {
         $endpointJson = json_encode($presenceEndpoint, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
         echo "\n<script>\n(()=>{const endpoint=" . $endpointJson . ";let busy=false;const beat=()=>{if(busy||document.visibilityState==='prerender')return;busy=true;fetch(endpoint,{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest'}}).catch(()=>{}).finally(()=>{busy=false;});};beat();const timer=setInterval(beat,30000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')beat();});window.addEventListener('pagehide',()=>{clearInterval(timer);});})();\n</script>\n";
         $userIdJson = json_encode($tutorialUserId, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
         $tutorialScriptUrl = htmlspecialchars($tutorialScript, ENT_QUOTES, 'UTF-8');
         echo "<script>window.exploreMajakuTutorialConfig={userId:" . $userIdJson . "};</script>\n";
         echo "<script src=\"" . $tutorialScriptUrl . "\"></script>\n";
+        $chatWidgetRole = 'user';
+        require __DIR__ . '/../chat-widget.php';
     });
 }

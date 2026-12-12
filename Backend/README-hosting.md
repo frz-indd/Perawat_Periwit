@@ -19,6 +19,19 @@ Backend/
 6. File onboarding memakai `USE eksplormajaku;`. Jika nama database berbeda, ubah nama database pada baris tersebut sebelum menjalankan migration.
 7. Salin `database/database.local.example.php` menjadi `database/database.local.php`, lalu isi host, port, nama database, user, dan password dari panel hosting.
 8. Upload `database/database.local.php` secara terpisah. File ini diabaikan Git dan akses web langsung ke file konfigurasi maupun file SQL diblokir oleh `.htaccess`.
+9. Jalankan `database/chat_messages_migration.sql` satu kali pada database aplikasi untuk membuat tabel chat.
+
+## Secret login admin
+
+- Login admin memerlukan `JWT_SECRET` acak minimal 32 byte. Untuk hosting, atur sebagai environment variable PHP yang stabil. Untuk localhost, gunakan file lokal `Backend/jwt.local.php`; file ini diabaikan Git dan tidak boleh diunggah atau dibagikan.
+- Jika secret berubah, semua token admin yang sudah diterbitkan menjadi tidak berlaku dan admin perlu login kembali.
+
+## Chat pengguna dan admin
+
+- Tombol chat mengambang otomatis tampil di kanan bawah pada halaman pengguna dan admin setelah sesi/token login terdeteksi. Pengguna juga dapat membuka halaman penuh lewat **Profil → Chat dengan Admin**; admin dapat membuka **Dashboard Admin → Chat**.
+- Setiap room diikat ke `Id_user` yang tetap unik meskipun beberapa pengguna memakai nama atau email mirip. Nama dan email akun dipakai sebagai label room di halaman admin; skema standar proyek ini tidak mempunyai kolom username pengguna.
+- Pesan disimpan di MySQL. Antarmuka memperbarui percakapan dengan polling berkala, sehingga tidak memerlukan WebSocket atau proses latar belakang yang tidak tersedia di InfinityFree.
+- Jika endpoint menyatakan tabel chat belum tersedia, jalankan migration di atas pada database yang sama dengan konfigurasi aplikasi.
 
 Jika hosting mendukung environment variables PHP, `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, dan `DB_PASS` dapat dipakai sebagai pengganti nilai dari file konfigurasi. Environment variables akan lebih diprioritaskan.
 
