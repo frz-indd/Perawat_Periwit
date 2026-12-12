@@ -20,7 +20,7 @@ try {
             : (string) $fallback;
     };
 
-    $host = $environmentValue('DB_HOST', $localConfig['host'] ?? 'localhost');
+    $host = trim($environmentValue('DB_HOST', $localConfig['host'] ?? 'localhost'));
     $user = $environmentValue('DB_USER', $localConfig['user'] ?? 'root');
     $pass = $environmentValue('DB_PASS', $localConfig['password'] ?? '');
     $db = $environmentValue('DB_NAME', $localConfig['database'] ?? 'eksplormajaku');
